@@ -75,11 +75,12 @@ test('localized blog blocking route serves translations, English fallback, 404s,
     );
     // 1-byte untranslated stub in zh should fall back to English
     fs.writeFileSync(path.join(zhDir, 'fallback-only.md'), '\n');
-    // Non-indexable locale translation
     fs.writeFileSync(
       path.join(frDir, unicodeSlug),
       '---\nid: rabitq\ntitle: Français RaBitQ\ndate: 2026-05-01\ntag: vector\ndesc: FR desc\n---\n# Français RaBitQ\nBody FR\n'
     );
+    fs.writeFileSync(path.join(jaDir, unicodeSlug),
+      '---\ntitle: Localized page title\ndate: 2026-05-01\ntag: vector\n---\n<h1>English RaBitQ</h1><p>Body EN</p>');
 
     process.chdir(tmpDir);
     process.env.NODE_ENV = 'production';
@@ -88,11 +89,15 @@ test('localized blog blocking route serves translations, English fallback, 404s,
     const blogUtilsMod = loadTs('src/utils/blog.utils.ts', {
       '@/types/localization': localizationTypes,
     }).default;
+    const blogSeo = loadTs('src/server/blog-seo.ts', {
+      '../types/localization': localizationTypes,
+    });
 
     const createBlogDetailMod = loadTs(
       'src/components/localization/CreateBlogDetailProps.ts',
       {
         '@/utils/blog.utils': blogUtilsMod,
+        '@/server/blog-seo': blogSeo,
         '@/types/localization': localizationTypes,
         '@/utils/markdown': {
           markdownToHtml: content => ({
@@ -114,6 +119,7 @@ test('localized blog blocking route serves translations, English fallback, 404s,
       '@/types/localization': localizationTypes,
       '@/components/localization/BlogDetail': { BlogDetail: () => null },
       '@/components/localization/CreateBlogDetailProps': createBlogDetailMod,
+      '@/server/blog-seo': blogSeo,
       '@/utils/localization': localizationUtils,
       '@/utils/doc-sitemap-segments': {
         writeSitemapSegment: (key, pages) => {
@@ -134,19 +140,16 @@ test('localized blog blocking route serves translations, English fallback, 404s,
     const prodPaths = route.getStaticPaths();
     assert.equal(prodPaths.fallback, 'blocking');
     assert.deepEqual(prodPaths.paths, []);
-    const zhUnicodeEntry = segments.blog__localized.find(
-      e => e.loc === `/zh/blog/${unicodeSlug}`
-    );
+    const encodedSlug = encodeURIComponent(unicodeSlug);
+    const zhUnicodeEntry = segments.blog__localized.find(e => e.loc === `/zh/blog/${encodedSlug}`);
     assert.deepEqual(zhUnicodeEntry, {
-      loc: `/zh/blog/${unicodeSlug}`,
+      loc: `/zh/blog/${encodedSlug}`,
       lastmod: '2026-05-10T00:00:00.000Z',
       onDemand: true,
     });
-    assert.equal(
-      segments.blog__localized.some(e => e.loc.startsWith('/fr/blog/')),
-      false,
-      'non-indexable locales must not enter localized blog sitemap segment'
-    );
+    assert.ok(segments.blog__localized.some(e => e.loc === `/fr/blog/${encodedSlug}`));
+    assert.equal(segments.blog__localized.some(e => e.loc.startsWith('/ja/blog/')), false);
+    assert.equal(segments.blog__localized.some(e => e.loc.endsWith('/fallback-only.md')), false);
 
     // 2. Development getStaticPaths skips scanning English blog files
     process.env.NODE_ENV = 'development';
@@ -163,6 +166,7 @@ test('localized blog blocking route serves translations, English fallback, 404s,
         }),
       },
       '@/utils/localization': localizationUtils,
+      '@/server/blog-seo': blogSeo,
       '@/utils/doc-sitemap-segments': { writeSitemapSegment: () => {} },
       '@/server/content-freshness': {},
     });
@@ -171,28 +175,36 @@ test('localized blog blocking route serves translations, English fallback, 404s,
     assert.equal(scannedInDev, false);
     process.env.NODE_ENV = 'production';
 
-    // 3. Translated indexable post (zh) -> translated title + self-canonical
+    // 3. A Chinese translation self-canonicalizes and names its script.
     const zhRes = await route.getStaticProps({
       params: { lang: 'zh', id: unicodeSlug },
     });
     assert.equal(zhRes.props.title, '中文 RaBitQ');
-    assert.equal(zhRes.props.canonicalUrl, `${origin}/zh/blog/${unicodeSlug}`);
+    assert.equal(zhRes.props.canonicalUrl, `${origin}/zh/blog/${encodedSlug}`);
     assert.ok(zhRes.props.newHtml.includes('Body ZH'));
+    assert.deepEqual(zhRes.props.hreflangUrls.map(entry => entry.lang), [
+      'en', 'zh-Hans', 'fr', 'x-default',
+    ]);
 
-    // 4. Untranslated stub in zh -> English fallback content + zh self-canonical
+    // 4. A stub renders the English fallback and shares its canonical.
     const zhFallback = await route.getStaticProps({
       params: { lang: 'zh', id: 'fallback-only.md' },
     });
     assert.equal(zhFallback.props.title, 'Fallback Only');
-    assert.equal(zhFallback.props.canonicalUrl, `${origin}/zh/blog/fallback-only.md`);
+    assert.equal(zhFallback.props.canonicalUrl, `${origin}/blog/fallback-only.md`);
+    assert.deepEqual(zhFallback.props.hreflangUrls, []);
     assert.ok(zhFallback.props.newHtml.includes('English body'));
 
-    // 5. Non-indexable locale (fr) -> translated content + English canonical
+    // 5. French gets reciprocal hreflang. A Japanese HTML copy shares the English canonical.
     const frRes = await route.getStaticProps({
       params: { lang: 'fr', id: unicodeSlug },
     });
     assert.equal(frRes.props.title, 'Français RaBitQ');
-    assert.equal(frRes.props.canonicalUrl, `${origin}/blog/${unicodeSlug}`);
+    assert.equal(frRes.props.canonicalUrl, `${origin}/fr/blog/${encodedSlug}`);
+    assert.deepEqual(frRes.props.hreflangUrls, zhRes.props.hreflangUrls);
+    const jaCopy = await route.getStaticProps({ params: { lang: 'ja', id: unicodeSlug } });
+    assert.equal(jaCopy.props.canonicalUrl, `${origin}/blog/${encodedSlug}`);
+    assert.deepEqual(jaCopy.props.hreflangUrls, []);
 
     // 6. Invalid locale -> 404 without throwing ENOENT
     const badLocale = await route.getStaticProps({

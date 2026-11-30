@@ -55,7 +55,7 @@ test('sitemap dates come from the rendered content and survive builds without Gi
   });
   function commit(repo, date) {
     git(repo, ['add', '.']);
-    git(repo, ['commit', '-m', 'Update content'], date);
+    git(repo, ['commit', '-s', '-m', 'Update content'], date);
   }
 
   const published = '2021-04-07T00:00:00.000Z';
@@ -67,6 +67,7 @@ test('sitemap dates come from the rendered content and survive builds without Gi
   write('src/blogs/blog/en/updated.md', `${post}Original content`);
   write('src/blogs/blog/en/untouched.md', `${post}Original content`);
   write('src/blogs/blog/en/repost.md', '---\ntitle: Repost\ncanonicalUrl: https://zilliz.com/blog/original\n---\n');
+  write('src/blogs/blog/en/self.md', '---\ntitle: Self\ncanonicalUrl: https://milvus.io/blog/self.md\n---\n');
   write('src/blogs/blog/en/notes+summary.md', post);
   write('src/blogs/blog/en/scheduled.md', '---\ntitle: Scheduled\ndate: 2024-12-16\n---\n');
   write('src/blogs/blog/en/editorial.md', '---\nid: editorial.md\ntitle: Edited\ndate: 2024-12-16\ndateModified: 2024-12-18\n---\n');
@@ -92,7 +93,7 @@ test('sitemap dates come from the rendered content and survive builds without Gi
   write(restSource, '# Get reference');
   commit('docs', revised);
   git('docs', ['switch', 'main']);
-  git('docs', ['merge', '--no-ff', '-m', 'Merge docs update', 'docs-update'], integrated);
+  git('docs', ['merge', '--no-ff', '--signoff', '-m', 'Merge docs update', 'docs-update'], integrated);
 
   const generator = join(__dirname, '../scripts/generate-content-freshness.js');
   execFileSync(process.execPath, [generator, '--require-history']);
@@ -104,15 +105,26 @@ test('sitemap dates come from the rendered content and survive builds without Gi
   assert.equal(dates[restSource], integrated);
 
   const localization = load('types/localization.ts');
+  const docsCanonical = load('utils/docs-canonical.ts', { '../types/localization': localization });
+  const docs = {
+    BASE_DOC_DIR: 'src/docs',
+    generateDocVersionInfo: () => ({ latestVersion: 'v3.0.x' }),
+    getDocHomeFile: () => homeSource,
+    getDocBody: () => 'content-digest',
+    generateAllContentDataOfSingleVersion: () => [
+      { frontMatter: { id: 'overview.md' }, editPath: '/v3.0.x/site/en/guide/overview.md' },
+      { frontMatter: { id: 'overview.md', dateModified: editedByAuthor }, editPath: '/v3.0.x/site/en/reference/overview.md' },
+    ],
+  };
   const { createDocDetailProps } = load('components/localization/CreateDocDetailProps.ts', {
-    '@/utils/docs': {
-      BASE_DOC_DIR: 'src/docs',
-      generateDocVersionInfo: () => ({ latestVersion: 'v3.0.x' }),
-      generateAllContentDataOfSingleVersion: () => [
-        { frontMatter: { id: 'overview.md' }, editPath: '/v3.0.x/site/en/guide/overview.md' },
-        { frontMatter: { id: 'overview.md', dateModified: editedByAuthor }, editPath: '/v3.0.x/site/en/reference/overview.md' },
-      ],
-    },
+    '@/utils/docs': docs,
+    '@/utils/docs-canonical': docsCanonical,
+    '@/server/doc-seo': load('server/doc-seo.ts', {
+      '@/consts': { ABSOLUTE_BASE_URL: 'https://milvus.io' },
+      '@/types/localization': localization,
+      '@/utils/docs': docs,
+      '@/utils/docs-canonical': docsCanonical,
+    }),
     '@/utils/apiReference': {},
     '@/types/localization': localization,
     '@/components/localization/DocDetail': {},
@@ -137,9 +149,12 @@ test('sitemap dates come from the rendered content and survive builds without Gi
     { loc: '/docs/zh/overview.md', lastmod: revised, onDemand: true },
     { loc: '/docs/zh/overview.md', lastmod: first, onDemand: true },
     { loc: '/docs/fr/overview.md', lastmod: revised, onDemand: true },
+    { loc: '/docs/no-source-date.md' },
     { loc: '/api-reference/restful/v3.0.x/Vector (v1)/Get.md', lastmod: first },
     { loc: '/api-reference/restful/v2.6.x/User (v2)/Update Password.md', lastmod: first, onDemand: true },
     { loc: '/ja/blog/repost.md', onDemand: true },
+    { loc: '/fr/blog/self.md', onDemand: true },
+    { loc: '/zh/blog/updated.md' },
   ]));
   for (const lang of ['en', 'zh']) {
     fs.mkdirSync(`content/seo-landings/${lang}`, { recursive: true });
@@ -161,7 +176,6 @@ test('sitemap dates come from the rendered content and survive builds without Gi
     ['/blog/notes%2Bsummary.md', first],
     ['/blog/scheduled.md', editedByAuthor],
     ['/zh/blog/updated.md', editedByAuthor],
-    ['/ja/blog/updated.md', revised],
     ['/blog/published.md', published],
     ['/api-reference/restful/v3.0.x/Vector%20(v1)/Get.md', first],
     ['/docs/no-source-date.md', undefined],
@@ -171,6 +185,8 @@ test('sitemap dates come from the rendered content and survive builds without Gi
   }
 
   assert.equal(await transform('/blog/repost.md'), null);
+  assert.equal(await transform('/ja/blog/updated.md'), null);
+  assert.equal(await transform('/docs/es/v2.6.x/overview.md'), null);
   const restPath = '/api-reference/restful/v3.0.x/Vector (v1)/Get.md';
   const encodedRestPath = restPath.replace(' ', '%20');
   assert.equal((await transform(restPath)).loc, encodedRestPath);
@@ -178,11 +194,13 @@ test('sitemap dates come from the rendered content and survive builds without Gi
 
   const additions = await config.additionalPaths();
   assert.equal(additions.some(page => page.loc === '/ja/blog/repost.md'), false);
+  assert.equal(additions.some(page => page.loc === '/fr/blog/self.md'), true);
   assert.equal(additions.find(page => page.loc.includes('Update%20Password.md'))?.loc,
     '/api-reference/restful/v2.6.x/User%20(v2)/Update%20Password.md');
   const localized = additions.filter(page => page.loc.startsWith('/docs/'));
   assert.deepEqual(localized.map(({ loc, lastmod }) => [loc, lastmod]), [
     ['/docs/zh/overview.md', revised],
+    ['/docs/fr/overview.md', revised],
   ]);
 
   const { default: blog } = load('utils/blog.utils.ts', { '@/types/localization': localization });

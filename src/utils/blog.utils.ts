@@ -1,7 +1,7 @@
 import fs from 'fs';
 import { join } from 'path';
 import matter from 'gray-matter';
-import { INDEXABLE_LANGUAGES, LanguageEnum } from '@/types/localization';
+import { LanguageEnum } from '@/types/localization';
 
 // Passing an options object bypasses gray-matter's unbounded global
 // matter.cache, preventing full article bodies from accumulating in memory on
@@ -234,21 +234,12 @@ const generateBlogRouter = (locale: LanguageEnum) => {
   return router;
 };
 
-// Indexable languages that actually provide a translation of this blog post,
-// used to build a reciprocal hreflang cluster that never points at a 404.
-const getAvailableLanguagesForBlog = (id: string) =>
-  INDEXABLE_LANGUAGES.filter(locale => {
-    const dir = getBlogDir(locale);
-    return fs.existsSync(join(dir, id)) && hasBlogTitle(dir, id);
-  });
-
 const blogUtils = {
   getAllData,
   getListData,
   getSingleData,
   getRouter: generateBlogRouter,
   getSimpleList: generateSimpleBlogList,
-  getAvailableLanguages: getAvailableLanguagesForBlog,
 };
 
 export default blogUtils;

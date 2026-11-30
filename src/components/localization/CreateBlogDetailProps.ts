@@ -1,7 +1,8 @@
 import blogUtils from '@/utils/blog.utils';
-import { isIndexableLanguage, LanguageEnum } from '@/types/localization';
+import { LanguageEnum } from '@/types/localization';
 import { markdownToHtml } from '@/utils/markdown';
 import { ABSOLUTE_BASE_URL } from '@/consts';
+import { getBlogArticlePath, getBlogSeo } from '@/server/blog-seo';
 
 export const createBlogDetailProps = (lang: LanguageEnum) => {
   const getBlogDetailStaticPaths = () => {
@@ -36,6 +37,12 @@ export const createBlogDetailProps = (lang: LanguageEnum) => {
     if (!sourceData) {
       return { notFound: true };
     }
+    const seo = getBlogSeo(id);
+    if (!seo) return { notFound: true };
+    const url = ABSOLUTE_BASE_URL + getBlogArticlePath(lang, id);
+    const isCanonicalTranslation = seo.alternateUrls.some(entry => entry.url === url);
+    const canonicalUrl = isCanonicalTranslation ? url : seo.englishCanonical;
+    const hreflangUrls = isCanonicalTranslation && seo.alternateUrls.length > 1 ? seo.alternateUrls : [];
 
     const { content, tags, metaData, ...rest } = sourceData;
 
@@ -54,27 +61,6 @@ export const createBlogDetailProps = (lang: LanguageEnum) => {
     const moreBlogs = listData
       .filter(v => v.tags.some(tag => tags.includes(tag) && v.id !== id))
       .slice(0, 4);
-
-    // Canonical strategy by language:
-    // - A cross-post (English blog has an external canonicalUrl, e.g. a
-    //   zilliz.com original) always wins for every language — none of these
-    //   should be indexed on milvus.io.
-    // - Indexable languages (en/zh/ko/zh-hant/ja) self-reference so each gets
-    //   indexed, paired with the hreflang cluster emitted in BlogDetail.
-    // - Every other language points to the English milvus.io blog URL to
-    //   consolidate it to English instead of competing for the index.
-    const enCanonicalUrl = enMeta.canonicalUrl as string | undefined;
-    let canonicalUrl: string | null =
-      (rest as Record<string, any>).canonicalUrl ?? null;
-    if (lang !== LanguageEnum.ENGLISH) {
-      canonicalUrl =
-        enCanonicalUrl ||
-        (isIndexableLanguage(lang)
-          ? `${ABSOLUTE_BASE_URL}/${lang}/blog/${id}`
-          : `${ABSOLUTE_BASE_URL}/blog/${id}`);
-    }
-
-    const availableLanguages = blogUtils.getAvailableLanguages(id);
 
     return {
       props: {
@@ -100,7 +86,7 @@ export const createBlogDetailProps = (lang: LanguageEnum) => {
         tags,
         ...rest,
         canonicalUrl,
-        availableLanguages,
+        hreflangUrls,
       },
     };
   };

@@ -14,14 +14,7 @@ export enum LanguageEnum {
   ARABIC = 'ar',
 }
 
-// Languages we want search engines to index. These are advertised in the
-// sitemap and form the hreflang cluster; every other language self-references
-// the user-facing page but canonicalizes to English so it is consolidated
-// instead of competing for the index. Driven by GSC click data — only English
-// plus zh/ko/zh-hant/ja carry meaningful non-English traffic.
-//
-// NOTE: sitemap.config.js (CommonJS) keeps its own copy of this list and must
-// be kept in sync with this constant.
+// Search-visible locales for the shared layout's default hreflang.
 export const INDEXABLE_LANGUAGES: LanguageEnum[] = [
   LanguageEnum.ENGLISH,
   LanguageEnum.CHINESE,
@@ -32,6 +25,12 @@ export const INDEXABLE_LANGUAGES: LanguageEnum[] = [
 
 export const isIndexableLanguage = (lang: LanguageEnum | string): boolean =>
   INDEXABLE_LANGUAGES.includes(lang as LanguageEnum);
+
+export const getHreflang = (lang: LanguageEnum): string => {
+  if (lang === LanguageEnum.CHINESE) return 'zh-Hans';
+  if (lang === LanguageEnum.CHINESE_TW) return 'zh-Hant';
+  return lang;
+};
 
 // Languages written right-to-left. The direction is derived from this list so
 // the server-rendered <html> tag and client-side locale switches agree, and so

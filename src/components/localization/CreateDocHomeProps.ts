@@ -7,9 +7,8 @@ import {
   generateDocVersionInfo,
   generateHomePageDataOfSingleVersion,
   generateMenuDataOfCurrentVersion,
-  getAvailableLanguagesForDoc,
 } from '@/utils/docs';
-import { getDocHreflangUrls } from '@/components/localization/utils';
+import { getDocSeo } from '@/server/doc-seo';
 import {
   stripMdListDataForClient,
   stripMenuForClient,
@@ -19,6 +18,8 @@ export const createDocHomeProps = (lang: LanguageEnum, version = '') => {
   const getPageStaticProps = async () => {
     const { versions, latestVersion } = generateDocVersionInfo();
     const currentVersion = version || latestVersion;
+    const seo = getDocSeo(lang, version, latestVersion);
+    if (!seo) return { notFound: true as const };
     const { content: homeContent } = generateHomePageDataOfSingleVersion({
       version: currentVersion,
       lang,
@@ -36,16 +37,6 @@ export const createDocHomeProps = (lang: LanguageEnum, version = '') => {
     // used to detect has same page of current md
     const mdListData = generateAllContentDataOfAllVersion();
 
-    // languages that have the doc homepage for hreflang tags
-    const availableLanguages = getAvailableLanguagesForDoc({
-      version: currentVersion,
-    });
-    const hreflangUrls = getDocHreflangUrls({
-      version: currentVersion,
-      latestVersion,
-      availableLanguages,
-    });
-
     return {
       props: {
         homeData: localizeDocHomeCta(homeContent, lang),
@@ -57,7 +48,7 @@ export const createDocHomeProps = (lang: LanguageEnum, version = '') => {
         blog: latestBlogData,
         menus: stripMenuForClient(menu),
         mdListData: stripMdListDataForClient(mdListData, 'home'),
-        hreflangUrls,
+        ...seo,
       },
     };
   };

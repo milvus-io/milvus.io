@@ -18,6 +18,7 @@ export interface DocFileDataInfoType {
   content: string;
   editPath: string;
   propsInfo: object;
+  bodyDigest?: string;
 }
 
 export interface DocVersionInfoType {

@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { createHash } from 'crypto';
 import { join } from 'path';
 
 import {
@@ -11,6 +12,7 @@ import {
 import { JSON_REG, VERSION_REG } from '@/consts/regexp';
 import { setCacheData, getCacheData } from './index';
 import { LanguageEnum } from '@/types/localization';
+import { normalizeDocBody } from './docs-canonical';
 
 const matter = require('gray-matter');
 
@@ -143,7 +145,7 @@ const readFile = (params: {
     } else if (fileStat.isFile() && path.endsWith('.md')) {
       const fileData = fs.readFileSync(path, 'utf-8');
 
-      const { data, content } = matter(fileData) as {
+      const { data, content } = matter(fileData, {}) as {
         data: DocFrontMatterType;
         content: string;
       };
@@ -168,6 +170,7 @@ const readFile = (params: {
           content: withContent ? cleanedContent : '',
           editPath: relativePath,
           propsInfo,
+          bodyDigest: withContent ? undefined : getDocBodyDigest(content),
         });
       }
     }
@@ -288,20 +291,23 @@ export const generateSingleDocContent = (params: {
   }
 };
 
-// Whether a doc id is served (non-deprecated) in the given version/language.
-// Uses the cached frontmatter-only index, so it is cheap on the on-demand path.
-export const docExistsInVersion = (params: {
-  version: string;
-  lang: LanguageEnum;
-  id: string;
-}): boolean => {
-  const { version, lang, id } = params;
-  if (!version || !id) return false;
-  return generateAllContentDataOfSingleVersion({
-    version,
-    lang,
-    withContent: false,
-  }).some(v => v.frontMatter.id === id);
+const getDocBodyDigest = (body: string) =>
+  createHash('sha256').update(normalizeDocBody(body)).digest('hex');
+
+export const getDocHomeFile = (lang: LanguageEnum, version: string) =>
+  join(BASE_DOC_DIR, 'localization', version, 'site', lang, 'home/home.md');
+
+export const getDocBody = (lang: LanguageEnum, version: string, id?: string) => {
+  if (!id) {
+    const home = getDocHomeFile(lang, version);
+    if (!fs.existsSync(home) || !fs.existsSync(home.replace(/\.md$/, '.json'))) return;
+    return getDocBodyDigest(matter(fs.readFileSync(home, 'utf8'), {}).content);
+  }
+
+  const doc = generateContentDataOfSingleFile({ lang, version, id });
+  if (doc && fs.existsSync(join(BASE_DOC_DIR, 'localization', doc.editPath.replace(/\.md$/, '.json')))) {
+    return doc.bodyDigest;
+  }
 };
 
 export const generateAllContentDataOfAllVersion = (lang?: LanguageEnum) => {
@@ -337,55 +343,6 @@ export const generateAllContentDataOfAllVersion = (lang?: LanguageEnum) => {
   return allFileDataOfAllVersion;
 };
 
-// Returns the list of languages that have a given doc (or homepage) for a version.
-// Used at build time to generate hreflang tags.
-export const getAvailableLanguagesForDoc = (params: {
-  version: string;
-  docId?: string;
-  // Relative path of the matched doc (e.g. "/v2.5.x/site/zh/userGuide/x.md")
-  // plus its language. Localized docs mirror the same file tree across
-  // languages, so when these are supplied we can check sibling files with
-  // existsSync instead of parsing every language's frontmatter — the latter is
-  // far too slow on the on-demand (blocking) render path.
-  relativePath?: string;
-  lang?: LanguageEnum;
-}): LanguageEnum[] => {
-  const { version, docId, relativePath, lang } = params;
-  const allLanguages = Object.values(LanguageEnum);
-
-  if (docId && relativePath && lang) {
-    return allLanguages.filter(targetLang => {
-      const targetPath = join(
-        BASE_DOC_DIR,
-        'localization',
-        relativePath.replace(`/site/${lang}/`, `/site/${targetLang}/`)
-      );
-      return fs.existsSync(targetPath);
-    });
-  }
-
-  return allLanguages.filter(language => {
-    const langDir = join(
-      BASE_DOC_DIR,
-      `localization/${version}/site/${language}`
-    );
-    if (!fs.existsSync(langDir)) {
-      return false;
-    }
-    if (!docId) {
-      // homepage — just check if the language directory exists
-      return true;
-    }
-    // Check if any file in this language dir has frontMatter.id === docId
-    const data = generateAllContentDataOfSingleVersion({
-      version,
-      lang: language,
-      withContent: false,
-    });
-    return data.some(d => d.frontMatter.id === docId);
-  });
-};
-
 export const generateHomePageDataOfSingleVersion = (params: {
   version: string;
   lang?: LanguageEnum;
@@ -403,10 +360,7 @@ export const generateHomePageDataOfSingleVersion = (params: {
     return cachedData;
   }
 
-  const filePath = join(
-    BASE_DOC_DIR,
-    `localization/${version}/site/${lang}/home/home.md`
-  );
+  const filePath = getDocHomeFile(lang, version);
   const fileInfo = fs.readFileSync(filePath, 'utf-8');
   const propsInfo = removeZeroWidthSpacesFromString(
     fs.readFileSync(filePath.replace('.md', '.json'), 'utf-8')

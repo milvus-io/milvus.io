@@ -43,51 +43,15 @@ const readDocSitemapEntries = () => {
 };
 
 const docSitemapEntries = readDocSitemapEntries();
-const lastmodByPath = new Map();
-for (const { loc, lastmod } of docSitemapEntries) {
-  if (!lastmodByPath.has(loc)) lastmodByPath.set(loc, lastmod);
-}
 
-// Keep the sitemap focused on high-value canonical URLs: English plus the
-// non-English languages that carry real GSC traffic (zh/ko/zh-hant/ja), at
-// their latest doc version only. We stop advertising the rest of the localized
-// and old-version long tail — Google discovers those from the sitemap but
-// defers crawling/indexing them ("Discovered/Crawled - currently not indexed"),
-// which just dilutes crawl budget. API reference and landing pages (including
-// localized landing pages) are intentionally left untouched.
-//
-// INDEXABLE_NON_EN_LANGS must stay in sync with INDEXABLE_LANGUAGES in
-// src/types/localization.ts (this file is CommonJS and cannot import it).
-const INDEXABLE_NON_EN_LANGS = ['zh-hant', 'zh', 'ja', 'ko'];
-const CUT_LANGS = [
-  'fr',
-  'de',
-  'es',
-  'it',
-  'pt',
-  'ru',
-  'id',
-  'ar',
-  'cn',
-];
-// Non-indexable languages: their blog and docs URLs never enter the sitemap.
-const LOCALIZED_BLOG_RE = new RegExp(`^/(${CUT_LANGS.join('|')})/blog(/|$)`);
-const LOCALIZED_DOCS_RE = new RegExp(`^/docs/(${CUT_LANGS.join('|')})(/|$)`);
-// Old (non-latest) doc versions are excluded for every kept language, English
-// (/docs/v2.6.x/...) and indexable non-English (/docs/zh/v2.6.x/...) alike.
-// Only the latest version, which uses an unversioned URL, stays in the sitemap.
-const VERSIONED_DOCS_RE = new RegExp(
-  `^/docs/(?:(?:${INDEXABLE_NON_EN_LANGS.join('|')})/)?v\\d+\\.\\d+\\.x(/|$)`
-);
+const DOCS_PATH_RE = /^\/docs(?:\/|$)/;
+const LOCALIZED_BLOG_HOME_RE = /^\/(?:fr|de|es|it|pt|ru|id|ar|cn)\/blog\/?$/;
 // The retired collections, including historical locale-prefixed URLs,
 // must stay out of generated sitemaps.
 const RETIRED_REFERENCE_RE = /^\/(?:(?:en|zh-hant|zh|ja|jp|fr|ko|ru|de|es|pt|it|ar|id|cn)\/)?(?:ai-quick-reference|api\/ai-quick-reference|learn-ai-and-vectordb|api\/learn-ai-and-vectordb)(?:\/|$)/i;
 const CONTENT_PATH_RE = /^(?:\/docs|\/api-reference|(?:\/[a-z-]+)?\/blog)(?:\/|$)/;
 const BLOG_DETAIL_RE = /^(?:\/([a-z-]+))?\/blog\/([^/]+\.md)$/;
 const SITE_URL = 'https://milvus.io';
-
-const encodeApiLoc = loc =>
-  loc.startsWith('/api-reference/') ? new URL(loc, SITE_URL).pathname : loc;
 
 const decodePath = pathname => pathname.split('/').map(segment => {
   try {
@@ -97,6 +61,21 @@ const decodePath = pathname => pathname.split('/').map(segment => {
     return segment;
   }
 }).join('/');
+
+const encodeContentLoc = loc => {
+  if (loc.startsWith('/api-reference/')) return new URL(loc, SITE_URL).pathname;
+  const blog = BLOG_DETAIL_RE.exec(decodePath(loc));
+  if (blog) return `${blog[1] ? `/${blog[1]}` : ''}/blog/${encodeURIComponent(blog[2])}`;
+  return loc;
+};
+
+// The route builders record only self-canonical documentation and localized
+// blog URLs, including eligible pages that use on-demand rendering.
+const lastmodByPath = new Map();
+for (const { loc, lastmod } of docSitemapEntries) {
+  const key = decodePath(loc);
+  if (!lastmodByPath.has(key)) lastmodByPath.set(key, lastmod);
+}
 
 const getBlogLastmod = pathname => {
   const match = BLOG_DETAIL_RE.exec(pathname);
@@ -124,25 +103,21 @@ const toPathname = loc => {
   }
 };
 
-// True when a URL should be dropped from the sitemap: non-English blog posts,
-// and any localized or non-latest-version docs.
 const isExcludedFromSitemap = loc => {
   const pathname = toPathname(loc);
-  const blog = BLOG_DETAIL_RE.exec(decodePath(pathname));
+  const decoded = decodePath(pathname);
+  if (DOCS_PATH_RE.test(pathname)) return !lastmodByPath.has(decoded);
+  const blog = BLOG_DETAIL_RE.exec(decoded);
   if (blog) {
+    if (blog[1] && !lastmodByPath.has(decoded)) return true;
     const canonical = readContentFrontMatter(`src/blogs/blog/en/${blog[2]}`)?.canonicalUrl;
     if (typeof canonical === 'string' && canonical.trim() &&
-        (!URL.canParse(canonical, SITE_URL) ||
-          new URL(canonical, SITE_URL).href !== new URL(pathname, SITE_URL).href)) {
+        URL.canParse(canonical, SITE_URL) &&
+        new URL(canonical, SITE_URL).href !== `${SITE_URL}/blog/${encodeURIComponent(blog[2])}`) {
       return true;
     }
   }
-  return (
-    RETIRED_REFERENCE_RE.test(pathname) ||
-    LOCALIZED_BLOG_RE.test(pathname) ||
-    LOCALIZED_DOCS_RE.test(pathname) ||
-    VERSIONED_DOCS_RE.test(pathname)
-  );
+  return RETIRED_REFERENCE_RE.test(pathname) || LOCALIZED_BLOG_HOME_RE.test(pathname);
 };
 
 /** @type {import('next-sitemap').IConfig} */
@@ -180,7 +155,7 @@ module.exports = {
       lastmod = new Date().toISOString();
     }
     return {
-      loc: encodeApiLoc(path),
+      loc: encodeContentLoc(path),
       changefreq: config.changefreq,
       priority: config.priority,
       lastmod,
@@ -193,12 +168,12 @@ module.exports = {
     const docPaths = [...urls]
       .filter(loc => !isExcludedFromSitemap(loc))
       .map(loc => ({
-        loc: encodeApiLoc(loc),
+        loc: encodeContentLoc(loc),
         changefreq: BLOG_DETAIL_RE.test(loc)
           ? (config.changefreq ?? 'daily')
           : 'weekly',
         priority: config.priority ?? 0.7,
-        lastmod: lastmodByPath.get(loc),
+        lastmod: lastmodByPath.get(decodePath(loc)),
       }));
 
     return [...docPaths, ...landingSitemapPaths, ...learnMilvusSitemapPaths];

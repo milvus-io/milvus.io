@@ -362,6 +362,7 @@ test('localized homepage, DocHome, BlogHome, Intro, UseCases, Sizing, and API Re
   });
   const docHomeSchemas = parseJsonLd(renderToStaticMarkup(React.createElement(DocHomepage, {
     lang: 'en', version: 'v3.0.x', latestVersion: 'v3.0.x',
+    canonicalUrl: 'https://milvus.io/docs',
   })));
   assert.deepEqual(docHomeSchemas.map(s => s['@type']), ['CollectionPage', 'BreadcrumbList']);
   assert.equal(docHomeSchemas[0].about['@id'], 'https://milvus.io/#software-v3.0.x');

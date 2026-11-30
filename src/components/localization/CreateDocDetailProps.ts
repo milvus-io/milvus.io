@@ -5,18 +5,14 @@ import {
   generateSingleDocContent,
   generateMenuDataOfCurrentVersion,
   generateAllContentDataOfAllVersion,
-  getAvailableLanguagesForDoc,
-  docExistsInVersion,
+  getDocHomeFile,
 } from '@/utils/docs';
 import { GetStaticProps } from 'next';
 import { generateApiMenuDataOfCurrentVersion } from '@/utils/apiReference';
 import { LanguageEnum } from '@/types/localization';
 import { DocDetailPage } from '@/components/localization/DocDetail';
-import {
-  getDocHreflangUrls,
-  getDocCanonicalUrl,
-  getDocCanonicalLang,
-} from '@/components/localization/utils';
+import { getDocCanonical, getDocSeo } from '@/server/doc-seo';
+import { getDocPath } from '@/utils/docs-canonical';
 import {
   stripMdListDataForClient,
   stripMenuForClient,
@@ -55,25 +51,27 @@ export const createDocDetailProps = (lang: LanguageEnum, version = '') => {
     // cached by the running server, which keeps build time and memory low.
     const isCorePrerender = lang === LanguageEnum.ENGLISH && version === '';
 
-    if (!version && process.env.NODE_ENV === 'production') {
-      const baseUrl = lang === LanguageEnum.ENGLISH ? '/docs' : `/docs/${lang}`;
-      const homeFile = join(
-        BASE_DOC_DIR, 'localization', currentVersion, 'site', lang, 'home/home.md'
-      );
-      writeSitemapSegment(`docs__${lang}__latest`, [
-        {
-          loc: baseUrl,
+    if (process.env.NODE_ENV === 'production') {
+      const homeUrl = getDocPath(lang, version);
+      const homeFile = getDocHomeFile(lang, currentVersion);
+      const entries = [];
+      if (homeUrl === getDocCanonical(lang, currentVersion, latestVersion)) {
+        entries.push({
+          loc: homeUrl,
           lastmod: getContentLastModified(homeFile, readContentFrontMatter(homeFile)),
-        },
-        ...docs.map(({ editPath, frontMatter }) => ({
-          loc: `${baseUrl}/${frontMatter.id}`,
-          lastmod: getContentLastModified(
-            join(BASE_DOC_DIR, 'localization', editPath),
-            frontMatter
-          ),
+        });
+      }
+      for (const { editPath, frontMatter } of docs) {
+        const id = frontMatter.id;
+        const loc = getDocPath(lang, version, id);
+        if (loc !== getDocCanonical(lang, currentVersion, latestVersion, id)) continue;
+        entries.push({
+          loc,
+          lastmod: getContentLastModified(join(BASE_DOC_DIR, 'localization', editPath), frontMatter),
           onDemand: !isCorePrerender,
-        })),
-      ]);
+        });
+      }
+      writeSitemapSegment(`docs__${lang}__${version || 'latest'}`, entries);
     }
 
     return {
@@ -102,6 +100,8 @@ export const createDocDetailProps = (lang: LanguageEnum, version = '') => {
     if (!matchedDoc) {
       return { notFound: true };
     }
+    const seo = getDocSeo(lang, version, latestVersion, id);
+    if (!seo) return { notFound: true };
 
     const {
       content: docDetailContent,
@@ -118,44 +118,11 @@ export const createDocDetailProps = (lang: LanguageEnum, version = '') => {
     // used to detect has same page of current md
     const mdListData = generateAllContentDataOfAllVersion();
 
-    // languages that have this doc for hreflang tags. Pass the matched file's
-    // relative path so this resolves via cheap existsSync checks instead of
-    // parsing every language's frontmatter on the on-demand render path.
-    const availableLanguages = getAvailableLanguagesForDoc({
-      version: currentVersion,
-      docId: id,
-      relativePath: editPath,
-      lang,
-    });
-
     // xxx.md of latest version
     const outerApiMenuItem = generateApiMenuDataOfCurrentVersion({
       docVersion: currentVersion,
     });
     const menu = [...docMenu, outerApiMenuItem];
-    const hreflangUrls = getDocHreflangUrls({
-      version: currentVersion,
-      latestVersion,
-      docId: id,
-      availableLanguages,
-    });
-    // Archived versions canonicalize to the latest-version page only when that
-    // page exists in latest for the canonical language; otherwise self.
-    const existsInLatest =
-      currentVersion !== latestVersion &&
-      docExistsInVersion({
-        version: latestVersion,
-        lang: getDocCanonicalLang(lang),
-        id,
-      });
-    const canonicalUrl = getDocCanonicalUrl({
-      lang,
-      version: currentVersion,
-      latestVersion,
-      docId: id,
-      existsInLatest,
-    });
-
     const { codeList, anchorList } = propsInfo;
     const headingContent = anchorList?.[0]?.label;
     const lastModified = getContentLastModified(
@@ -183,8 +150,7 @@ export const createDocDetailProps = (lang: LanguageEnum, version = '') => {
         menus: stripMenuForClient(menu),
         id,
         mdListData: stripMdListDataForClient(mdListData, id),
-        hreflangUrls,
-        canonicalUrl,
+        ...seo,
       },
     };
   };

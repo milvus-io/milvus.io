@@ -3,12 +3,14 @@ import path from 'node:path';
 import matter from 'gray-matter';
 import type { PageData } from '../components/seo-landings/LandingPage';
 import { getLandingProps, listLandingPages, publicPage } from './seo-landing-catalog';
-import { isIndexableLanguage, LanguageEnum } from '../types/localization';
+import { LanguageEnum } from '../types/localization';
+import { getDocCanonicalPath, hasDocRoute, normalizeDocBody } from '../utils/docs-canonical';
+import { getBlogArticlePath, getBlogSeo } from './blog-seo';
 
 const origin = 'https://milvus.io';
 const locales = new Set<string>(Object.values(LanguageEnum));
 const versionPattern = /^v\d+\.\d+\.x$/;
-const filenamePattern = /^[\p{L}\p{N}][\p{L}\p{N}_.-]*\.md$/u;
+const filenamePattern = /^[\p{L}\p{N}][\p{L}\p{N}\p{M}\p{Pd}\p{S}_.-]*\.md$/u;
 
 const absolute = (url: string) => new URL(url, origin).href;
 const link = (label: string, url: string) => `[${label}](${absolute(url)})`;
@@ -76,7 +78,7 @@ function readContainedFile(root: string, file: string) {
   }
 }
 
-function findDoc(root: string, locale: string, version: string, id?: string) {
+function findDoc(root: string, locale: LanguageEnum, version: string, id?: string) {
   const localized = path.join(root, 'localization', version, 'site', locale);
   const roots = locale === 'en' ? [localized, path.join(root, version, 'site/en')] : [localized];
   const search = (directory: string): string | undefined => {
@@ -85,9 +87,17 @@ function findDoc(root: string, locale: string, version: string, id?: string) {
     }
     for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
       const candidate = path.join(directory, entry.name);
-      const result = entry.isDirectory() ? search(candidate)
-        : entry.isFile() && entry.name === id ? readContainedFile(root, candidate) : undefined;
-      if (result !== undefined) return result;
+      if (entry.isDirectory()) {
+        if (['fragments', 'menuStructure', 'home', 'template', '_md2md_demo', 'release_notes'].includes(entry.name)) continue;
+        const result = search(candidate);
+        if (result !== undefined) return result;
+      } else if (entry.isFile() && entry.name === id && entry.name !== 'README.md') {
+        const body = readContainedFile(root, candidate);
+        if (body !== undefined) {
+          const { data } = matter(body, {});
+          if (!data.deprecate && (!data.id || data.id === id)) return body;
+        }
+      }
     }
   };
   for (const site of roots) {
@@ -98,7 +108,8 @@ function findDoc(root: string, locale: string, version: string, id?: string) {
 
 function readDocs(parts: string[], root: string) {
   const segments = parts.slice(1);
-  const locale = locales.has(segments[0]) && segments[0] !== 'en' ? segments.shift() : 'en';
+  const locale = locales.has(segments[0]) && segments[0] !== 'en'
+    ? segments.shift() as LanguageEnum : LanguageEnum.ENGLISH;
   const pinned = versionPattern.test(segments[0]) ? segments.shift() : undefined;
   if (segments.length > 1 || (segments.length && !filenamePattern.test(segments[0]))) return;
   const [id] = segments;
@@ -114,22 +125,25 @@ function readDocs(parts: string[], root: string) {
     .sort((a, b) => compare(b, a));
   const latest = versions[0];
   const version = pinned || latest;
-  if (!versions.includes(version)) return;
+  if (!versions.includes(version) || !hasDocRoute(locale, pinned)) return;
   const body = findDoc(root, locale, version, id);
   if (body === undefined) return;
-  const canonicalLocale = isIndexableLanguage(locale) ? locale : 'en';
-  const versionSegment = version === latest || findDoc(root, canonicalLocale, latest, id) !== undefined
-    ? '' : `/${version}`;
-  return {
-    body,
-    canonical: absolute(`/docs${canonicalLocale === 'en' ? '' : `/${canonicalLocale}`}${versionSegment}${id ? `/${encodeURIComponent(id)}` : ''}`),
-  };
+  const canonical = getDocCanonicalPath({
+    lang: locale, version, latestVersion: latest, id,
+    getBody(lang, targetVersion) {
+      if (!hasDocRoute(lang, targetVersion === latest ? undefined : targetVersion)) return;
+      const source = lang === locale && targetVersion === version
+        ? body : findDoc(root, lang, targetVersion, id);
+      return source === undefined ? undefined : normalizeDocBody(matter(source, {}).content);
+    },
+  });
+  return { body, canonical: absolute(canonical) };
 }
 
 export function resolveMarkdown(parts: string[], root = process.cwd()) {
   // Next has already decoded the segments. Reject separators, residual escapes,
   // and dot segments before using any values as filenames or URL components.
-  if (!parts.length || parts.some(segment => !/^[\p{L}\p{N}][\p{L}\p{N}_.-]*$/u.test(segment))) return;
+  if (!parts.length || parts.some(segment => !/^[\p{L}\p{N}][\p{L}\p{N}\p{M}\p{Pd}\p{S}_.-]*$/u.test(segment))) return;
   const [first] = parts;
   const group = first === 'zh' ? parts[1] : first;
   if (['solutions', 'compare'].includes(group)) {
@@ -156,10 +170,15 @@ export function resolveMarkdown(parts: string[], root = process.cwd()) {
       blog.length !== 2 || !filenamePattern.test(blog[1])) return;
   const blogRoot = path.join(root, 'src/blogs');
   const dir = locale === 'en' ? 'blog/en' : `localization/blog/${locale}`;
-  const body = readContainedFile(blogRoot, path.join(blogRoot, dir, blog[1]));
+  const id = blog[1];
+  const seo = getBlogSeo(id, root);
+  if (!seo) return;
+  const localized = readContainedFile(blogRoot, path.join(blogRoot, dir, id));
+  const title = localized && matter(localized, {}).data.title;
+  const body = typeof title === 'string' && title.trim()
+    ? localized
+    : readContainedFile(blogRoot, path.join(blogRoot, 'blog/en', id));
   if (!body) return;
-  const title = matter(body).data.title;
-  if (typeof title !== 'string' || !title.trim()) return;
-  const prefix = locale !== 'en' && isIndexableLanguage(locale) ? `/${locale}` : '';
-  return { body, canonical: absolute(`${prefix}/blog/${encodeURIComponent(blog[1])}`) };
+  const url = absolute(getBlogArticlePath(locale as LanguageEnum, id));
+  return { body, canonical: seo.alternateUrls.some(entry => entry.url === url) ? url : seo.englishCanonical };
 }

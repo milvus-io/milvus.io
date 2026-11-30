@@ -1,7 +1,8 @@
-import { INDEXABLE_LANGUAGES, LanguageEnum } from '@/types/localization';
+import { LanguageEnum } from '@/types/localization';
 import { BlogDetail } from '@/components/localization/BlogDetail';
 import { createBlogDetailProps } from '@/components/localization/CreateBlogDetailProps';
 import { getAllLanguageSlugs } from '@/utils/localization';
+import { getBlogSeo } from '@/server/blog-seo';
 import {
   writeSitemapSegment,
   type ContentSitemapEntry,
@@ -17,10 +18,6 @@ const VALID_LOCALIZED_BLOG_LANGS = new Set<string>(
   getAllLanguageSlugs().map(({ params }) => params.lang)
 );
 
-const INDEXABLE_NON_EN_LANGS = INDEXABLE_LANGUAGES.filter(
-  lang => lang !== LanguageEnum.ENGLISH
-);
-
 export const getStaticPaths = () => {
   if (process.env.NODE_ENV === 'production') {
     const { getBlogDetailStaticPaths } = createBlogDetailProps(
@@ -29,28 +26,17 @@ export const getStaticPaths = () => {
     const { paths: idPaths } = getBlogDetailStaticPaths();
 
     const entries: ContentSitemapEntry[] = [];
-    for (const lang of INDEXABLE_NON_EN_LANGS) {
-      for (const {
-        params: { id },
-      } of idPaths) {
+    for (const { params: { id } } of idPaths) {
+      const seo = getBlogSeo(id);
+      for (const { lang: hreflang, url } of seo?.alternateUrls || []) {
+        if (hreflang === 'en' || hreflang === 'x-default') continue;
+        const loc = new URL(url).pathname;
+        const lang = loc.split('/')[1];
         const localizedPath = `src/blogs/localization/blog/${lang}/${id}`;
         const localizedMeta = readContentFrontMatter(localizedPath);
-        let lastmod: string | undefined;
-        if (
-          typeof localizedMeta?.title === 'string' &&
-          localizedMeta.title.trim()
-        ) {
-          lastmod = getContentLastModified(localizedPath, localizedMeta);
-        } else {
-          const englishPath = `src/blogs/blog/en/${id}`;
-          const englishMeta = readContentFrontMatter(englishPath);
-          if (englishMeta) {
-            lastmod = getContentLastModified(englishPath, englishMeta);
-          }
-        }
         entries.push({
-          loc: `/${lang}/blog/${id}`,
-          lastmod,
+          loc,
+          lastmod: getContentLastModified(localizedPath, localizedMeta),
           onDemand: true,
         });
       }

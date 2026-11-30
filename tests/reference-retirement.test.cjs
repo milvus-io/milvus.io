@@ -147,7 +147,7 @@ test('retired learning URLs cannot re-enter the sitemap while Learn Milvus remai
       assert.equal(await sitemap.transform(sitemap, locale + suffix), null, locale + suffix);
     }
   }
-  for (const url of ['/learn-milvus', '/learn-milvus/hnsw', '/zh/learn-milvus/diskann', '/docs/overview.md', '/blog']) {
+  for (const url of ['/learn-milvus', '/learn-milvus/hnsw', '/zh/learn-milvus/diskann', '/blog']) {
     assert.equal((await sitemap.transform(sitemap, url)).loc, url, url);
   }
   const additions = await sitemap.additionalPaths(sitemap);

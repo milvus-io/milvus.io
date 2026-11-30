@@ -131,10 +131,14 @@ test('Next negotiates Markdown only on the listed paths and varies both represen
 });
 
 const markdownFile = 'src/server/markdown-negotiation.ts';
+const localization = load('src/types/localization.ts');
+const contentDependency = name => name === '../types/localization' ? localization : require(name);
+const docsCanonical = load('src/utils/docs-canonical.ts', contentDependency);
 const markdown = load(markdownFile, name => {
-  if (name === '../types/localization') return load('src/types/localization.ts');
+  if (name === '../utils/docs-canonical') return docsCanonical;
+  if (name === './blog-seo') return load('src/server/blog-seo.ts', contentDependency);
   if (name === './seo-landing-catalog') return catalog;
-  return require(name);
+  return contentDependency(name);
 });
 
 test('landing Markdown includes public copy, citations, tables, examples and related pages', () => {
@@ -191,6 +195,80 @@ test('raw docs and blogs respect source layouts, release metadata and traversal 
     ['blog', '%2e%2e%2fprivate.md'], ['blog', '..\\private.md'], ['docs', 'quickstart']]) {
     assert.equal(resolve(...parts), undefined, parts.join('/'));
   }
+});
+
+test('document HTML and Markdown agree on canonicals and emit reciprocal, routable alternates', t => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'docs-seo-'));
+  t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  const put = (filename, body) => {
+    const file = path.join(fixture, 'src/docs', filename);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, body);
+  };
+  const latest = 'v3.0.x';
+  const archive = 'v2.6.x';
+  const oldest = 'v2.4.x';
+  put('version.json', JSON.stringify({ version: latest, released: 'yes' }));
+  for (const version of [latest, archive, oldest]) put(`${version}/.keep`, '');
+  const doc = (version, lang, id, body, frontMatter = '') => {
+    const file = `localization/${version}/site/${lang}/guide/${id}`;
+    put(file, `---\nid: ${id}\n${frontMatter}---\n${body}\n`);
+    put(file.replace(/\.md$/, '.json'), '{}');
+  };
+  const englishBody = '# English introduction';
+  const locales = Object.values(localization.LanguageEnum);
+  for (const lang of locales) {
+    const translated = lang === 'en' ? englishBody : `# Translation in ${lang}`;
+    doc(latest, lang, 'guide.md', translated);
+    doc(archive, lang, 'guide.md', translated);
+  }
+  doc(latest, 'es', 'duplicate.md', englishBody);
+  doc(latest, 'en', 'duplicate.md', englishBody);
+  doc(archive, 'es', 'old-only.md', '# Versión anterior');
+  doc(archive, 'en', 'old-only.md', '# Archived page');
+  doc(latest, 'es', 'old-only.md', '# Artículo retirado', 'deprecate: true\n');
+  doc(oldest, 'en', 'ancient.md', '# Archive');
+  doc(oldest, 'id', 'ancient.md', '# Arsip');
+
+  const docDependencies = {
+    '@/types/localization': localization,
+    '@/consts/regexp': load('src/consts/regexp.ts'),
+    './docs-canonical': docsCanonical,
+    './index': {
+      getCacheData: ({ cache, key }) => cache.get(key),
+      setCacheData: ({ cache, key, data }) => cache.set(key, data),
+    },
+  };
+  const docs = load('src/utils/docs.ts', name => docDependencies[name] || require(name), {
+    process: { ...process, cwd: () => fixture },
+  });
+  const { getDocSeo } = load('src/server/doc-seo.ts', name => ({
+    '@/consts': { ABSOLUTE_BASE_URL: 'https://milvus.io' },
+    '@/types/localization': localization,
+    '@/utils/docs': docs,
+    '@/utils/docs-canonical': docsCanonical,
+  })[name] || require(name));
+  for (const lang of locales) {
+    const path = docsCanonical.getDocPath(lang, '', 'guide.md');
+    const primary = getDocSeo(lang, '', latest, 'guide.md');
+    assert.equal(primary.canonicalUrl, 'https://milvus.io' + path);
+    assert.equal(markdown.resolveMarkdown(path.slice(1).split('/'), fixture).canonical, primary.canonicalUrl);
+    assert.equal(primary.hreflangUrls.length, locales.length + 1, lang);
+    assert.ok(primary.hreflangUrls.some(entry => entry.lang === 'zh-Hans'));
+    assert.deepEqual(primary.hreflangUrls, getDocSeo('en', '', latest, 'guide.md').hreflangUrls);
+    const archived = getDocSeo(lang, archive, latest, 'guide.md');
+    assert.equal(archived.canonicalUrl, primary.canonicalUrl);
+    assert.equal(archived.hreflangUrls.length, 0);
+  }
+  const copy = getDocSeo('es', '', latest, 'duplicate.md');
+  assert.equal(copy.canonicalUrl, 'https://milvus.io/docs/duplicate.md');
+  assert.equal(copy.hreflangUrls.length, 0);
+  const oldOnly = getDocSeo('es', archive, latest, 'old-only.md');
+  assert.equal(oldOnly.canonicalUrl, 'https://milvus.io/docs/es/v2.6.x/old-only.md');
+  assert.deepEqual(Array.from(oldOnly.hreflangUrls, entry => entry.lang), ['en', 'es', 'x-default']);
+  assert.equal(markdown.resolveMarkdown(['docs', 'es', archive, 'old-only.md'], fixture).canonical, oldOnly.canonicalUrl);
+  assert.equal(getDocSeo('id', oldest, latest, 'ancient.md'), undefined);
+  assert.equal(markdown.resolveMarkdown(['docs', 'id', oldest, 'ancient.md'], fixture), undefined);
 });
 
 test('Markdown API sends the media type, canonical link and vary header', () => {

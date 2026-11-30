@@ -15,7 +15,6 @@ import { AllMdVersionIdType, FinalMenuStructureType } from '@/types/docs';
 import {
   getHomePageLink,
   getSeoUrl,
-  getDocCanonicalUrl,
 } from '@/components/localization/utils';
 
 export interface DocHomePageProps {
@@ -28,6 +27,7 @@ export interface DocHomePageProps {
   blog: BlogFrontMatterType;
   menus: FinalMenuStructureType[];
   mdListData: AllMdVersionIdType[];
+  canonicalUrl: string;
   hreflangUrls: { lang: string; url: string }[];
 }
 
@@ -44,17 +44,10 @@ export function DocHomepage(props: DocHomePageProps) {
     mdListData,
     lang,
     latestVersion,
+    canonicalUrl,
     hreflangUrls,
   } = props;
   const seoUrl = getSeoUrl({ lang, version, latestVersion });
-  // Every version ships a docs home, so an archived version's home always has a
-  // latest-version equivalent to canonicalize to.
-  const canonicalUrl = getDocCanonicalUrl({
-    lang,
-    version,
-    latestVersion,
-    existsInLatest: true,
-  });
   const homePageLink = getHomePageLink({ lang, version, latestVersion });
 
   const ldSchemas = useMemo(() => {

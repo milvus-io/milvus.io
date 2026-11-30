@@ -258,3 +258,150 @@ test('pages without .multipleCode activate all language content blocks by defaul
   assert.equal(standaloneBash.classList.contains('active'), true);
   assert.equal(standalonePython.classList.contains('active'), true);
 });
+
+const loadEnhanceCodeBlockWithDeps = (deps = {}, globals = {}) => {
+  const file = path.join(__dirname, '../src/hooks/enhanceCodeBlock.ts');
+  const transpiled = ts.transpileModule(fs.readFileSync(file, 'utf8'), {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+    },
+  }).outputText;
+
+  const defaultDeps = {
+    react: { useEffect: () => {} },
+    '../utils/common': { copyToCommand: () => {} },
+    '../components/icons': { checkIconTpl: '', copyIconTpl: '' },
+    'next/router': { useRouter: () => ({ asPath: '/docs/install.md' }) },
+    '@/utils/code': { formatCodeContent: s => s },
+    '@/consts': { FILTER_QUERY_KEY: 'tab' },
+    '@/utils': { formatQueryString: h => h.replace(/#/g, '') },
+    ...deps,
+  };
+
+  const exports = {};
+  const globalNames = Object.keys(globals);
+  const globalValues = Object.values(globals);
+  const fn = new Function(
+    'exports',
+    'require',
+    ...globalNames,
+    transpiled
+  );
+  fn(exports, name => defaultDeps[name] || {}, ...globalValues);
+  return exports;
+};
+
+test('buildFilterTabUrl preserves pathname, existing query params, and location.hash', () => {
+  const { buildFilterTabUrl } = loadEnhanceCodeBlockWithDeps();
+  assert.equal(
+    buildFilterTabUrl(
+      { pathname: '/docs/install_standalone-docker.md', search: '?utm_source=docs', hash: '#start-milvus' },
+      'docker'
+    ),
+    '/docs/install_standalone-docker.md?utm_source=docs&tab=docker#start-milvus'
+  );
+  assert.equal(
+    buildFilterTabUrl(
+      { pathname: '/docs/quickstart.md', search: '?tab=old', hash: '#step-2' },
+      'new'
+    ),
+    '/docs/quickstart.md?tab=new#step-2'
+  );
+});
+
+test('useFilter does not call pushState on initial load, preserves location.hash on click, and removes listeners on cleanup', () => {
+  let cleanupFn;
+  const pushCalls = [];
+  const replaceCalls = [];
+  const addedListeners = [];
+  const removedListeners = [];
+
+  const makeEl = (hash, cls = '') => {
+    const classes = new Set(cls ? cls.split(' ') : []);
+    const listeners = [];
+    return {
+      hash,
+      tagName: 'A',
+      classList: {
+        contains: c => classes.has(c),
+        toggle: (c, v) => (v ? classes.add(c) : classes.delete(c)),
+      },
+      addEventListener: (evt, fn) => {
+        listeners.push({ evt, fn });
+        addedListeners.push({ evt, fn });
+      },
+      removeEventListener: (evt, fn) => {
+        removedListeners.push({ evt, fn });
+      },
+      click: () => {
+        listeners.forEach(l => l.fn({ preventDefault() {}, stopPropagation() {} }));
+      },
+    };
+  };
+
+  const linkA = makeEl('#docker');
+  const linkB = makeEl('#helm');
+  const contentA = makeEl('', 'filter-docker');
+  const contentB = makeEl('', 'filter-helm');
+  const wrapper = { querySelectorAll: () => [linkA, linkB] };
+
+  const mockWindow = {
+    location: {
+      pathname: '/docs/install.md',
+      search: '?ref=nav',
+      hash: '#prerequisites',
+    },
+    history: {
+      pushState: (...args) => pushCalls.push(args),
+      replaceState: (...args) => replaceCalls.push(args),
+    },
+  };
+  const mockDocument = {
+    querySelectorAll: selector => {
+      if (selector === '.filter') return [wrapper];
+      if (selector === '[class*="filter-"]') return [contentA, contentB];
+      if (selector === '.filter-docker') return [contentA];
+      if (selector === '.filter-helm') return [contentB];
+      return [];
+    },
+  };
+
+  const mod = loadEnhanceCodeBlockWithDeps(
+    {
+      react: {
+        useEffect: cb => {
+          cleanupFn = cb();
+        },
+      },
+    },
+    { window: mockWindow, document: mockDocument }
+  );
+
+  mod.useFilter();
+  assert.equal(pushCalls.length, 0, 'initial load must not call history.pushState');
+  assert.equal(replaceCalls.length, 0, 'initial load must not mutate history');
+  assert.equal(contentA.classList.contains('active'), true);
+  assert.equal(addedListeners.length, 2);
+
+  linkB.click();
+  assert.equal(pushCalls.length, 0);
+  assert.equal(replaceCalls.length, 1);
+  assert.equal(replaceCalls[0][2], '/docs/install.md?ref=nav&tab=helm#prerequisites');
+  assert.equal(contentB.classList.contains('active'), true);
+  assert.equal(contentA.classList.contains('active'), false);
+
+  assert.equal(typeof cleanupFn, 'function', 'useFilter must return a cleanup function');
+  cleanupFn();
+  assert.equal(removedListeners.length, 2, 'cleanup must remove all click listeners');
+});
+
+test('useMultipleCodeFilter and useCopyCode clean up event listeners on unmount', () => {
+  const source = fs.readFileSync(
+    path.join(__dirname, '../src/hooks/enhanceCodeBlock.ts'),
+    'utf8'
+  );
+  assert.match(source, /btn\.removeEventListener\('click', handler\)/);
+  assert.match(source, /wrapper\.removeEventListener\('click', handler\)/);
+  assert.match(source, /link\.removeEventListener\('click', handler\)/);
+});

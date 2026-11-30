@@ -176,9 +176,10 @@ export default function RestfulApiReference(props: {
             link: '/docs',
           }}
           currentMdId={currentId}
-          latestVersion={version}
+          latestVersion={latestVersion}
           mdListData={curCategoryContentData}
           category={category}
+          apiRelativePath={relativePath}
           disableSearch={true}
         />
       }

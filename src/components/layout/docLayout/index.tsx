@@ -38,6 +38,7 @@ export default function DocLayout(props: DocLayoutPropsType) {
   const {
     left,
     center,
+    version,
     seo,
     classes: customerClasses = {},
     isHome = false,
@@ -56,7 +57,10 @@ export default function DocLayout(props: DocLayoutPropsType) {
   } = seo;
   const { root = '', main = '', content = '' } = customerClasses;
 
-  const metaKeywords = `milvus, vector database, Milvus ${docSearchVersion}, vector similarity search`;
+  const versionKeyword = docSearchVersion || version;
+  const metaKeywords = versionKeyword
+    ? `milvus, vector database, Milvus ${versionKeyword}, vector similarity search`
+    : 'milvus, vector database, vector similarity search';
 
   return (
     <>

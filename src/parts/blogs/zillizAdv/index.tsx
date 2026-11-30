@@ -9,12 +9,12 @@ import { CLOUD_SIGNUP_LINK } from '@/consts';
 export default function ZillizAdv(props: {
   locale?: LanguageEnum;
   className?: string;
-  ctaLink?: string;
+  ctaContent?: string;
 }) {
   const { t } = useTranslation('blog', { lng: props.locale });
   const {
     className = '',
-    ctaLink = `${CLOUD_SIGNUP_LINK}?utm_source=milvusio&utm_medium=referral&utm_campaign=milvus_bottom_banner&utm_content=blog`,
+    ctaContent = 'blog',
   } = props;
   const features = [
     t('blog:zillizAdv.feature1'),
@@ -40,7 +40,9 @@ export default function ZillizAdv(props: {
         </h3>
         <ul className={styles['zilliz-adv-features']}>{featureItems}</ul>
         <LocalizedLink
-          href={ctaLink}
+          href={CLOUD_SIGNUP_LINK}
+          data-utm-campaign="milvus_bottom_banner"
+          data-utm-content={ctaContent}
           target="_blank"
           className={styles['zilliz-adv-btn']}
         >

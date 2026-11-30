@@ -14,7 +14,6 @@ import {
   ModeEnum,
 } from '@/types/sizing';
 import ZillizAdv from '@/parts/blogs/zillizAdv';
-import { CLOUD_SIGNUP_LINK } from '@/consts';
 import { LanguageEnum } from '@/types/localization';
 import { fetchMilvusReleases } from '@/http/milvus';
 import { baseValues } from '@/parts/sizing/config';
@@ -137,7 +136,7 @@ export default function SizingToolEnterprise(props: Props) {
 
           <ZillizAdv
             className={classes.zillizAdv}
-            ctaLink={`${CLOUD_SIGNUP_LINK}?utm_source=milvusio&utm_medium=referral&utm_campaign=milvus_bottom_banner&utm_content=tools/sizing-enterprise`}
+            ctaContent="tools/sizing-enterprise"
           />
         </main>
       </Layout>

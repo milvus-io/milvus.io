@@ -512,6 +512,12 @@ test('SDK and REST getStaticProps strip menus/curCategoryContentData while prese
       ?.mds.map(toRestfulRouteMd),
   });
   assert.equal(restArchivedCanonical, `${origin}/api-reference/restful/v2.6.x/v1/Vector/LegacySearch.md`);
+  assert.equal(seoUtils.getApiCanonicalUrl({
+    languageCategory: 'restful',
+    version: 'v3.0.x',
+    latestVersion: 'v3.0.x',
+    relativePath: '/v3.0.x/v2/User (v2)/Update%20Password.md',
+  }), `${origin}/api-reference/restful/v3.0.x/v2/User%20(v2)/Update%20Password.md`);
 });
 
 test('dedupe-public-assets hardlinks duplicate files, preserves unique files, and is idempotent', () => {

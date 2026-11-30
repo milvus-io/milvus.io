@@ -190,6 +190,7 @@ export default function LandingPage({ page: p, twinPath, related, lang }: Props)
   const href = (value: string) => {
     const u = new URL(value, HOST);
     if (u.hostname === 'milvus.io') return u.pathname + u.search + u.hash;
+    if (parseCloudEntryUrl(u.href)) return u.toString();
     if (u.hostname === 'zilliz.com' || u.hostname.endsWith('.zilliz.com') || u.hostname === 'zilliz.com.cn' || u.hostname.endsWith('.zilliz.com.cn')) {
       u.searchParams.set('utm_source', 'milvus.io'); u.searchParams.set('utm_medium', 'seo-landing'); u.searchParams.set('utm_campaign', p.slug);
     }
@@ -211,7 +212,12 @@ export default function LandingPage({ page: p, twinPath, related, lang }: Props)
   const cta = (c: Cta, secondary = false, event?: string, location = 'hero') => {
     const target = destination(c.href);
     const name = event || (target === 'cloud_signup' ? 'cta_zilliz_signup_click' : target === 'docs' ? 'cta_docs_click' : 'cta_link_click');
-    return <a href={href(c.href)} className={`button${secondary ? ' secondary' : ''}`}
+    const cloudEntry = target === 'cloud_signup' || target === 'cloud_signin';
+    return <a href={href(c.href)}
+      data-utm-campaign={cloudEntry ? p.slug : undefined}
+      data-utm-source={cloudEntry ? 'milvus.io' : undefined}
+      data-utm-medium={cloudEntry ? 'seo-landing' : undefined}
+      className={`button${secondary ? ' secondary' : ''}`}
       data-track={name} data-cta-location={location} data-cta-destination={target}
       data-entry-button={`seo_${p.slug}_${name}${target === 'cloud_signup' ? '_cloud' : ''}`}>{c.label}</a>;
   };

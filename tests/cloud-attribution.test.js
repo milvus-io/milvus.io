@@ -47,7 +47,7 @@ test('versioned API routes use stable attribution labels without changing other 
 
 test('API banner handoff normalizes all four path fields and survives repeated decoration', async ({ page }) => {
   const label = 'api-reference/restful/v2.5.x/v2/Partition-v2/Has.md';
-  await page.setContent('<a id="banner">Cloud</a><a id="marketing" href="https://zilliz.com/pricing">Pricing</a>');
+  await page.setContent('<a id="banner" href="https://cloud.zilliz.com/signup" data-utm-campaign="milvus_top_banner">Cloud</a><a id="marketing" href="https://zilliz.com/pricing">Pricing</a>');
   await page.evaluate(({ attributionSource, measurementSource, trackingSource, contextSource }) => {
     const attribution = new Function('exports', attributionSource + '; return exports;')({});
     const measurement = new Function('exports', measurementSource + '; return exports;')({});
@@ -55,13 +55,16 @@ test('API banner handoff normalizes all four path fields and survives repeated d
     const context = new Function('exports', 'require', contextSource + '; return exports;')({}, () => attribution);
     const path = '/api-reference/restful/v2.5.x/v2/Partition%20(v2)/Has.md';
     const label = attribution.getMilvusEntryPage(path);
-    document.querySelector('#banner').href = 'https://cloud.zilliz.com/signup?utm_source=milvusio&utm_medium=referral&utm_campaign=milvus_top_banner&utm_content=' + label;
     const links = new WeakMap();
     const entry = context.getAcquisitionContext('milvus.io', path, '');
     const cleanup = tracking.trackCloudLinks(document.body, label, {}, links, entry);
     cleanup();
     window.cleanup = tracking.trackCloudLinks(document.body, label, {}, links, entry);
   }, { attributionSource, measurementSource, trackingSource, contextSource });
+  await expect(page.locator('#banner')).toHaveAttribute('href', 'https://cloud.zilliz.com/signup');
+  await expect(page.locator('#marketing')).toHaveAttribute('href', 'https://zilliz.com/pricing');
+  await page.locator('#banner').dispatchEvent('contextmenu');
+  await page.locator('#marketing').dispatchEvent('contextmenu');
   const url = new URL(await page.locator('#banner').getAttribute('href'));
   expect(Object.fromEntries(url.searchParams)).toMatchObject({
     utm_source: 'milvusio', utm_medium: 'referral', utm_campaign: 'milvus_top_banner',
@@ -69,6 +72,23 @@ test('API banner handoff normalizes all four path fields and survives repeated d
     first_landing_page: '/' + label, session_entry_page: '/' + label,
   });
   expect(url.href).not.toMatch(/%25(?:20|28|29)|%28v2%29/);
+  await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', `
+    <a id="sizing" href="https://cloud.zilliz.com/signup" data-utm-campaign="milvus_bottom_banner" data-utm-content="tools/sizing">Sizing</a>
+    <a id="landing" href="https://cloud.zilliz.com/signup" data-utm-source="milvus.io" data-utm-medium="seo-landing" data-utm-campaign="vector-search">Landing</a>`));
+  for (const id of ['sizing', 'landing']) {
+    await expect(page.locator('#' + id)).toHaveAttribute('href', 'https://cloud.zilliz.com/signup');
+    await page.locator('#' + id).dispatchEvent('contextmenu');
+  }
+  const sizing = new URL(await page.locator('#sizing').getAttribute('href'));
+  expect(Object.fromEntries(sizing.searchParams)).toMatchObject({
+    utm_source: 'milvusio', utm_medium: 'referral',
+    utm_campaign: 'milvus_bottom_banner', utm_content: 'tools/sizing',
+  });
+  const landing = new URL(await page.locator('#landing').getAttribute('href'));
+  expect(Object.fromEntries(landing.searchParams)).toMatchObject({
+    utm_source: 'milvus.io', utm_medium: 'seo-landing', utm_campaign: 'vector-search',
+  });
+  expect(landing.searchParams.has('utm_content')).toBe(false);
   const marketing = new URL(await page.locator('#marketing').getAttribute('href'));
   expect(marketing.searchParams.get('entry_page')).toBe(label);
   expect(marketing.searchParams.get('first_landing_page')).toBe('/' + label);
@@ -155,6 +175,8 @@ test('actual DOM links, dynamic HTML, route changes and locale changes use the s
     window.cleanup = tracking.trackCloudLinks(document.body, 'homepage', { utm_source: 'adwords', gclid: 'first' }, window.links);
   }, { attributionSource, measurementSource, trackingSource });
   const values = selector => page.locator(selector).evaluate(a => Object.fromEntries(new URL(a.href).searchParams));
+  await expect(page.locator('#nav')).toHaveAttribute('href', nav);
+  await page.locator('#nav').dispatchEvent('contextmenu');
   expect(await values('#nav')).toMatchObject({ utm_source: 'adwords', gclid: 'first', entry_page: 'homepage', entry_button: 'milvus_nav_right' });
   await expect(page.locator('#nav')).toHaveAttribute('target', '_blank');
   await expect(page.locator('#nav')).toHaveAttribute('rel', 'noopener');
@@ -163,8 +185,17 @@ test('actual DOM links, dynamic HTML, route changes and locale changes use the s
   await expect(page.locator('#other')).toHaveAttribute('href', 'https://example.com/');
 
   await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<a id="doc" href="https://cloud.zilliz.com/signup" data-entry-button="docs_home">Try Cloud</a>'));
+  await expect(page.locator('#doc')).toHaveAttribute('href', 'https://cloud.zilliz.com/signup');
+  await page.locator('#doc').dispatchEvent('contextmenu');
   await expect.poll(() => values('#doc')).toMatchObject({ gclid: 'first', entry_button: 'docs_home' });
   await page.locator('#doc').evaluate(a => a.href = 'https://cloud.zilliz.com.cn/signup');
+  await expect(page.locator('#doc')).toHaveAttribute('href', 'https://cloud.zilliz.com.cn/signup');
+  const draggedHref = await page.locator('#doc').evaluate(anchor => {
+    const dataTransfer = new DataTransfer();
+    anchor.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer }));
+    return dataTransfer.getData('text/uri-list');
+  });
+  expect(new URL(draggedHref).searchParams.get('entry_button')).toBe('docs_home');
   await expect.poll(() => values('#doc')).toMatchObject({ utm_source: 'adwords', entry_page: 'homepage' });
   await expect(page.locator('#doc')).toHaveAttribute('href', /cloud\.zilliz\.com\.cn/);
 
@@ -172,6 +203,8 @@ test('actual DOM links, dynamic HTML, route changes and locale changes use the s
     window.cleanup();
     window.cleanup = window.tracking.trackCloudLinks(document.body, 'docs/quickstart.md', { utm_source: 'bing', msclkid: 'second' }, window.links);
   });
+  await expect(page.locator('#nav')).toHaveAttribute('href', nav);
+  await page.locator('#nav').dispatchEvent('contextmenu');
   expect(await values('#nav')).toMatchObject({ utm_source: 'bing', msclkid: 'second', entry_page: 'docs/quickstart.md', entry_button: 'milvus_nav_right' });
   expect(await values('#nav')).not.toHaveProperty('gclid');
   await page.evaluate(() => {
@@ -279,6 +312,8 @@ test('new context survives marketing handoff and does not create observer or CTA
       first_touch_at: '2026-01-01T00:00:00Z', first_touch_scope: 'browser_session',
     });
   }, {attributionSource, measurementSource, trackingSource});
+  await expect(page.locator('#marketing')).toHaveAttribute('href', 'https://zilliz.com/pricing?utm_source=old&utm_campaign=old');
+  await page.locator('#marketing').dispatchEvent('contextmenu');
   const query = await page.locator('#marketing').evaluate(a => Object.fromEntries(new URL(a.href).searchParams));
   expect(query).toMatchObject({gclid:'new', attribution_version:'1', first_landing_page:'/docs/overview.md', entry_page:'docs/quickstart.md'});
   expect(query).not.toHaveProperty('utm_campaign');
@@ -286,9 +321,9 @@ test('new context survives marketing handoff and does not create observer or CTA
   // A live observer must settle; an unstable handoff timestamp would starve this read.
   const href = await page.locator('#signup').getAttribute('href');
   await page.locator('#signup').evaluate(a => a.setAttribute('data-entry-button','header'));
-  await expect(page.locator('#signup')).toHaveAttribute('href', /entry_button=header/);
-  expect(new URL(await page.locator('#signup').getAttribute('href')).searchParams.get('handoff_at')).toBe(new URL(href).searchParams.get('handoff_at'));
+  await expect(page.locator('#signup')).toHaveAttribute('href', href);
   await page.locator('#signup').click();
+  expect(new URL(await page.locator('#signup').getAttribute('href')).searchParams.get('entry_button')).toBe('header');
   await page.locator('#landing').click();
   expect(await page.evaluate(() => window.dataLayer)).toMatchObject([{event:'cta_zilliz_signup_click', cta_location:'header', cta_action:'cloud_signup'}, {event:'cta_zilliz_signup_click', cta_action:'cloud_signup'}]);
   expect(await page.evaluate(() => window.dataLayer.length)).toBe(2);

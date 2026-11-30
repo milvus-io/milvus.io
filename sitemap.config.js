@@ -84,6 +84,10 @@ const VERSIONED_DOCS_RE = new RegExp(
 const RETIRED_REFERENCE_RE = /^\/(?:(?:en|zh-hant|zh|ja|jp|fr|ko|ru|de|es|pt|it|ar|id|cn)\/)?(?:ai-quick-reference|api\/ai-quick-reference|learn-ai-and-vectordb|api\/learn-ai-and-vectordb)(?:\/|$)/i;
 const CONTENT_PATH_RE = /^(?:\/docs|\/api-reference|(?:\/[a-z-]+)?\/blog)(?:\/|$)/;
 const BLOG_DETAIL_RE = /^(?:\/([a-z-]+))?\/blog\/([^/]+\.md)$/;
+const SITE_URL = 'https://milvus.io';
+
+const encodeApiLoc = loc =>
+  loc.startsWith('/api-reference/') ? new URL(loc, SITE_URL).pathname : loc;
 
 const decodePath = pathname => pathname.split('/').map(segment => {
   try {
@@ -124,6 +128,15 @@ const toPathname = loc => {
 // and any localized or non-latest-version docs.
 const isExcludedFromSitemap = loc => {
   const pathname = toPathname(loc);
+  const blog = BLOG_DETAIL_RE.exec(decodePath(pathname));
+  if (blog) {
+    const canonical = readContentFrontMatter(`src/blogs/blog/en/${blog[2]}`)?.canonicalUrl;
+    if (typeof canonical === 'string' && canonical.trim() &&
+        (!URL.canParse(canonical, SITE_URL) ||
+          new URL(canonical, SITE_URL).href !== new URL(pathname, SITE_URL).href)) {
+      return true;
+    }
+  }
   return (
     RETIRED_REFERENCE_RE.test(pathname) ||
     LOCALIZED_BLOG_RE.test(pathname) ||
@@ -134,7 +147,7 @@ const isExcludedFromSitemap = loc => {
 
 /** @type {import('next-sitemap').IConfig} */
 module.exports = {
-  siteUrl: 'https://milvus.io',
+  siteUrl: SITE_URL,
   generateRobotsTxt: true,
   sitemapSize: 5000,
   generateIndexSitemap: true,
@@ -167,7 +180,7 @@ module.exports = {
       lastmod = new Date().toISOString();
     }
     return {
-      loc: path,
+      loc: encodeApiLoc(path),
       changefreq: config.changefreq,
       priority: config.priority,
       lastmod,
@@ -180,7 +193,7 @@ module.exports = {
     const docPaths = [...urls]
       .filter(loc => !isExcludedFromSitemap(loc))
       .map(loc => ({
-        loc,
+        loc: encodeApiLoc(loc),
         changefreq: BLOG_DETAIL_RE.test(loc)
           ? (config.changefreq ?? 'daily')
           : 'weekly',

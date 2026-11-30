@@ -54,7 +54,6 @@ export default function DeploySection() {
     }) as string[],
     class: classes.cloudDb,
     cta: t('buttons.tryFree'),
-    tryLink: `${CLOUD_SIGNUP_LINK}?utm_source=milvusio&utm_medium=referral&utm_campaign=milvus_homepage_try_free&utm_content=homepage`,
   };
 
   return (
@@ -128,7 +127,9 @@ export default function DeploySection() {
             </div>
           </div>
           <CustomButton
-            href={cloudConfig.tryLink}
+            href={CLOUD_SIGNUP_LINK}
+            data-utm-campaign="milvus_homepage_try_free"
+            data-utm-content="homepage"
             classes={{
               root: classes.containedLinkButton,
               icon: classes.linkButtonIcon,

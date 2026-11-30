@@ -2,6 +2,10 @@
   "title": "Milvus 演示中心：探索人工智能驅動的矢量搜尋行動",
   "desc": "對向量搜尋感到好奇嗎？嘗試這些實作示範，看看 Milvus 如何為 AI 驅動的圖像搜尋、多模態檢索、RAG (Retrieval-Augmented Generation) 以及化學結構搜尋提供動力。",
   "demos": {
+    "minhashNearDuplicate": {
+      "title": "使用 MinHash 偵測近似重複文件",
+      "desc": "在 Milvus 3.0 中計算 MinHash 簽章，找出複製或稍加修改的文件，再透過 LSH 索引為比對結果排序。"
+    },
     "functionChainRerank": {
       "title": "基於 Function Chain 的多階段重排序",
       "desc": "藉助 Milvus 3.0 的 XGBoost Reranker 與 Function Chain，為電商場景建構自訂排序邏輯。"

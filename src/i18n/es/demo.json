@@ -2,6 +2,10 @@
   "title": "Demostración de Milvus: Explore la búsqueda vectorial con IA en acción",
   "desc": "¿Siente curiosidad por la búsqueda vectorial? Pruebe estas demostraciones prácticas para ver cómo Milvus potencia la búsqueda de imágenes basada en IA, la recuperación multimodal, la RAG (Retrieval-Augmented Generation) y la búsqueda de estructuras químicas.",
   "demos": {
+    "minhashNearDuplicate": {
+      "title": "Detección de documentos casi duplicados con MinHash",
+      "desc": "Detecta documentos copiados o con cambios menores mediante firmas MinHash calculadas en Milvus 3.0 y ordena las coincidencias con un índice LSH."
+    },
     "functionChainRerank": {
       "title": "Reranking Multifase con Function Chain",
       "desc": "Crea lógica de ranking personalizada para e-commerce con XGBoost Reranker y Function Chain en Milvus 3.0."

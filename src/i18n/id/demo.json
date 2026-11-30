@@ -2,6 +2,10 @@
   "title": "Pusat Demo Milvus: Jelajahi Pencarian Vektor Bertenaga AI dalam Aksi",
   "desc": "Penasaran dengan pencarian vektor? Cobalah demo langsung ini untuk melihat bagaimana Milvus mendukung pencarian gambar berbasis AI, pencarian multimodal, RAG (Retrieval-Augmented Generation), dan pencarian struktur kimia.",
   "demos": {
+    "minhashNearDuplicate": {
+      "title": "Deteksi Dokumen yang Hampir Identik dengan MinHash",
+      "desc": "Temukan dokumen yang disalin atau sedikit disunting menggunakan tanda tangan MinHash yang dihitung di Milvus 3.0, lalu urutkan hasilnya dengan indeks LSH."
+    },
     "functionChainRerank": {
       "title": "Reranking Multi-Tahap dengan Function Chain",
       "desc": "Bangun logika peringkat khusus untuk e-commerce dengan XGBoost Reranker dan Function Chain di Milvus 3.0."

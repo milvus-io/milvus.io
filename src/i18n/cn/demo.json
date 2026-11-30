@@ -2,6 +2,10 @@
   "title": "Milvus 演示中心：探索人工智能矢量搜索的实际应用",
   "desc": "对矢量搜索感到好奇？试试这些实践演示，了解 Milvus 如何为人工智能驱动的图像搜索、多模态检索、RAG（检索增强生成）和化学结构搜索提供支持。",
   "demos": {
+    "minhashNearDuplicate": {
+      "title": "使用 MinHash 检测近重复文档",
+      "desc": "在 Milvus 3.0 中计算 MinHash 签名，识别复制或略作修改的文档，再通过 LSH 索引对匹配结果排序。"
+    },
     "functionChainRerank": {
       "title": "基于 Function Chain 的多阶段重排序",
       "desc": "借助 Milvus 3.0 的 XGBoost Reranker 与 Function Chain，为电商场景构建自定义排序逻辑。"

@@ -7,7 +7,6 @@ import CustomButton from '@/components/customButton';
 import { RightTopArrowIcon } from '@/components/icons';
 import { use, useEffect, useMemo, useState } from 'react';
 import clsx from 'clsx';
-import useUtmTrackPath from '@/hooks/use-utm-track-path';
 import { CLOUD_SIGNUP_LINK } from '@/consts';
 
 export default function CloudAdvertisementCard(props: {
@@ -32,16 +31,13 @@ export default function CloudAdvertisementCard(props: {
   const { t } = useTranslation('docs', { lng: language });
   const isCnAdv = language === LanguageEnum.CHINESE;
 
-  const trackPath = useUtmTrackPath();
   const [random, setRandom] = useState(0);
   const { advTitle, advContent, advCtaLabel, advCtaLink } =
     customAdvConfig || {};
 
   const { enTitle, enCtaLink, ctaLabel, advertiseContent } = useMemo(() => {
     const title = advTitle || t('advertise.titleA');
-    const ctaLink =
-      advCtaLink ||
-      `${CLOUD_SIGNUP_LINK}?utm_source=milvusio&utm_medium=referral&utm_campaign=milvus_right_card&utm_content=${trackPath}`;
+    const ctaLink = advCtaLink || CLOUD_SIGNUP_LINK;
     const ctaLabel = advCtaLabel || t('advertise.ctaLabel');
     const advertiseContent = advContent || t('advertise.content');
     return {
@@ -50,7 +46,7 @@ export default function CloudAdvertisementCard(props: {
       advertiseContent,
       ctaLabel,
     };
-  }, [random, advTitle, advContent, advCtaLabel, advCtaLink, t, trackPath]);
+  }, [random, advTitle, advContent, advCtaLabel, advCtaLink, t]);
 
   const cnCloudLink = useMemo(() => {
     return localizeZillizUrl(enCtaLink, language);
@@ -88,6 +84,7 @@ export default function CloudAdvertisementCard(props: {
           <p className={classes.advAbstract}>{t('advertise.content')}</p>
           <CustomButton
             href={cnCloudLink}
+            data-utm-campaign={advCtaLink ? undefined : 'milvus_right_card'}
             endIcon={<RightTopArrowIcon />}
             className={classes.ctaButton}
           >
@@ -101,6 +98,7 @@ export default function CloudAdvertisementCard(props: {
           <p className={classes.advAbstract}>{advertiseContent}</p>
           <CustomButton
             href={enCtaLink}
+            data-utm-campaign={advCtaLink ? undefined : 'milvus_right_card'}
             endIcon={<RightTopArrowIcon />}
             className={classes.ctaButton}
           >

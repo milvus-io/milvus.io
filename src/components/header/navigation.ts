@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { TFunction } from 'i18next';
 
 import {
-  CLOUD_SIGNUP_LINK,
   DISCORD_INVITE_URL,
   GITHUB_ATTU_LINK,
   GITHUB_CLAUDE_CONTEXT_LINK,
@@ -229,9 +228,4 @@ export const useHeaderNavItems = ({
     ],
     [getLocalePath, locale, t]
   );
-};
-
-export const getCloudSignupUrl = (trackPath: string) => {
-  const utmContent = trackPath ? `&utm_content=${trackPath}` : '';
-  return `${CLOUD_SIGNUP_LINK}?utm_source=milvusio&utm_medium=referral&utm_campaign=milvus_nav_right${utmContent}`;
 };

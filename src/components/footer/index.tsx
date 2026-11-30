@@ -27,7 +27,6 @@ import {
   MILVUS_OFFICE_HOURS_URL,
   ZILLIZ_OFFICIAL_WEBSITE,
 } from '@/consts/externalLinks';
-import useUtmTrackPath from '@/hooks/use-utm-track-path';
 
 type Props = {
   classes?: {
@@ -45,7 +44,6 @@ const Footer = (props: Props) => {
   const { locale, getLocalePath } = useGlobalLocale();
   const { t } = useTranslation(['common', 'header'], { lng: locale });
 
-  const trackPath = useUtmTrackPath();
   const isCNSite = locale === LanguageEnum.CHINESE;
 
   const footerJson = [
@@ -58,7 +56,8 @@ const Footer = (props: Props) => {
         {
           id: 'resource-3',
           name: t('header:footer.resource.managed'),
-          to: `${CLOUD_SIGNUP_LINK}?utm_source=milvusio&utm_medium=referral&utm_campaign=milvus_footer&utm_content=${trackPath}`,
+          to: CLOUD_SIGNUP_LINK,
+          utmCampaign: 'milvus_footer',
           isExternal: true,
         },
         {
@@ -334,6 +333,7 @@ const Footer = (props: Props) => {
                             <LocalizedAnchor
                               className="inline-flex items-center gap-[4px] text-[14px] font-[400] leading-[21px] text-black1 hover:opacity-[0.7]"
                               href={child.to}
+                              data-utm-campaign={child.utmCampaign}
                               target="_blank"
                               rel="noopener"
                             >

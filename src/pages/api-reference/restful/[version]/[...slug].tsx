@@ -114,7 +114,7 @@ export default function RestfulApiReference(props: {
     menu: menus,
   });
 
-  const selfRouteUrl = `${ABSOLUTE_BASE_URL}/api-reference/${category}${routeRelativePath}`;
+  const selfRouteUrl = new URL(`/api-reference/${category}${routeRelativePath}`, ABSOLUTE_BASE_URL).href;
   const ldSchemas = useMemo(() => {
     const breadcrumb = buildSchema('breadcrumb', [
       { name: 'Home', url: ABSOLUTE_BASE_URL },
@@ -273,7 +273,7 @@ export async function getStaticPaths() {
         relativePath: toRestfulRouteMd(v.frontMatter.relativePath),
         latestVersionMds,
       });
-      if (canonicalUrl !== `${ABSOLUTE_BASE_URL}${loc}`) return;
+      if (canonicalUrl !== new URL(loc, ABSOLUTE_BASE_URL).href) return;
     }
     sitemapPages.push({
       loc,

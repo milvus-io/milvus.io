@@ -19,6 +19,7 @@ function load(file, dependencies = {}, globals = {}) {
     exports: {},
     require: name => Object.hasOwn(dependencies, name) ? dependencies[name] : localRequire(name),
     process,
+    URL,
     ...globals,
   };
   const { outputText } = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
@@ -65,6 +66,7 @@ test('sitemap dates come from the rendered content and survive builds without Gi
   const post = '---\ntitle: Example\ndate: 2021-4-7\n---\n';
   write('src/blogs/blog/en/updated.md', `${post}Original content`);
   write('src/blogs/blog/en/untouched.md', `${post}Original content`);
+  write('src/blogs/blog/en/repost.md', '---\ntitle: Repost\ncanonicalUrl: https://zilliz.com/blog/original\n---\n');
   write('src/blogs/blog/en/notes+summary.md', post);
   write('src/blogs/blog/en/scheduled.md', '---\ntitle: Scheduled\ndate: 2024-12-16\n---\n');
   write('src/blogs/blog/en/editorial.md', '---\nid: editorial.md\ntitle: Edited\ndate: 2024-12-16\ndateModified: 2024-12-18\n---\n');
@@ -136,6 +138,8 @@ test('sitemap dates come from the rendered content and survive builds without Gi
     { loc: '/docs/zh/overview.md', lastmod: first, onDemand: true },
     { loc: '/docs/fr/overview.md', lastmod: revised, onDemand: true },
     { loc: '/api-reference/restful/v3.0.x/Vector (v1)/Get.md', lastmod: first },
+    { loc: '/api-reference/restful/v2.6.x/User (v2)/Update Password.md', lastmod: first, onDemand: true },
+    { loc: '/ja/blog/repost.md', onDemand: true },
   ]));
   for (const lang of ['en', 'zh']) {
     fs.mkdirSync(`content/seo-landings/${lang}`, { recursive: true });
@@ -166,7 +170,17 @@ test('sitemap dates come from the rendered content and survive builds without Gi
     assert.equal((await transform(url)).lastmod, date, url);
   }
 
-  const localized = (await config.additionalPaths()).filter(page => page.loc.startsWith('/docs/'));
+  assert.equal(await transform('/blog/repost.md'), null);
+  const restPath = '/api-reference/restful/v3.0.x/Vector (v1)/Get.md';
+  const encodedRestPath = restPath.replace(' ', '%20');
+  assert.equal((await transform(restPath)).loc, encodedRestPath);
+  assert.equal((await transform(encodedRestPath)).loc, encodedRestPath);
+
+  const additions = await config.additionalPaths();
+  assert.equal(additions.some(page => page.loc === '/ja/blog/repost.md'), false);
+  assert.equal(additions.find(page => page.loc.includes('Update%20Password.md'))?.loc,
+    '/api-reference/restful/v2.6.x/User%20(v2)/Update%20Password.md');
+  const localized = additions.filter(page => page.loc.startsWith('/docs/'));
   assert.deepEqual(localized.map(({ loc, lastmod }) => [loc, lastmod]), [
     ['/docs/zh/overview.md', revised],
   ]);

@@ -89,7 +89,7 @@
     "dotenv": "^18.0.10",
     "eslint": "10.15.0",
     "husky": "^9.1.7",
-    "js-yaml": "4.3.2",
+    "js-yaml": "5.5.0",
     "next-sitemap": "^4.2.3",
     "postcss": "8.5.33",
     "postcss-custom-media": "^12.0.4",

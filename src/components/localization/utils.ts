@@ -98,7 +98,7 @@ export const getApiCanonicalUrl = (params: {
     `/${targetVersion}`
   );
 
-  return `${ABSOLUTE_BASE_URL}/api-reference/${languageCategory}${targetRelativePath}`;
+  return new URL(`/api-reference/${languageCategory}${targetRelativePath}`, ABSOLUTE_BASE_URL).href;
 };
 
 // The language whose page a doc canonicalizes to: indexable languages

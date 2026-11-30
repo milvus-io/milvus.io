@@ -178,7 +178,9 @@ export function MilvusDemos(props: Props) {
               {homeTrans('buttons.quickStart')}
             </CustomButton>
             <CustomButton
-              href={`${CLOUD_SIGNUP_LINK}?utm_source=milvusio&utm_medium=referral&utm_campaign=center&utm_content=demo-page`}
+              href={CLOUD_SIGNUP_LINK}
+              data-utm-campaign="center"
+              data-utm-content="demo-page"
               size="large"
               variant="outlined"
               classes={{

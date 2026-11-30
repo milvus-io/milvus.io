@@ -23,15 +23,13 @@ import {
   RightTopArrowIcon,
 } from '@/components/icons';
 import { LanguageSelector } from '@/components/language-selector';
-import { GITHUB_MILVUS_LINK } from '@/consts/links';
+import { CLOUD_SIGNUP_LINK, GITHUB_MILVUS_LINK } from '@/consts/links';
 import { useGlobalLocale } from '@/hooks/use-global-locale';
-import useUtmTrackPath from '@/hooks/use-utm-track-path';
 
 import milvusStats from '../../../global-stats.json';
 import { LogoSection } from './Logos';
 import classes from './index.module.css';
 import {
-  getCloudSignupUrl,
   HeaderNavItem,
   isHeaderNavItemActive,
   isHeaderNavLinkCurrent,
@@ -90,8 +88,6 @@ const Header: React.FC<{
   } = useGlobalLocale();
   const { t } = useTranslation('header', { lng: locale });
   const navItems = useHeaderNavItems({ t, getLocalePath, locale });
-  const trackPath = useUtmTrackPath();
-  const signupUrl = getCloudSignupUrl(trackPath);
   const containerClassName = className || '';
 
   const updateLayoutMode = useCallback((nextMode: HeaderLayoutMode) => {
@@ -330,7 +326,8 @@ const Header: React.FC<{
             </Link>
             <Button asChild className={classes.startButton}>
               <LocalizedAnchor
-                href={signupUrl}
+                href={CLOUD_SIGNUP_LINK}
+                data-utm-campaign="milvus_nav_right"
                 target="_blank"
                 rel="noopener"
               >
@@ -379,7 +376,8 @@ const Header: React.FC<{
               </Link>
               <Button asChild className={classes.mobileStartButton}>
                 <LocalizedAnchor
-                  href={signupUrl}
+                  href={CLOUD_SIGNUP_LINK}
+                  data-utm-campaign="milvus_nav_right"
                   target="_blank"
                   rel="noopener"
                   onClick={() => setIsMenuOpen(false)}

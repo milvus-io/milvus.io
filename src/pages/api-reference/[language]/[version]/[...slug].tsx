@@ -241,7 +241,7 @@ export default function Template(props: ApiDetailPageProps) {
     const pageTitle = metaPath
       ? `${headingContent} - Milvus ${suffix}/${metaPath}`
       : `${headingContent} - Milvus ${suffix}`;
-    const absoluteUrl = `${ABSOLUTE_BASE_URL}/api-reference/${languageCategory}${relativePath}`;
+    const absoluteUrl = new URL(`/api-reference/${languageCategory}${relativePath}`, ABSOLUTE_BASE_URL).href;
     const pageDesc = metaPath
       ? `${headingContent} - Milvus Documentation ${suffix}/${metaPath}`
       : `${headingContent} - Milvus Documentation ${suffix}`;
@@ -451,7 +451,7 @@ export const getStaticPaths = () => {
         relativePath: v.frontMatter.relativePath,
         latestVersionMds: latestMdsByCategory.get(category),
       });
-      if (canonicalUrl !== `${ABSOLUTE_BASE_URL}${loc}`) return;
+      if (canonicalUrl !== new URL(loc, ABSOLUTE_BASE_URL).href) return;
     }
     sitemapPages.push({
       loc,

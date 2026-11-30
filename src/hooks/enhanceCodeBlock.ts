@@ -8,31 +8,53 @@ import { formatQueryString } from '@/utils';
 
 export const useCopyCode = (codeList = []) => {
   useEffect(() => {
-    if (window && typeof window !== 'undefined') {
-      const btns = document.querySelectorAll('.copy-code-btn');
+    if (typeof window === 'undefined') return;
 
-      btns.forEach((btn, index) => {
-        btn.innerHTML = copyIconTpl;
+    const btns = Array.from(document.querySelectorAll('.copy-code-btn'));
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const handlers: Array<{ btn: Element; handler: EventListener }> = [];
 
-        btn.addEventListener('click', () => {
-          const code = formatCodeContent(codeList[index]);
-          copyToCommand(code, () => {
-            btns.forEach((v, i) => {
-              if (i === index) {
-                v.innerHTML = checkIconTpl;
+    btns.forEach((btn, index) => {
+      btn.innerHTML = copyIconTpl;
 
-                setTimeout(() => {
-                  v.innerHTML = copyIconTpl;
-                }, 3000);
-              } else {
+      const handler: EventListener = () => {
+        const code = formatCodeContent(codeList[index]);
+        copyToCommand(code, () => {
+          btns.forEach((v, i) => {
+            if (i === index) {
+              v.innerHTML = checkIconTpl;
+
+              const timer = setTimeout(() => {
                 v.innerHTML = copyIconTpl;
-              }
-            });
+              }, 3000);
+              timers.push(timer);
+            } else {
+              v.innerHTML = copyIconTpl;
+            }
           });
         });
+      };
+
+      btn.addEventListener('click', handler);
+      handlers.push({ btn, handler });
+    });
+
+    return () => {
+      handlers.forEach(({ btn, handler }) => {
+        btn.removeEventListener('click', handler);
       });
-    }
+      timers.forEach(timer => clearTimeout(timer));
+    };
   }, [codeList]);
+};
+
+export const buildFilterTabUrl = (
+  locationLike: { pathname: string; search: string; hash: string },
+  tab: string
+): string => {
+  const params = new URLSearchParams(locationLike.search);
+  params.set(FILTER_QUERY_KEY, tab);
+  return `${locationLike.pathname}?${params.toString()}${locationLike.hash || ''}`;
 };
 
 // docs tab filter, implement this feature using search parameters
@@ -40,95 +62,96 @@ export const useFilter = () => {
   const { asPath } = useRouter();
 
   useEffect(() => {
-    if (window && typeof window !== 'undefined') {
-      const hash = window.location.hash;
-      const searchParams = new URLSearchParams(window.location.search).get(
-        FILTER_QUERY_KEY
-      );
+    if (typeof window === 'undefined') return;
 
-      const filterWrappers = Array.from(document.querySelectorAll('.filter'));
-      const filterContents = Array.from(
-        document.querySelectorAll(`[class*="filter-"]`)
-      );
-      let filterLinks = [];
-      let curTab = searchParams;
+    const searchParams = new URLSearchParams(window.location.search).get(
+      FILTER_QUERY_KEY
+    );
 
-      filterWrappers.forEach(fw => {
-        const fl = fw.querySelectorAll('a');
+    const filterWrappers = Array.from(document.querySelectorAll('.filter'));
+    const filterContents = Array.from(
+      document.querySelectorAll(`[class*="filter-"]`)
+    );
+    const filterLinks: HTMLAnchorElement[] = [];
 
-        fl.forEach(link => {
-          if (!curTab) {
-            curTab = formatQueryString(link.hash);
-            window.history.pushState(
-              null,
-              '',
-              `?${FILTER_QUERY_KEY}=${curTab}${hash}`
-            );
-          }
-
-          filterLinks.push(link);
-        });
+    filterWrappers.forEach(fw => {
+      const fl = fw.querySelectorAll('a');
+      fl.forEach(link => {
+        filterLinks.push(link);
       });
+    });
 
-      if (!filterContents.length || !filterLinks.length) return;
+    if (!filterContents.length || !filterLinks.length) return;
 
-      const filterClickHandler = (params: {
-        query: string;
-        filterLinks: HTMLAnchorElement[];
-        filterContents: Element[];
-      }) => {
-        const { query, filterLinks, filterContents } = params;
-        const currentFilters = filterLinks.filter(
-          f => formatQueryString(f.hash) === query
+    const curTab = searchParams || formatQueryString(filterLinks[0].hash);
+
+    const filterClickHandler = (params: {
+      query: string;
+      filterLinks: HTMLAnchorElement[];
+      filterContents: Element[];
+    }) => {
+      const { query, filterLinks, filterContents } = params;
+      const currentFilters = filterLinks.filter(
+        f => formatQueryString(f.hash) === query
+      );
+      const currentContents = document.querySelectorAll(
+        `.filter-${query.replace('#', '').replace(/%/g, '')}`
+      );
+      filterLinks.forEach(fl => fl.classList.toggle('active', false));
+      currentFilters.forEach(cf => cf.classList.toggle('active', true));
+      filterContents.forEach(fc => fc.classList.toggle('active', false));
+      currentContents.forEach(c => c.classList.toggle('active', true));
+    };
+
+    const handlers: Array<{ link: HTMLAnchorElement; handler: EventListener }> =
+      [];
+
+    filterLinks.forEach(a => {
+      const queryString = formatQueryString(a.hash);
+      const handler: EventListener = (e: Event) => {
+        e.preventDefault();
+        e.stopPropagation();
+        window.history.replaceState(
+          null,
+          '',
+          buildFilterTabUrl(window.location, queryString)
         );
-        const currentContents = document.querySelectorAll(
-          `.filter-${query.replace('#', '').replace(/%/g, '')}`
-        );
-        filterLinks.forEach(fl => fl.classList.toggle('active', false));
-        currentFilters.forEach(cf => cf.classList.toggle('active', true));
-        filterContents.forEach(fc => fc.classList.toggle('active', false));
-        currentContents.forEach(c => c.classList.toggle('active', true));
-      };
-
-      filterLinks.forEach(a => {
-        const queryString = formatQueryString(a.hash);
-        a.addEventListener('click', (e: Event) => {
-          e.preventDefault();
-          e.stopPropagation();
-          window.history.pushState(
-            null,
-            '',
-            `?${FILTER_QUERY_KEY}=${queryString}`
-          );
-          filterClickHandler({
-            query: queryString,
-            filterLinks,
-            filterContents,
-          });
-        });
-      });
-
-      const containCurTab = filterLinks.some(fl => fl.hash === `#${curTab}`);
-
-      if (containCurTab) {
-        for (let fl of filterLinks) {
-          if (fl.hash === `#${curTab}`) {
-            filterClickHandler({
-              query: formatQueryString(fl.hash),
-              filterLinks,
-              filterContents,
-            });
-            break;
-          }
-        }
-      } else {
         filterClickHandler({
-          query: formatQueryString(filterLinks[0].hash),
+          query: queryString,
           filterLinks,
           filterContents,
         });
+      };
+      a.addEventListener('click', handler);
+      handlers.push({ link: a, handler });
+    });
+
+    const containCurTab = filterLinks.some(fl => fl.hash === `#${curTab}`);
+
+    if (containCurTab) {
+      for (let fl of filterLinks) {
+        if (fl.hash === `#${curTab}`) {
+          filterClickHandler({
+            query: formatQueryString(fl.hash),
+            filterLinks,
+            filterContents,
+          });
+          break;
+        }
       }
+    } else {
+      filterClickHandler({
+        query: formatQueryString(filterLinks[0].hash),
+        filterLinks,
+        filterContents,
+      });
     }
+
+    return () => {
+      handlers.forEach(({ link, handler }) => {
+        link.removeEventListener('click', handler);
+      });
+    };
   }, [asPath]);
 };
 
@@ -287,16 +310,20 @@ export const useMultipleCodeFilter = () => {
       });
     };
 
+    const handlers: Array<{ wrapper: Element; handler: EventListener }> = [];
+
     filterWrappers.forEach(w => {
-      w.addEventListener('click', (e: Event) => {
+      const handler: EventListener = (e: Event) => {
         e.preventDefault();
         if (e.target instanceof HTMLAnchorElement && e.target.tagName === 'A') {
           clickEventHandler(e.target.getAttribute('href') || e.target.hash);
         }
-      });
+      };
+      w.addEventListener('click', handler);
+      handlers.push({ wrapper: w, handler });
     });
 
-    if (window) {
+    if (typeof window !== 'undefined') {
       const cacheSearch = getSearch();
       let localSearch = '';
       if (cacheSearch && languageList.includes(cacheSearch)) {
@@ -308,5 +335,11 @@ export const useMultipleCodeFilter = () => {
         clickEventHandler(localSearch);
       }
     }
+
+    return () => {
+      handlers.forEach(({ wrapper, handler }) => {
+        wrapper.removeEventListener('click', handler);
+      });
+    };
   }, [asPath]);
 };

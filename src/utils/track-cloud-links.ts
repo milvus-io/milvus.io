@@ -12,7 +12,7 @@ export type TrackedCloudLinks = WeakMap<
   HTMLAnchorElement,
   {
     original: string;
-    decorated: string;
+    decorated?: string;
     originalRel: string | null;
     originalPolicy: string | null;
     decoratedRel: string;
@@ -27,7 +27,7 @@ export function trackCloudLinks(
   links: TrackedCloudLinks,
   context: Record<string, string> = {}
 ): () => void {
-  const decorate = (anchor: HTMLAnchorElement) => {
+  const prepare = (anchor: HTMLAnchorElement) => {
     if (anchor.hasAttribute('download') || anchor.closest('pre, code')) return;
     const current = anchor.getAttribute('href');
     if (!current) return;
@@ -35,8 +35,7 @@ export function trackCloudLinks(
     const original = previous?.decorated === current ? previous.original : current;
     const currentRel = anchor.getAttribute('rel');
     const currentPolicy = anchor.getAttribute('referrerpolicy');
-    const marketing = parseZillizEntryUrl(original);
-    if (!parseCloudEntryUrl(original) && !marketing) {
+    if (!parseCloudEntryUrl(original) && !parseZillizEntryUrl(original)) {
       // A reused anchor may now point outside Cloud. Restore only attributes
       // we still own; do not overwrite new values supplied by React/content.
       if (previous) {
@@ -52,8 +51,47 @@ export function trackCloudLinks(
       }
       return;
     }
-    let decorated = marketing ? marketing.toString() : buildCloudEntryUrl(
+    // Cloud may use the referring origin as a second source signal. Send only
+    // the origin across domains, while keeping new tabs isolated from this page.
+    const rel = (currentRel || '')
+      .split(/\s+/)
+      .filter(token => token && token.toLowerCase() !== 'noreferrer');
+    if (!rel.some(token => token.toLowerCase() === 'noopener')) rel.push('noopener');
+    const value = rel.join(' ');
+    const state = {
       original,
+      decorated: previous?.decorated === current ? current : undefined,
+      originalRel: previous && currentRel === previous.decoratedRel ? previous.originalRel : currentRel,
+      originalPolicy: previous && currentPolicy === 'strict-origin-when-cross-origin' ? previous.originalPolicy : currentPolicy,
+      decoratedRel: value,
+    };
+    links.set(anchor, state);
+    if (currentRel !== value) anchor.setAttribute('rel', value);
+    if (anchor.referrerPolicy !== 'strict-origin-when-cross-origin') {
+      anchor.referrerPolicy = 'strict-origin-when-cross-origin';
+    }
+    return state;
+  };
+
+  // Initial rendering and DOM updates only apply the referrer policy.
+  // Build an attributed URL when the visitor interacts with a link.
+  const decorate = (anchor: HTMLAnchorElement) => {
+    const state = prepare(anchor);
+    if (!state) return;
+    const { original } = state;
+    const marketing = parseZillizEntryUrl(original);
+    const { utmCampaign, utmSource, utmMedium, utmContent } = anchor.dataset;
+    const referral = utmCampaign ? parseCloudEntryUrl(original) : undefined;
+    if (referral && utmCampaign) {
+      referral.searchParams.set('utm_source', utmSource ?? 'milvusio');
+      referral.searchParams.set('utm_medium', utmMedium ?? 'referral');
+      referral.searchParams.set('utm_campaign', utmCampaign);
+      if (utmContent !== undefined || utmMedium === undefined) {
+        referral.searchParams.set('utm_content', utmContent ?? page);
+      }
+    }
+    let decorated = marketing ? marketing.toString() : buildCloudEntryUrl(
+      referral?.toString() || original,
       page,
       acquisition,
       anchor.dataset.entryButton
@@ -73,37 +111,23 @@ export function trackCloudLinks(
       entry.searchParams.set('analytics_consent', analyticsConsent());
       decorated = entry.toString();
     }
-    if (decorated !== current) anchor.setAttribute('href', decorated);
-
-    // Cloud may use the referring origin as a second source signal. Send only
-    // the origin across domains, while keeping new tabs isolated from this page.
-    const rel = (currentRel || '')
-      .split(/\s+/)
-      .filter(token => token && token.toLowerCase() !== 'noreferrer');
-    if (!rel.some(token => token.toLowerCase() === 'noopener')) rel.push('noopener');
-    const value = rel.join(' ');
-    links.set(anchor, {
-      original,
-      decorated,
-      originalRel: previous && currentRel === previous.decoratedRel ? previous.originalRel : currentRel,
-      originalPolicy: previous && currentPolicy === 'strict-origin-when-cross-origin' ? previous.originalPolicy : currentPolicy,
-      decoratedRel: value,
-    });
-    if (currentRel !== value) anchor.setAttribute('rel', value);
-    if (anchor.referrerPolicy !== 'strict-origin-when-cross-origin') {
-      anchor.referrerPolicy = 'strict-origin-when-cross-origin';
-    }
+    links.set(anchor, { ...state, decorated });
+    if (decorated !== anchor.getAttribute('href')) anchor.setAttribute('href', decorated);
+    return decorated;
   };
 
-  const scan = (element: Element, refresh = false) => {
+  const scan = (element: Element, resetHref = false) => {
     const visit = (anchor: HTMLAnchorElement) => {
-      if (refresh || links.get(anchor)?.decorated !== anchor.getAttribute('href')) decorate(anchor);
+      const state = links.get(anchor);
+      if (resetHref && state?.decorated === anchor.getAttribute('href')) {
+        anchor.setAttribute('href', state.original);
+      }
+      prepare(anchor);
     };
     if (element instanceof HTMLAnchorElement) visit(element);
     element.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(visit);
   };
 
-  // Keep right-click/copy-link behavior correct, including asynchronously loaded HTML.
   scan(root, true);
   const observer = new MutationObserver(records => {
     for (const record of records) {
@@ -114,7 +138,7 @@ export function trackCloudLinks(
           (record.attributeName === 'rel' && state.decoratedRel === record.target.getAttribute('rel')) ||
           (record.attributeName === 'referrerpolicy' && record.target.referrerPolicy === 'strict-origin-when-cross-origin')
         );
-        if (!ownedWrite) decorate(record.target);
+        if (!ownedWrite) prepare(record.target);
       }
       for (const node of record.addedNodes) {
         if (node instanceof Element) scan(node);
@@ -125,20 +149,38 @@ export function trackCloudLinks(
     subtree: true,
     childList: true,
     attributes: true,
-    attributeFilter: ['href', 'data-entry-button', 'rel', 'referrerpolicy'],
+    attributeFilter: ['href', 'rel', 'referrerpolicy'],
   });
 
-  // Catch a dynamically inserted link clicked before its observer callback runs.
-  const onNavigate = (event: MouseEvent) => {
-    if (event.defaultPrevented || (event.type === 'auxclick' ? event.button !== 1 : event.button !== 0)) return;
+  const findAnchor = (event: Event) => {
     const node = event.target;
     const element = node instanceof Element ? node : (node as Node)?.parentElement;
     const anchor = element?.closest('a[href]');
-    if (!(anchor instanceof HTMLAnchorElement)) return;
-    decorate(anchor);
-    const cloud = parseCloudEntryUrl(anchor.href);
+    return anchor instanceof HTMLAnchorElement ? anchor : undefined;
+  };
+
+  const onContextMenu = (event: MouseEvent) => {
+    const anchor = findAnchor(event);
+    if (anchor) decorate(anchor);
+  };
+
+  const onDragStart = (event: DragEvent) => {
+    const anchor = findAnchor(event);
+    const href = anchor && decorate(anchor);
+    if (href && event.dataTransfer) {
+      event.dataTransfer.setData('text/uri-list', href);
+      event.dataTransfer.setData('text/plain', href);
+    }
+  };
+
+  const onNavigate = (event: MouseEvent) => {
+    if (event.defaultPrevented || (event.type === 'auxclick' ? event.button !== 1 : event.button !== 0)) return;
+    const anchor = findAnchor(event);
+    const href = anchor && decorate(anchor);
+    if (!anchor || !href) return;
+    const cloud = parseCloudEntryUrl(href);
     if (!cloud) {
-      const marketing = parseZillizEntryUrl(anchor.href);
+      const marketing = parseZillizEntryUrl(href);
       if (marketing && !anchor.closest('[data-track]')) pushGrowthEvent('cta_link_click', {
         ...contentDimensions('milvus.io', '/' + page.replace(/^homepage$/, '')),
         cta_action: 'zilliz_visit', cta_destination: marketing.origin + marketing.pathname,
@@ -148,7 +190,7 @@ export function trackCloudLinks(
       });
       return;
     }
-    if (cloud.hostname !== 'cloud.zilliz.com' || !links.has(anchor)) return;
+    if (cloud.hostname !== 'cloud.zilliz.com') return;
     const activation = activateHandoff(cloud);
     const decorated = cloud.toString();
     links.set(anchor, { ...links.get(anchor)!, decorated });
@@ -165,10 +207,14 @@ export function trackCloudLinks(
   };
   root.addEventListener('click', onNavigate, true);
   root.addEventListener('auxclick', onNavigate, true);
+  root.addEventListener('contextmenu', onContextMenu, true);
+  root.addEventListener('dragstart', onDragStart, true);
 
   return () => {
     observer.disconnect();
     root.removeEventListener('click', onNavigate, true);
     root.removeEventListener('auxclick', onNavigate, true);
+    root.removeEventListener('contextmenu', onContextMenu, true);
+    root.removeEventListener('dragstart', onDragStart, true);
   };
 }

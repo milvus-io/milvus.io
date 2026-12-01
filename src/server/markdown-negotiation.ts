@@ -140,11 +140,75 @@ function readDocs(parts: string[], root: string) {
   return { body, canonical: absolute(canonical) };
 }
 
+const apiSegmentPattern = /^[\p{L}\p{N}_][\p{L}\p{N}_.() <>-]*$/u;
+const API_REFERENCE_SOURCES: Record<
+  string,
+  { dir: string; minVersion: string; extension: '.md' | '.mdx' }
+> = {
+  pymilvus: { dir: 'API_Reference/pymilvus', minVersion: 'v2.4.x', extension: '.md' },
+  java: { dir: 'API_Reference/milvus-sdk-java', minVersion: 'v2.4.x', extension: '.md' },
+  go: { dir: 'API_Reference/milvus-sdk-go', minVersion: 'v2.4.x', extension: '.md' },
+  node: { dir: 'API_Reference/milvus-sdk-node', minVersion: 'v2.4.x', extension: '.md' },
+  cpp: { dir: 'API_Reference/milvus-sdk-cpp', minVersion: 'v2.6.x', extension: '.md' },
+  csharp: { dir: 'API_Reference/milvus-sdk-csharp', minVersion: 'v2.2.x', extension: '.md' },
+  rust: { dir: 'API_Reference/milvus-sdk-rust', minVersion: 'v2.4.x', extension: '.md' },
+  restful: { dir: 'API_Reference_MDX/milvus-restful', minVersion: 'v2.4.x', extension: '.mdx' },
+};
+
+function readApiReference(parts: string[], docsRoot: string) {
+  if (parts.length < 4) return;
+  const [, category, version, ...slug] = parts;
+  if (!Object.prototype.hasOwnProperty.call(API_REFERENCE_SOURCES, category)) return;
+  if (!versionPattern.test(version)) return;
+  if (slug.some(segment => !apiSegmentPattern.test(segment) || segment.includes('..'))) return;
+  const leaf = slug[slug.length - 1];
+  if (!leaf.endsWith('.md')) return;
+
+  const metadata = readContainedFile(docsRoot, path.join(docsRoot, 'version.json'));
+  if (!metadata) return;
+  const release = JSON.parse(metadata);
+  if (!versionPattern.test(release.version)) return;
+
+  const source = API_REFERENCE_SOURCES[category];
+  const sdkRoot = path.join(docsRoot, source.dir);
+  if (!fs.existsSync(sdkRoot)) return;
+  const resolvedDocsRoot = fs.realpathSync(docsRoot);
+  const resolvedSdkRoot = fs.realpathSync(sdkRoot);
+  if (!resolvedSdkRoot.startsWith(resolvedDocsRoot + path.sep)) return;
+
+  const compare = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true });
+  const versions = fs.readdirSync(resolvedSdkRoot, { withFileTypes: true })
+    .filter(entry => entry.isDirectory())
+    .map(entry => entry.name)
+    .filter(v => versionPattern.test(v) && compare(v, source.minVersion) >= 0 &&
+      compare(v, release.version) <= 0 && (release.released !== 'no' || v !== release.version))
+    .sort((a, b) => compare(b, a));
+  const latest = versions[0];
+  if (!latest || !versions.includes(version)) return;
+
+  const diskSlug = source.extension === '.mdx'
+    ? [...slug.slice(0, -1), leaf.replace(/\.md$/, '.mdx')]
+    : slug;
+  const body = readContainedFile(resolvedSdkRoot, path.join(resolvedSdkRoot, version, ...diskSlug));
+  if (body === undefined) return;
+
+  const existsInLatest = version === latest ||
+    readContainedFile(resolvedSdkRoot, path.join(resolvedSdkRoot, latest, ...diskSlug)) !== undefined;
+  const canonicalVersion = existsInLatest ? latest : version;
+  const encodedSlug = slug.map(encodeURIComponent).join('/');
+  return {
+    body,
+    canonical: absolute(`/api-reference/${category}/${canonicalVersion}/${encodedSlug}`),
+  };
+}
+
 export function resolveMarkdown(parts: string[], root = process.cwd()) {
+  if (!parts.length) return;
+  const [first] = parts;
+  if (first === 'api-reference') return readApiReference(parts, path.join(root, 'src/docs'));
   // Next has already decoded the segments. Reject separators, residual escapes,
   // and dot segments before using any values as filenames or URL components.
-  if (!parts.length || parts.some(segment => !/^[\p{L}\p{N}][\p{L}\p{N}\p{M}\p{Pd}\p{S}_.-]*$/u.test(segment))) return;
-  const [first] = parts;
+  if (parts.some(segment => !/^[\p{L}\p{N}][\p{L}\p{N}\p{M}\p{Pd}\p{S}_.-]*$/u.test(segment))) return;
   const group = first === 'zh' ? parts[1] : first;
   if (['solutions', 'compare'].includes(group)) {
     const lang = first === 'zh' ? 'zh' : 'en';

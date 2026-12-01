@@ -11,6 +11,8 @@ import { GET_START_LINK } from '@/consts/links';
 import { CLOUD_SIGNUP_LINK } from '@/consts/links';
 import {
   DEMO_MULTIMODAL_SEARCH_URL,
+  DEMO_MINHASH_NEAR_DUPLICATE_URL,
+  DEMO_MINHASH_NEAR_DUPLICATE_GITHUB_URL,
   DEMO_FUNCTION_CHAIN_RERANK_URL,
   DEMO_FUNCTION_CHAIN_RERANK_GITHUB_URL,
   DEMO_STRUCTARRAY_SEARCH_URL,
@@ -58,6 +60,14 @@ export function MilvusDemos(props: Props) {
       renderButton2: () =>
         renderGithubButton(DEMO_STRUCTARRAY_SEARCH_GITHUB_URL),
       lowerCaseName: 'structarray search',
+    },
+    {
+      name: t('demos.minhashNearDuplicate.title'),
+      desc: t('demos.minhashNearDuplicate.desc'),
+      href: DEMO_MINHASH_NEAR_DUPLICATE_URL,
+      cover: 'https://assets.zilliz.com/minhas_near_duplicate_d21602e81a.png',
+      renderButton2: () =>
+        renderGithubButton(DEMO_MINHASH_NEAR_DUPLICATE_GITHUB_URL),
     },
     {
       name: t('demos.embeddingListSearch.title'),

@@ -2,6 +2,10 @@
   "title": "Milvus Demo Hub: Explore AI-Powered Vector Search in Action",
   "desc": "Curious about vector search? Try these hands-on demos to see how Milvus powers AI-driven image search, multimodal retrieval, RAG (Retrieval-Augmented Generation), and chemical structure search.",
   "demos": {
+    "minhashNearDuplicate": {
+      "title": "Near-Duplicate Detection with MinHash",
+      "desc": "Detect copied and lightly edited documents with MinHash signatures computed inside Milvus 3.0, then ranked by an LSH index."
+    },
     "functionChainRerank": {
       "title": "Multi-Phase Reranking with Function Chain",
       "desc": "Build customized ranking logic in e-commerce with XGBoost Reranker and Function Chain in Milvus 3.0."

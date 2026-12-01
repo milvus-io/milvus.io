@@ -2,6 +2,10 @@
   "title": "Milvus Demo Hub : Découvrez la recherche vectorielle alimentée par l'IA en action",
   "desc": "Curieux d'en savoir plus sur la recherche vectorielle ? Essayez ces démonstrations pratiques pour voir comment Milvus permet la recherche d'images pilotée par l'IA, la recherche multimodale, la RAG (Retrieval-Augmented Generation) et la recherche de structures chimiques.",
   "demos": {
+    "minhashNearDuplicate": {
+      "title": "Détection de quasi-doublons avec MinHash",
+      "desc": "Repérez les documents copiés ou légèrement modifiés grâce aux signatures MinHash calculées dans Milvus 3.0, puis classez les résultats à l’aide d’un index LSH."
+    },
     "functionChainRerank": {
       "title": "Reranking multiphase avec Function Chain",
       "desc": "Créez une logique de classement personnalisée pour l'e-commerce avec XGBoost Reranker et Function Chain dans Milvus 3.0."

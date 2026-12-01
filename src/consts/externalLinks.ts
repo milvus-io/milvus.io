@@ -33,6 +33,9 @@ export const DEMO_MULTIMODAL_SEARCH_URL =
 
 export const DEMO_HYBRID_SEARCH_URL = 'https://demos.milvus.io/hybrid-search/';
 
+export const DEMO_MINHASH_NEAR_DUPLICATE_URL =
+  'https://demos.milvus.io/minhash-near-duplicate/';
+
 export const DEMO_FUNCTION_CHAIN_RERANK_URL =
   'https://demos.milvus.io/function-chain-rerank/';
 
@@ -41,6 +44,9 @@ export const DEMO_STRUCTARRAY_SEARCH_URL =
 
 export const DEMO_EMBEDDING_LIST_SEARCH_URL =
   'https://demos.milvus.io/embedding-list/';
+
+export const DEMO_MINHASH_NEAR_DUPLICATE_GITHUB_URL =
+  'https://github.com/zc277584121/milvus3-demos/tree/main/demos/minhash-near-duplicate';
 
 export const DEMO_FUNCTION_CHAIN_RERANK_GITHUB_URL =
   'https://github.com/zc277584121/milvus3-demos/tree/main/demos/function-chain-rerank';

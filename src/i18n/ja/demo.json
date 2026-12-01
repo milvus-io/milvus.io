@@ -2,6 +2,10 @@
   "title": "Milvusデモハブ：AIを活用したベクトル検索の実例をご覧ください。",
   "desc": "ベクトル検索に興味がありますか？AIによる画像検索、マルチモーダル検索、RAG(Retrieval-Augmented Generation)、化学構造検索をMilvusがどのようにパワーアップしているか、これらのハンズオンデモをお試しください。",
   "demos": {
+    "minhashNearDuplicate": {
+      "title": "MinHash による近重複文書の検出",
+      "desc": "Milvus 3.0 内で計算した MinHash シグネチャを使って、コピーされた文書や一部だけ編集された文書を検出し、LSH インデックスで結果を順位付けします。"
+    },
     "functionChainRerank": {
       "title": "Function Chainによるマルチフェーズ・リランキング",
       "desc": "Milvus 3.0のXGBoost RerankerとFunction Chainを使って、EC向けのカスタムランキングロジックを構築します。"

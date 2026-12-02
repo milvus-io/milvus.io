@@ -168,6 +168,7 @@ test('BlogDetail passes a single-slash raw blog URL to LLMActions', () => {
     'next/navigation': { useRouter: () => ({ push: noOp }) },
     '@/types/localization': localization,
     '@/utils/localization': { getBlogPath: () => '/blog' },
+    '@/utils/blog-date': loadTs('src/utils/blog-date.ts'),
     '../breadcrumb': noOp,
     '@/components/LLMActions': Object.assign(
       props => {

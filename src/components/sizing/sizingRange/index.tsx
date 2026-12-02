@@ -1,6 +1,6 @@
 import { useEffect, useCallback, useMemo, useRef, useState } from 'react';
 import { Range } from 'react-range';
-import { scaleLinear } from 'd3-scale';
+import { scaleLinear } from 'd3';
 import clsx from 'clsx';
 import classes from './index.module.css';
 import { SizingInput } from '../sizingInput';

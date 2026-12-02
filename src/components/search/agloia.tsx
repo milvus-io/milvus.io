@@ -30,10 +30,14 @@ export const AlgoliaSearch = (props: {
       <DocSearch
         appId="KDWQ9FED58"
         apiKey="77c32b25345240c5014c86a62f3c7d80"
-        indexName="milvus"
-        searchParameters={{
-          facetFilters: [`language:${locale}`, `version:${version}`],
-        }}
+        indices={[
+          {
+            name: 'milvus',
+            searchParameters: {
+              facetFilters: [`language:${locale}`, `version:${version}`],
+            },
+          },
+        ]}
         placeholder={t('v3trans.algolia.button.buttonText')}
         translations={
           t('v3trans.algolia', { returnObjects: true }) as DocSearchTranslations

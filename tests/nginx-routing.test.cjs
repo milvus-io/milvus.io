@@ -52,9 +52,20 @@ test('English-only routes lock $cookie_lang to en so non-English browsers do not
     '/tools/sizing-enterprise',
     '/tools/sizing-v250-enterprise',
     '/api-reference/go/v2.6.x/About.md',
+    '/api/markdown',
+    '/api/markdown/docs/quickstart.md',
+    '/api/markdown/api-reference/pymilvus/v2.6.x/About.md',
   ]) {
     assert.equal(resolveFixedLang(uri), 'en', uri);
   }
+});
+
+test('www to non-www redirect does not emit a double slash and escapes the dot', () => {
+  assert.match(
+    conf,
+    /if\s*\(\$http_host\s*~\*\s*"\^www\\\.\(\.\+\)\$"\)\s*\{\s*set \$http_host_1 \$1;\s*rewrite \^\(\.\*\)\$ https:\/\/\$http_host_1\$1 permanent;\s*\}/
+  );
+  assert.doesNotMatch(conf, /https:\/\/\$http_host_1\/\$1/);
 });
 
 test('published Go v3.0.x API pages are not redirected to an older SDK version', () => {
@@ -69,6 +80,7 @@ test('published Go v3.0.x API pages are not redirected to an older SDK version',
   ]) {
     assert.equal(apiRules.some(rule => rule.test(uri)), false, uri);
   }
+  assert.doesNotMatch(conf, /Go does\s+#?\s*NOT/i);
 });
 
 test('$do_lang_redirect regex anchors (?!\\1$) so zh-hant -> zh transitions are not suppressed', () => {

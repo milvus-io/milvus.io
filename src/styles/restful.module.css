@@ -1,7 +1,16 @@
 
 
-.breadcrumbContainer {
+.topBar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
   margin-top: 16px;
+}
+
+.breadcrumbContainer {
+  margin-top: 0;
 }
 
 .restfulContainer {

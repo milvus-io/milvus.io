@@ -18,7 +18,7 @@ const routeNamespaces: [RegExp, string[]][] = [
   [/^\/contact$/, ['contact']],
   [/^\/(?:404|error|_error)$/, ['notFound']],
   [/^\/(?:solutions|compare|bootcamp)(?:\/|$)/, []],
-  [/^\/api-reference(?:\/|$)/, ['docs']],
+  [/^\/api-reference(?:\/|$)/, ['docs', 'llm']],
 ];
 
 export function getRouteNamespaces(page = ''): string[] | undefined {

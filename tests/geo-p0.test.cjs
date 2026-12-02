@@ -76,7 +76,7 @@ test('inline i18n has the namespaces used by each page and loads full resources 
     '/[lang]/use-cases': ['useCase'], '/milvus-demos/reverse-image-search': ['demo', 'home'],
     '/community': ['community'], '/contact': ['contact'], '/404': ['notFound'], '/error': ['notFound'],
     '/[lang]/solutions/[slug]': ['home'], '/compare': ['home'],
-    '/api-reference/[language]/[version]/[...slug]': ['home', 'docs'], '/bootcamp': ['home'],
+    '/api-reference/[language]/[version]/[...slug]': ['home', 'docs', 'llm'], '/bootcamp': ['home'],
   })) {
     const names = getRouteNamespaces(page);
     for (const ns of ['common', 'header', ...expected]) assert.ok(names.includes(ns), `${page}: ${ns}`);

@@ -626,6 +626,10 @@ test('localized homepage, DocHome, BlogHome, Intro, UseCases, Sizing, and API Re
     '@/styles/docDetail.module.css': {},
     '@/styles/restful.module.css': {},
     '@/components/breadcrumb': noOp,
+    '@/components/LLMActions': Object.assign(noOp, { PageAction: {} }),
+    '@/parts/docs/docContent': { docPageOptions: [] },
+    '@/consts/externalLinks': { GITHUB_EDIT_API_RESTFUL_URL: 'https://github.com/milvus-io/web-content/edit/master/API_Reference_MDX/milvus-restful' },
+    '@/utils/rawMarkdownUrl': load('src/utils/rawMarkdownUrl.ts'),
     '@/hooks/use-breadcrumb-lables': { useBreadcrumbLabels: () => [] },
     '@/components/localization/utils': seoUtils,
   });
@@ -702,6 +706,7 @@ test('DocLayout, DocContent, BlogDetail, Sizing, Bootcamp, Community, and Demo k
     '@/components/icons/RightTopArrow': { RightTopArrowIcon: noOp },
     '@/components/icons/AI': { OpenAIIcon: noOp, ClaudeAIIcon: noOp },
     '@/consts/links': { MILVUS_RAW_DOCS_BASE_URL: 'https://raw.githubusercontent.com/milvus-io/milvus-docs/refs/heads' },
+    '@/utils/rawMarkdownUrl': load('src/utils/rawMarkdownUrl.ts'),
   });
   const docContentHtml = renderToStaticMarkup(React.createElement(DocContent, {
     version: 'v3.0.x',
@@ -763,6 +768,7 @@ test('DocLayout, DocContent, BlogDetail, Sizing, Bootcamp, Community, and Demo k
     '@/components/LLMActions': Object.assign(noOp, { PageAction: {} }),
     '@/components/icons': { CopyIcon: noOp },
     '@/components/icons/AI': { OpenAIIcon: noOp, ClaudeAIIcon: noOp },
+    '@/utils/rawMarkdownUrl': load('src/utils/rawMarkdownUrl.ts'),
   });
   const isoDate = '2026-10-15T00:00:00.000Z';
   const blogHtml = renderToStaticMarkup(React.createElement(BlogDetail, {

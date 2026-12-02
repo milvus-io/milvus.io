@@ -5,13 +5,13 @@ FROM node-base AS pnpm-base
 RUN npm install -g pnpm@10.33.0
 
 FROM pnpm-base AS dependency
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc .pnpmfile.cjs ./
 RUN pnpm install --prefer-offline --frozen-lockfile \
  && pnpm store prune \
  && rm -rf /root/.pnpm-store
 
 FROM pnpm-base AS prod-dependency
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc .pnpmfile.cjs ./
 # Install only runtime dependencies and drop build-only compiler binaries,
 # source maps, and TypeScript declarations that next start never reads.
 # Provide a temporary no-op husky shim so root `prepare` succeeds without

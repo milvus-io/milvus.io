@@ -52,9 +52,43 @@ export default function LLMActions(props: LLMActionsProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle');
   const containerRef = useRef<HTMLDivElement>(null);
-  const [mdContent, setMdContent] = useState<string>(propsMdContent);
+  const cacheKey = `${asPath}::${githubLink || ''}::${propsMdContent}`;
+  const [mdCache, setMdCache] = useState<{ key: string; content: string }>({
+    key: cacheKey,
+    content: propsMdContent,
+  });
+  const mdContent = mdCache.key === cacheKey ? mdCache.content : propsMdContent;
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const requestSeqRef = useRef(0);
 
   const defaultOption = options[0];
+
+  // Cancel in-flight fetches and reset transient UI state on navigation or link change
+  useEffect(() => {
+    requestSeqRef.current += 1;
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    if (resetTimerRef.current) {
+      clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = null;
+    }
+    setMdCache(prev =>
+      prev.key === cacheKey ? prev : { key: cacheKey, content: propsMdContent }
+    );
+    setCopyStatus('idle');
+    setIsOpen(false);
+
+    return () => {
+      requestSeqRef.current += 1;
+      abortControllerRef.current?.abort();
+      abortControllerRef.current = null;
+      if (resetTimerRef.current) {
+        clearTimeout(resetTimerRef.current);
+        resetTimerRef.current = null;
+      }
+    };
+  }, [cacheKey, propsMdContent]);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -74,17 +108,32 @@ export default function LLMActions(props: LLMActionsProps) {
   }, []);
 
   const handleCopyPage = async () => {
+    const currentRequestSeq = ++requestSeqRef.current;
+    abortControllerRef.current?.abort();
+    const controller =
+      typeof AbortController !== 'undefined' ? new AbortController() : null;
+    abortControllerRef.current = controller;
+
     try {
       setCopyStatus('loading');
       let content = mdContent;
 
       if (!content && githubLink) {
-        const response = await fetch(githubLink);
+        const response = await fetch(
+          githubLink,
+          controller ? { signal: controller.signal } : undefined
+        );
         if (!response.ok) {
           throw new Error('Failed to fetch Markdown content');
         }
         content = await response.text();
-        setMdContent(content);
+        if (
+          controller?.signal.aborted ||
+          currentRequestSeq !== requestSeqRef.current
+        ) {
+          return;
+        }
+        setMdCache({ key: cacheKey, content });
       }
 
       if (!content) {
@@ -92,13 +141,36 @@ export default function LLMActions(props: LLMActionsProps) {
       }
 
       await copyToCommand(content);
+      if (
+        controller?.signal.aborted ||
+        currentRequestSeq !== requestSeqRef.current
+      ) {
+        return;
+      }
       setCopyStatus('success');
-      setTimeout(() => {
-        setCopyStatus('idle');
+      if (resetTimerRef.current) {
+        clearTimeout(resetTimerRef.current);
+      }
+      resetTimerRef.current = setTimeout(() => {
+        if (currentRequestSeq === requestSeqRef.current) {
+          setCopyStatus('idle');
+        }
+        resetTimerRef.current = null;
       }, 3000);
     } catch (error) {
+      if (
+        controller?.signal.aborted ||
+        currentRequestSeq !== requestSeqRef.current ||
+        (error as { name?: string })?.name === 'AbortError'
+      ) {
+        return;
+      }
       console.error('Error copying Markdown file:', error);
       setCopyStatus('idle');
+    } finally {
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+      }
     }
   };
 

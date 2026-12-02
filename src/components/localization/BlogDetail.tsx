@@ -26,6 +26,7 @@ import Breadcrumb from '../breadcrumb';
 import LLMActions, { PageAction, OptionItem } from '@/components/LLMActions';
 import { CopyIcon } from '@/components/icons';
 import { OpenAIIcon, ClaudeAIIcon } from '@/components/icons/AI';
+import { resolveRawMarkdownUrl } from '@/utils/rawMarkdownUrl';
 
 const blogPageOptions: OptionItem[] = [
   {
@@ -217,7 +218,10 @@ export function BlogDetail(props: any) {
               />
               <LLMActions
                 options={blogPageOptions}
-                githubLink={`${MILVUS_RAW_BLOGS_BASE_URL}/${blogId}`}
+                githubLink={resolveRawMarkdownUrl(
+                  blogId,
+                  MILVUS_RAW_BLOGS_BASE_URL
+                )}
               />
             </div>
 

@@ -43,6 +43,10 @@ import { getContentLastModified } from '@/server/content-freshness';
 import classes from '@/styles/docDetail.module.css';
 import styles from '@/styles/restful.module.css';
 import Breadcrumb from '@/components/breadcrumb';
+import LLMActions from '@/components/LLMActions';
+import { docPageOptions } from '@/parts/docs/docContent';
+import { GITHUB_EDIT_API_RESTFUL_URL } from '@/consts/externalLinks';
+import { resolveRawMarkdownUrl } from '@/utils/rawMarkdownUrl';
 import { useBreadcrumbLabels } from '@/hooks/use-breadcrumb-lables';
 import { getApiCanonicalUrl } from '@/components/localization/utils';
 
@@ -181,24 +185,32 @@ export default function RestfulApiReference(props: {
       center={
         <section className={classes.docDetailContainer}>
           <div className={classes.contentSection}>
-            <Breadcrumb
-              list={[
-                {
-                  label: 'Docs',
-                  href:
-                    version === latestVersion ? '/docs' : `/docs/${version}`,
-                },
-                {
-                  label: 'API Reference',
-                  href: `/api-reference/restful/${version}/About.md`,
-                },
-                ...activeLabels.map(v => ({
-                  label: v,
-                })),
-              ]}
-              lang={'en'}
-              className={styles.breadcrumbContainer}
-            />
+            <div className={styles.topBar}>
+              <Breadcrumb
+                list={[
+                  {
+                    label: 'Docs',
+                    href:
+                      version === latestVersion ? '/docs' : `/docs/${version}`,
+                  },
+                  {
+                    label: 'API Reference',
+                    href: `/api-reference/restful/${version}/About.md`,
+                  },
+                  ...activeLabels.map(v => ({
+                    label: v,
+                  })),
+                ]}
+                lang={'en'}
+                className={styles.breadcrumbContainer}
+              />
+              <LLMActions
+                options={docPageOptions}
+                githubLink={resolveRawMarkdownUrl(
+                  `${GITHUB_EDIT_API_RESTFUL_URL}${relativePath}`
+                )}
+              />
+            </div>
             <article className={clsx(styles.restfulContainer)}>
               {mdxSource && (
                 <MDXRemote {...mdxSource} components={components} />

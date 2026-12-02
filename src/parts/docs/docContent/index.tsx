@@ -8,8 +8,9 @@ import { CopyIcon } from '@/components/icons';
 import { RightTopArrowIcon } from '@/components/icons/RightTopArrow';
 import { OpenAIIcon, ClaudeAIIcon } from '@/components/icons/AI';
 import { MILVUS_RAW_DOCS_BASE_URL } from '@/consts/links';
+import { resolveRawMarkdownUrl } from '@/utils/rawMarkdownUrl';
 
-const docPageOptions: OptionItem[] = [
+export const docPageOptions: OptionItem[] = [
   {
     value: PageAction.CopyPage,
     labelKey: 'pageActions.copyPage.label',
@@ -136,7 +137,10 @@ export default function DocContent(props: DocContentPropsType) {
         />
         <LLMActions
           options={docPageOptions}
-          githubLink={`${MILVUS_RAW_DOCS_BASE_URL}${commitPath}`}
+          githubLink={resolveRawMarkdownUrl(
+            commitPath,
+            MILVUS_RAW_DOCS_BASE_URL
+          )}
         />
       </div>
       <DocHtmlContent htmlContent={htmlContent} type={type} />

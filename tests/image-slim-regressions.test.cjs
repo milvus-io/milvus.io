@@ -484,6 +484,10 @@ test('SDK and REST getStaticProps strip menus/curCategoryContentData while prese
     '@/styles/docDetail.module.css': {},
     '@/styles/restful.module.css': {},
     '@/components/breadcrumb': () => null,
+    '@/components/LLMActions': () => null,
+    '@/parts/docs/docContent': { docPageOptions: [] },
+    '@/consts/externalLinks': { GITHUB_EDIT_API_RESTFUL_URL: 'https://github.com/milvus-io/web-content/edit/master/API_Reference_MDX/milvus-restful' },
+    '@/utils/rawMarkdownUrl': { resolveRawMarkdownUrl: v => v },
     '@/hooks/use-breadcrumb-lables': { useBreadcrumbLabels: () => [] },
     '@/components/localization/utils': seoUtils,
   });

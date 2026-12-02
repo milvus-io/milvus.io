@@ -10,6 +10,7 @@ const markdownRoutes = [
   ])),
   '/docs',
   '/docs/:path*',
+  '/api-reference/:path*',
   '/blog/:id',
   '/:lang/blog/:id',
 ];

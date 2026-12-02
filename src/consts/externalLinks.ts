@@ -21,7 +21,7 @@ export const GITHUB_EDIT_API_CPP_URL =
 export const GITHUB_EDIT_API_RUST_URL =
   'https://github.com/milvus-io/web-content/edit/master/API_Reference/milvus-sdk-rust';
 export const GITHUB_EDIT_API_RESTFUL_URL =
-  'https://github.com/milvus-io/web-content/edit/master/API_Reference/milvus-restful';
+  'https://github.com/milvus-io/web-content/edit/master/API_Reference_MDX/milvus-restful';
 
 export const SLACK_INVITE_URL = '/slack';
 

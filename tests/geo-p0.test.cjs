@@ -76,7 +76,7 @@ test('inline i18n has the namespaces used by each page and loads full resources 
     '/[lang]/use-cases': ['useCase'], '/milvus-demos/reverse-image-search': ['demo', 'home'],
     '/community': ['community'], '/contact': ['contact'], '/404': ['notFound'], '/error': ['notFound'],
     '/[lang]/solutions/[slug]': ['home'], '/compare': ['home'],
-    '/api-reference/[language]/[version]/[...slug]': ['home', 'docs'], '/bootcamp': ['home'],
+    '/api-reference/[language]/[version]/[...slug]': ['home', 'docs', 'llm'], '/bootcamp': ['home'],
   })) {
     const names = getRouteNamespaces(page);
     for (const ns of ['common', 'header', ...expected]) assert.ok(names.includes(ns), `${page}: ${ns}`);
@@ -116,7 +116,7 @@ test('Next negotiates Markdown only on the listed paths and varies both represen
   const headers = await config.headers();
   const expected = ['solutions', 'compare'].flatMap(group => ['', '/zh'].flatMap(prefix =>
     [`${prefix}/${group}`, `${prefix}/${group}/:slug`]));
-  expected.push('/docs', '/docs/:path*', '/blog/:id', '/:lang/blog/:id');
+  expected.push('/docs', '/docs/:path*', '/api-reference/:path*', '/blog/:id', '/:lang/blog/:id');
   assert.equal(rewrites.beforeFiles.length, expected.length);
   for (const source of expected) {
     const rule = rewrites.beforeFiles.find(r => r.source === source);
@@ -290,5 +290,87 @@ test('Nginx classifies AI agents as crawlers', () => {
   const map = read('conf/conf.d/client.conf').match(/map \$http_user_agent \$is_crawler \{[^}]+}/)[0];
   for (const bot of 'GrokBot xAI-Grok Grok-DeepSearch ExaBot YouBot TavilyBot FirecrawlAgent Jina DeepSeekBot KagiBot GoogleAgent-Mariner Gemini-Deep-Research Google-NotebookLM PhindBot'.split(' ')) {
     assert.ok(map.includes(`"~*${bot}" 1;`), bot);
+  }
+});
+
+test('API reference Markdown negotiation resolves SDK and RESTful docs with release gates and containment', t => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'geo-api-markdown-'));
+  t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  const put = (file, content) => {
+    const target = path.join(fixture, file);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, content);
+    return target;
+  };
+  put('src/docs/version.json', '{"version":"v3.0.x","released":"no"}');
+  put('src/docs/API_Reference/pymilvus/v3.0.x/About.md', '# Unreleased PyMilvus');
+  put('src/docs/API_Reference/pymilvus/v2.6.x/MilvusClient/Vector/search.md', '# search v2.6');
+  put('src/docs/API_Reference/pymilvus/v2.5.x/MilvusClient/Vector/search.md', '# search v2.5');
+  put('src/docs/API_Reference/pymilvus/v2.5.x/ORM/legacy.md', '# legacy v2.5');
+  put('src/docs/API_Reference/pymilvus/v2.6.x/EmbeddingModels/CohereEmbeddingFunction/__call__().md', '# __call__');
+  put('src/docs/API_Reference/milvus-sdk-csharp/v2.2.x/Partition/CreatePartitionAsync().md', '# CreatePartitionAsync');
+  put('src/docs/API_Reference_MDX/milvus-restful/v2.6.x/v2/Collection (v2)/refresh-load.mdx', '# Refresh Load');
+  put('src/docs/API_Reference_MDX/milvus-restful/v2.5.x/v2/Collection (v2)/refresh-load.mdx', '# Refresh Load 2.5');
+  const secret = put('secret.md', 'secret');
+  fs.symlinkSync(secret, path.join(fixture, 'src/docs/API_Reference/pymilvus/v2.6.x/secret.md'));
+
+  const resolve = (...parts) => {
+    const result = markdown.resolveMarkdown(parts, fixture);
+    return result ? { ...result } : result;
+  };
+
+  // SDK latest and archived canonicalization
+  assert.deepEqual(
+    resolve('api-reference', 'pymilvus', 'v2.6.x', 'MilvusClient', 'Vector', 'search.md'),
+    {
+      body: '# search v2.6',
+      canonical: 'https://milvus.io/api-reference/pymilvus/v2.6.x/MilvusClient/Vector/search.md',
+    }
+  );
+  assert.deepEqual(
+    resolve('api-reference', 'pymilvus', 'v2.5.x', 'MilvusClient', 'Vector', 'search.md'),
+    {
+      body: '# search v2.5',
+      canonical: 'https://milvus.io/api-reference/pymilvus/v2.6.x/MilvusClient/Vector/search.md',
+    }
+  );
+  assert.deepEqual(
+    resolve('api-reference', 'pymilvus', 'v2.5.x', 'ORM', 'legacy.md'),
+    {
+      body: '# legacy v2.5',
+      canonical: 'https://milvus.io/api-reference/pymilvus/v2.5.x/ORM/legacy.md',
+    }
+  );
+
+  // Leading underscore, parentheses, and C# v2.2.x minimum version
+  assert.equal(
+    resolve('api-reference', 'pymilvus', 'v2.6.x', 'EmbeddingModels', 'CohereEmbeddingFunction', '__call__().md').body,
+    '# __call__'
+  );
+  assert.equal(
+    resolve('api-reference', 'csharp', 'v2.2.x', 'Partition', 'CreatePartitionAsync().md').body,
+    '# CreatePartitionAsync'
+  );
+
+  // RESTful .md route resolves to .mdx source and canonicalizes to latest .md route
+  assert.deepEqual(
+    resolve('api-reference', 'restful', 'v2.5.x', 'v2', 'Collection (v2)', 'refresh-load.md'),
+    {
+      body: '# Refresh Load 2.5',
+      canonical: 'https://milvus.io/api-reference/restful/v2.6.x/v2/Collection%20(v2)/refresh-load.md',
+    }
+  );
+
+  // Reject unreleased versions, unknown SDKs, symlink escapes, traversal, and non-.md leaves
+  for (const parts of [
+    ['api-reference', 'pymilvus', 'v3.0.x', 'About.md'],
+    ['api-reference', 'unknown', 'v2.6.x', 'About.md'],
+    ['api-reference', 'pymilvus', 'v2.6.x', 'secret.md'],
+    ['api-reference', 'pymilvus', 'v2.6.x', '..', 'secret.md'],
+    ['api-reference', 'pymilvus', 'v2.6.x', '%2e%2e', 'secret.md'],
+    ['api-reference', 'pymilvus', 'v2.6.x', 'About'],
+    ['api-reference', 'restful', 'v2.6.x', 'v2', 'Collection (v2)', 'refresh-load.mdx'],
+  ]) {
+    assert.equal(resolve(...parts), undefined, parts.join('/'));
   }
 });

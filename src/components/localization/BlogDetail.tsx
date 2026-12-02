@@ -4,10 +4,6 @@ import { useTranslation } from 'react-i18next';
 import Layout from '@/components/layout/commonLayout';
 import Tags from '@/components/tags';
 import BlogCard from '@/components/card/BlogCard';
-import dayjs from 'dayjs';
-import utc from 'dayjs/plugin/utc';
-
-dayjs.extend(utc);
 import Share from '@/components/share';
 import styles from '@/styles/blogDetail.module.css';
 import { useAnchorEventListener } from '@/hooks/use-anchor-event-listener';
@@ -22,6 +18,7 @@ import 'highlight.js/styles/atom-one-dark.css';
 import { useRouter } from 'next/navigation';
 import { LanguageEnum } from '@/types/localization';
 import { getBlogPath } from '@/utils/localization';
+import { formatBlogDate } from '@/utils/blog-date';
 import Breadcrumb from '../breadcrumb';
 import LLMActions, { PageAction, OptionItem } from '@/components/LLMActions';
 import { CopyIcon } from '@/components/icons';
@@ -97,15 +94,7 @@ export function BlogDetail(props: any) {
   const shareUrl = useMemo(() => {
     return `${ABSOLUTE_BASE_URL}${blogPath}/${encodeURIComponent(id)}`;
   }, [id, blogPath]);
-  const { dateTime, isoDateTime } = useMemo(() => {
-    if (!date) return { dateTime: '', isoDateTime: undefined };
-    const parsed = dayjs.utc(date);
-    if (!parsed.isValid()) return { dateTime: '', isoDateTime: undefined };
-    return {
-      dateTime: parsed.format('MMMM DD, YYYY'),
-      isoDateTime: parsed.toISOString(),
-    };
-  }, [date]);
+  const formattedDate = useMemo(() => formatBlogDate(date, 'long'), [date]);
 
   useCopyCode(codeList);
 
@@ -233,11 +222,11 @@ export function BlogDetail(props: any) {
                 tagsClass={styles.tags}
                 onClick={handleTagClick}
               />
-              {isoDateTime && (
+              {formattedDate && (
                 <>
                   <div className={styles.subTitleSeparator} />
-                  <time className={styles.date} dateTime={isoDateTime}>
-                    {dateTime}
+                  <time className={styles.date} dateTime={formattedDate.iso}>
+                    {formattedDate.label}
                   </time>
                 </>
               )}

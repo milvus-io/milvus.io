@@ -49,6 +49,7 @@ const JsonLd = load('src/components/JsonLd/index.tsx', {
   'next/head': ({ children }) => React.createElement(React.Fragment, null, children),
 }).default;
 const localization = load('src/types/localization.ts');
+const blogDate = load('src/utils/blog-date.ts');
 
 const parseJsonLd = html =>
   [...html.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)].map(
@@ -393,6 +394,7 @@ test('localized homepage, DocHome, BlogHome, Intro, UseCases, Sizing, and API Re
     '@/components/inkeep/inkeepChat': { InkeepCustomTriggerWrapper: passThrough },
     '@/parts/blogs/zillizAdv': noOp,
     '@/consts/blog': blogConsts,
+    '@/utils/blog-date': blogDate,
     '@/types/localization': localization,
     '@/utils/format': { generatePaginationNavigators: () => [1, 2] },
   });
@@ -764,6 +766,7 @@ test('DocLayout, DocContent, BlogDetail, Sizing, Bootcamp, Community, and Demo k
     'next/navigation': { useRouter: () => ({ push: noOp }) },
     '@/types/localization': localization,
     '@/utils/localization': { getBlogPath: loc => (loc === 'en' ? '/blog' : `/${loc}/blog`) },
+    '@/utils/blog-date': blogDate,
     '../breadcrumb': noOp,
     '@/components/LLMActions': Object.assign(noOp, { PageAction: {} }),
     '@/components/icons': { CopyIcon: noOp },

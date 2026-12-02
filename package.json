@@ -9,7 +9,6 @@
     "build": "node scripts/generate-content-freshness.js && node scripts/migrateAssets.js && node scripts/generate-llms-txt.js && node scripts/build.js",
     "postbuild": "next-sitemap --config sitemap.config.js",
     "start": "npx next start",
-    "lint": "next lint",
     "prepare": "husky",
     "i18n:watch": "node i18n-watcher/index.js",
     "i18n:scan": "node i18n-watcher/scan.js",
@@ -45,12 +44,9 @@
     "clsx": "^2.1.1",
     "cropperjs": "^1.6.2",
     "d3": "^7.9.2",
-    "d3-scale": "^4.0.3",
-    "dayjs": "^1.11.23",
     "gray-matter": "^4.0.3",
     "highlight.js": "^11.12.0",
     "i18next": "^27.2.10",
-    "instantsearch.css": "^8.25.1",
     "js-cookie": "^3.0.8",
     "katex": "^0.19.1",
     "lucide-react": "^1.82.0",
@@ -87,7 +83,6 @@
     "chokidar": "^4.0.3",
     "concurrently": "^10.0.7",
     "dotenv": "^18.0.10",
-    "eslint": "10.15.0",
     "husky": "^9.1.7",
     "js-yaml": "5.5.0",
     "next-sitemap": "^4.2.3",
@@ -107,8 +102,6 @@
       "brace-expansion@>=3.0.0 <5.0.7": "5.0.7",
       "minimatch@>=9.0.0 <9.0.7": "9.0.7",
       "ws@>=7.0.0 <7.5.11": "7.5.11",
-      "ajv@<6.14.0": "6.14.0",
-      "flatted@<3.4.2": "3.4.2",
       "form-data@>=4.0.0 <4.0.6": "4.0.6",
       "linkify-it@<=5.0.1": "5.0.2",
       "js-cookie@<=3.0.5": "3.0.8",
@@ -120,8 +113,7 @@
       "postcss@>=8.0.0 <8.5.31": "^8.5.31",
       "follow-redirects@<1.16.1": "^1.16.1",
       "source-map-js@<1.2.2": "^1.2.2",
-      "postcss-selector-parser@<7.1.6": "^7.1.6",
-      "cross-spawn@>=7.0.0 <7.1.0": "7.1.2"
+      "postcss-selector-parser@<7.1.6": "^7.1.6"
     }
   }
 }

@@ -27,10 +27,7 @@ import {
 import { BlogFrontMatterType } from '@/types/blogs';
 import SubscribeNewsletter from '@/components/subscribe';
 import Link from 'next/link';
-import dayjs from 'dayjs';
-import utc from 'dayjs/plugin/utc';
-
-dayjs.extend(utc);
+import { formatBlogDate } from '@/utils/blog-date';
 import { Trans, useTranslation } from 'react-i18next';
 import { InkeepCustomTriggerWrapper } from '@/components/inkeep/inkeepChat';
 import ZillizAdv from '@/parts/blogs/zillizAdv';
@@ -618,10 +615,7 @@ interface BlogExtraProps {
 const BlogExtra: React.FC<BlogExtraProps> = props => {
   const { tags, date } = props.data;
   const { t } = useTranslation('blog', props.locale ? { lng: props.locale } : undefined);
-  const parsedDate = date ? dayjs.utc(date) : null;
-  const isValidDate = Boolean(parsedDate?.isValid());
-  const displayDate = isValidDate ? parsedDate!.format('MMM DD, YYYY') : '';
-  const isoDate = isValidDate ? parsedDate!.toISOString() : undefined;
+  const formattedDate = formatBlogDate(date, 'short');
   const displayTags = tags
     .map(tag => t(`blog:filter.${convertToNewTag(tag)}`))
     .join(' ');
@@ -634,11 +628,11 @@ const BlogExtra: React.FC<BlogExtraProps> = props => {
       )}
     >
       <span className={styles['blog-extra-tags']}>{displayTags}</span>
-      {isoDate && (
+      {formattedDate && (
         <>
           <span className={styles['blog-extra-separator']} />
-          <time className={styles['blog-extra-date']} dateTime={isoDate}>
-            {displayDate}
+          <time className={styles['blog-extra-date']} dateTime={formattedDate.iso}>
+            {formattedDate.label}
           </time>
         </>
       )}

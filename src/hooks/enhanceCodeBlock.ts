@@ -59,7 +59,8 @@ export const buildFilterTabUrl = (
 
 // docs tab filter, implement this feature using search parameters
 export const useFilter = () => {
-  const { asPath } = useRouter();
+  const router = useRouter();
+  const { asPath } = router;
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -111,11 +112,11 @@ export const useFilter = () => {
       const handler: EventListener = (e: Event) => {
         e.preventDefault();
         e.stopPropagation();
-        window.history.replaceState(
-          null,
-          '',
-          buildFilterTabUrl(window.location, queryString)
-        );
+        const nextUrl = buildFilterTabUrl(window.location, queryString);
+        void router.replace(nextUrl, undefined, {
+          shallow: true,
+          scroll: false,
+        });
         filterClickHandler({
           query: queryString,
           filterLinks,

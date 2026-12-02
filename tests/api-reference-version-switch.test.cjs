@@ -227,6 +227,8 @@ test('SDK and RESTful API reference pages pass real latestVersion and apiRelativ
       '@/hooks/use-breadcrumb-lables': { useBreadcrumbLabels: () => [] },
       '@/hooks/use-anchor-event-listener': { useAnchorEventListener: noOp },
       '@/components/JsonLd': noOp,
+      '@/components/LLMActions': { LLMActions: noOp, default: noOp },
+      '@/utils/rawMarkdownUrl': { resolveRawMarkdownUrl: () => '' },
       '@/schema': { buildSchema: () => ({}), SITE: { name: 'Milvus', url: 'https://milvus.io', softwareAppId: 'https://milvus.io/#software' } },
     }
   );
@@ -262,6 +264,10 @@ test('SDK and RESTful API reference pages pass real latestVersion and apiRelativ
       'next-mdx-remote/serialize': {},
       '@/components/layout/docLayout': ({ left }) => React.createElement('div', null, left),
       '@/components/JsonLd': noOp,
+      '@/components/LLMActions': { LLMActions: noOp, default: noOp },
+      '@/parts/docs/docContent': { docPageOptions: [] },
+      '@/consts/externalLinks': { GITHUB_EDIT_API_RESTFUL_URL: '' },
+      '@/utils/rawMarkdownUrl': { resolveRawMarkdownUrl: () => '' },
       '@/schema': { buildSchema: () => ({}) },
       '@/components/mdx': { components: {} },
       '@/consts': { ABSOLUTE_BASE_URL: 'https://milvus.io' },

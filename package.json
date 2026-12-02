@@ -26,7 +26,7 @@
     "@babel/preset-react": "^7.29.7",
     "@babel/traverse": "^7.29.15",
     "@docsearch/css": "^3.9.0",
-    "@docsearch/react": "^3.9.0",
+    "@docsearch/react": "^5.2.0",
     "@inkeep/cxkit-react": "^0.5.119",
     "@mdx-js/mdx": "^3.1.1",
     "@octokit/core": "^7.0.8",

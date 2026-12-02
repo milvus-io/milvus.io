@@ -120,7 +120,8 @@
       "postcss@>=8.0.0 <8.5.31": "^8.5.31",
       "follow-redirects@<1.16.1": "^1.16.1",
       "source-map-js@<1.2.2": "^1.2.2",
-      "postcss-selector-parser@<7.1.6": "^7.1.6"
+      "postcss-selector-parser@<7.1.6": "^7.1.6",
+      "cross-spawn@>=7.0.0 <7.1.0": "7.1.2"
     }
   }
 }

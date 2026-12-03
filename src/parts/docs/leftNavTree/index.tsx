@@ -1,4 +1,4 @@
-import dynamic from 'next/dynamic';
+import DocsSearch from '@/components/search/DocsSearch';
 import ExpansionTreeView from '@/components/treeView/ExpansionTreeView';
 import VersionSelector from '@/components/versionSelector';
 import { LanguageEnum } from '@/types/localization';
@@ -10,41 +10,6 @@ import {
 import clsx from 'clsx';
 
 import classes from './index.module.css';
-
-const AlgoliaSearch = dynamic(
-  () =>
-    new Promise<typeof import('@/components/search/agloia').AlgoliaSearch>(
-      resolve => {
-        const load = () => {
-          import('@/components/search/agloia').then(mod => {
-            resolve(mod.AlgoliaSearch);
-          });
-        };
-
-        if (typeof window === 'undefined') {
-          load();
-          return;
-        }
-
-        const browserWindow = window as Window & {
-          requestIdleCallback?: (
-            callback: IdleRequestCallback,
-            options?: IdleRequestOptions
-          ) => number;
-        };
-
-        if (browserWindow.requestIdleCallback) {
-          browserWindow.requestIdleCallback(load, { timeout: 2500 });
-        } else {
-          setTimeout(load, 1500);
-        }
-      }
-    ),
-  {
-    ssr: false,
-    loading: () => <div className={classes.searchPlaceholder} />,
-  }
-);
 
 interface LeftNavSectionProps {
   tree: FinalMenuStructureType[];
@@ -90,7 +55,7 @@ export default function LeftNavSection(props: LeftNavSectionProps) {
         [customClassName]: customClassName,
       })}
     >
-      {!disableSearch && <AlgoliaSearch version={version} locale={lang} />}
+      {!disableSearch && <DocsSearch version={version} locale={lang} />}
       <VersionSelector
         versions={versions}
         curVersion={version}

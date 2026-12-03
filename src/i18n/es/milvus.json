@@ -196,9 +196,9 @@
   },
   "cookie": {
     "settings": "Configuración de cookies",
-    "crossSite": "Permitir que Milvus y Zilliz relacionen visitas entre sus sitios mediante características gráficas y de audio del navegador.",
+    "crossSite": "Al seleccionar «Aceptar», nos permites relacionar visitas entre nuestros sitios mediante las características gráficas y de audio de tu navegador.",
     "title": "Cómo usamos las cookies",
-    "consent": "Este sitio web almacena cookies en tu computadora. Al continuar navegando o al hacer clic en ‘Aceptar’, aceptas el almacenamiento de cookies en tu dispositivo para mejorar tu experiencia en el sitio y con fines analíticos.",
+    "consent": "Usamos cookies para las funciones del sitio y para analizar las visitas.",
     "accept": "Aceptar",
     "reject": "Rechazar"
   },

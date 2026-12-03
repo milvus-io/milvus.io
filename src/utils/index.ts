@@ -69,6 +69,9 @@ export const generateVersionSelectOptions = (params: {
   latestVersion: string;
   type?: 'doc' | 'api';
   category?: ApiReferenceRouteEnum;
+  apiRelativePath?: string;
+  lang?: string;
+  isLocaleSupportedForVersion?: (version: string) => boolean;
 }) => {
   const {
     versions,
@@ -77,46 +80,84 @@ export const generateVersionSelectOptions = (params: {
     latestVersion,
     type = 'doc',
     category = ApiReferenceRouteEnum.Python,
+    apiRelativePath,
+    lang,
+    isLocaleSupportedForVersion,
   } = params;
 
-  let links: { label: string; href: string }[] = [];
+  const links: {
+    label: string;
+    href: string;
+    fallbackToEnglish?: boolean;
+  }[] = [];
 
   if (type === 'api') {
+    let routeSuffix = '';
+    let matchId = currentMdId;
+
+    if (apiRelativePath) {
+      const pathWithoutVersion = apiRelativePath
+        .split('/')
+        .slice(2)
+        .join('/');
+      routeSuffix = pathWithoutVersion.replace(/\.mdx$/, '.md');
+      matchId = formatApiRelativePath(apiRelativePath);
+    } else if (currentMdId.includes('::')) {
+      routeSuffix = currentMdId.split('::').join('/').replace(/\.mdx$/, '.md');
+      matchId = currentMdId.split('::').join('-');
+    } else {
+      routeSuffix = currentMdId.replaceAll('-', '/').replace(/\.mdx$/, '.md');
+    }
+
+    const normalizedMatchId = matchId.replace(/\.mdx$/, '.md');
+
     versions.forEach(version => {
       const curVersionMds =
         mdListData.find(v => v.version === version)?.mds || [];
-      const isContainCurMd = curVersionMds.some(mdId => mdId === currentMdId);
-      // split the path to get the last part
-      const linkSuffix = isContainCurMd ? currentMdId : 'About.md';
+      const isContainCurMd = curVersionMds.some(
+        mdId =>
+          mdId === matchId || mdId.replace(/\.mdx$/, '.md') === normalizedMatchId
+      );
+      const linkSuffix = isContainCurMd && routeSuffix ? routeSuffix : 'About.md';
       links.push({
         label: version,
-        href: `/api-reference/${category}/${version}/About.md`,
+        href: `/api-reference/${category}/${version}/${linkSuffix}`,
       });
     });
   } else {
     const linkSuffix = currentMdId === 'home' ? '' : currentMdId;
+    const isNonEnglish = Boolean(lang && lang !== 'en');
 
     versions.forEach(version => {
+      const keepLocale =
+        isNonEnglish &&
+        (isLocaleSupportedForVersion
+          ? isLocaleSupportedForVersion(version)
+          : true);
+      const langSegment = keepLocale ? `/${lang}` : '';
+      const fallbackToEnglish = isNonEnglish && !keepLocale;
+      const versionBase =
+        version === latestVersion
+          ? `/docs${langSegment}`
+          : `/docs${langSegment}/${version}`;
+
+      if (currentMdId === 'home') {
+        links.push({
+          label: version,
+          href: versionBase,
+          ...(fallbackToEnglish ? { fallbackToEnglish: true } : {}),
+        });
+        return;
+      }
+
       const curVersionMds =
         mdListData.find(v => v.version === version)?.mds || [];
       const isContainCurMd = curVersionMds.some(mdId => mdId === currentMdId);
-      if (isContainCurMd) {
-        // have same md file in current version
-        const linkItem =
-          version === latestVersion
-            ? { label: version, href: `/docs/${linkSuffix}` }
-            : {
-                label: version,
-                href: `/docs/${version}/${linkSuffix}`,
-              };
-        links.push(linkItem);
-      } else {
-        const linkItem =
-          version === latestVersion
-            ? { label: version, href: '/docs' }
-            : { label: version, href: `/docs/${version}` };
-        links.push(linkItem);
-      }
+      links.push({
+        label: version,
+        href: isContainCurMd ? `${versionBase}/${linkSuffix}` : versionBase,
+        ...(fallbackToEnglish ? { fallbackToEnglish: true } : {}),
+      });
     });
   }
   return links;

@@ -62,6 +62,7 @@ interface LeftNavSectionProps {
   groupId?: string;
   mdListData: AllMdVersionIdType[];
   category?: ApiReferenceRouteEnum;
+  apiRelativePath?: string;
   disableSearch?: boolean;
 }
 
@@ -78,6 +79,7 @@ export default function LeftNavSection(props: LeftNavSectionProps) {
     groupId = '',
     mdListData,
     category,
+    apiRelativePath,
     disableSearch = false,
     lang,
   } = props;
@@ -98,6 +100,8 @@ export default function LeftNavSection(props: LeftNavSectionProps) {
         currentMdId={currentMdId}
         mdListData={mdListData}
         category={category}
+        apiRelativePath={apiRelativePath}
+        lang={lang}
       />
 
       <ExpansionTreeView

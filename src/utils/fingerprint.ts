@@ -44,6 +44,31 @@ async function collect() {
   return { canvasHash, webglRenderer, webglParamsHash, audioHash: await hash(samples) };
 }
 
+// The test container listens on its own layer. Only the evaluation result
+// goes to GA4; the site's existing dataLayer also serves first-party consumers.
+let previewContainer: Promise<void> | undefined;
+
+async function reportEvaluation(status: string) {
+  if (location.hostname !== previewHost || !granted() ||
+      !['candidate', 'unstable', 'insufficient'].includes(status)) return;
+
+  const w = window as Window & { fpPreviewLayer?: Record<string, unknown>[] };
+  const layer = w.fpPreviewLayer ||= [];
+  if (!previewContainer) {
+    previewContainer = new Promise<void>((resolve, reject) => {
+      layer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WB3GW689&l=fpPreviewLayer';
+      script.onload = () => resolve();
+      script.onerror = () => { script.remove(); reject(new Error('Preview GTM unavailable')); };
+      document.head.appendChild(script);
+    }).catch(error => { previewContainer = undefined; throw error; });
+  }
+  await previewContainer;
+  if (granted()) layer.push({ event: 'fingerprint_update', site: 'milvus.io', fp_status: status });
+}
+
 export function observeFingerprintConsent() {
   if (location.hostname !== previewHost) return;
   let previous: boolean | undefined;
@@ -51,6 +76,8 @@ export function observeFingerprintConsent() {
   let active = true;
   function sync() {
     const consent = granted();
+    // Disable collection by the already loaded preview Google tag on withdrawal.
+    (window as Window & { 'ga-disable-G-HZECS9KQ6T'?: boolean })['ga-disable-G-HZECS9KQ6T'] = !consent;
     if (previous === consent) return;
     const initial = previous === undefined;
     previous = consent;
@@ -65,9 +92,11 @@ export function observeFingerprintConsent() {
         body: JSON.stringify({ consent, signals }), signal: AbortSignal.timeout(10000) });
       if (!response.ok || !active || granted() !== consent) return;
       const { status, siteVisitorId, crossSiteKey } = await response.json();
+      if (!active || granted() !== consent) return;
       const w = window as Window & { dataLayer?: Record<string, unknown>[] };
       (w.dataLayer ||= []).push({ event: 'fingerprint_update', fp_status: status,
         site_visitor_id: siteVisitorId, cross_site_key: crossSiteKey });
+      if (consent) void reportEvaluation(status).catch(() => {});
     }).catch(() => { previous = undefined; });
   }
   sync();

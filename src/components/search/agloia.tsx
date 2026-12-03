@@ -1,6 +1,5 @@
 import { DocSearch, DocSearchTranslations } from '@docsearch/react';
 import '@docsearch/css';
-import classes from './agloia.module.css';
 import { useTranslation } from 'react-i18next';
 import { LanguageEnum } from '@/types/localization';
 import { useEffect } from 'react';
@@ -26,23 +25,21 @@ export const AlgoliaSearch = (props: {
   }, []);
 
   return (
-    <div className={classes.DocSearchWrapper}>
-      <DocSearch
-        appId="KDWQ9FED58"
-        apiKey="77c32b25345240c5014c86a62f3c7d80"
-        indices={[
-          {
-            name: 'milvus',
-            searchParameters: {
-              facetFilters: [`language:${locale}`, `version:${version}`],
-            },
+    <DocSearch
+      appId="KDWQ9FED58"
+      apiKey="77c32b25345240c5014c86a62f3c7d80"
+      indices={[
+        {
+          name: 'milvus',
+          searchParameters: {
+            facetFilters: [`language:${locale}`, `version:${version}`],
           },
-        ]}
-        placeholder={t('v3trans.algolia.button.buttonText')}
-        translations={
-          t('v3trans.algolia', { returnObjects: true }) as DocSearchTranslations
-        }
-      />
-    </div>
+        },
+      ]}
+      placeholder={t('v3trans.algolia.button.buttonText')}
+      translations={
+        t('v3trans.algolia', { returnObjects: true }) as DocSearchTranslations
+      }
+    />
   );
 };

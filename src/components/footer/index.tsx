@@ -307,6 +307,10 @@ const Footer = (props: Props) => {
                 </a>
               ))}
             </div>
+            <button type="button" className="mt-4 text-sm underline"
+              onClick={() => window.dispatchEvent(new Event('milvus-cookie-settings'))}>
+              {t('common:cookie.settings', 'Cookie settings')}
+            </button>
             <p className="mt-[24px] text-sm text-black1">
               {t('common:v3trans.footnote.copyright', {
                 year: new Date().getFullYear(),

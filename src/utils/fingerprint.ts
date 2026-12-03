@@ -1,0 +1,81 @@
+import { analyticsConsent } from './growth-measurement';
+
+export const previewHost = 'milvus-io-dev.zilliz.cc';
+export const preference = '__Host-fp-consent';
+export const preferenceChanged = 'milvus-fingerprint-consent';
+
+export function granted() {
+  return analyticsConsent() === 'granted' &&
+    document.cookie.split('; ').includes(preference + '=true');
+}
+
+export function savePreference(allowed: boolean) {
+  document.cookie = preference + '=' + allowed + '; Max-Age=31536000; Path=/; Secure; SameSite=Lax';
+  window.dispatchEvent(new Event(preferenceChanged));
+}
+
+async function hash(data: BufferSource) {
+  const bytes = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(bytes), x => x.toString(16).padStart(2, '0')).join('');
+}
+
+// Collector v1 must use the same inputs and serialization on both sites.
+async function collect() {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return {};
+  ctx.font = '18px sans-serif';
+  ctx.fillText('Browser sample Ω', 8, 22);
+  const canvasHash = await hash(ctx.getImageData(0, 0, 180, 32).data);
+  const gl = document.createElement('canvas').getContext('webgl');
+  const info = gl?.getExtension('WEBGL_debug_renderer_info');
+  if (!gl || !info) return { canvasHash };
+  const webglRenderer = gl.getParameter(info.UNMASKED_RENDERER_WEBGL);
+  const params = [gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_VERTEX_ATTRIBS),
+    gl.getSupportedExtensions()?.sort()];
+  const webglParamsHash = await hash(new TextEncoder().encode(JSON.stringify(params)));
+  const audio = new OfflineAudioContext(1, 4096, 44100);
+  const oscillator = audio.createOscillator();
+  oscillator.type = 'triangle';
+  oscillator.frequency.value = 440;
+  oscillator.connect(audio.destination);
+  oscillator.start();
+  const samples = (await audio.startRendering()).getChannelData(0);
+  return { canvasHash, webglRenderer, webglParamsHash, audioHash: await hash(samples) };
+}
+
+export function observeFingerprintConsent() {
+  if (location.hostname !== previewHost) return;
+  let previous: boolean | undefined;
+  let queue = Promise.resolve();
+  let active = true;
+  function sync() {
+    const consent = granted();
+    if (previous === consent) return;
+    const initial = previous === undefined;
+    previous = consent;
+    if (initial && !consent && !document.cookie.includes(preference + '=')) return;
+    // Serialize cookie writes when a visitor changes their choice mid-request.
+    queue = queue.then(async () => {
+      if (!active || granted() !== consent) return;
+      const signals = consent ? await collect().catch(() => ({})) : undefined;
+      if (!active || granted() !== consent) return;
+      const response = await fetch('/api/fp', { method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ consent, signals }), signal: AbortSignal.timeout(10000) });
+      if (!response.ok || !active || granted() !== consent) return;
+      const { status, siteVisitorId, crossSiteKey } = await response.json();
+      const w = window as Window & { dataLayer?: Record<string, unknown>[] };
+      (w.dataLayer ||= []).push({ event: 'fingerprint_update', fp_status: status,
+        site_visitor_id: siteVisitorId, cross_site_key: crossSiteKey });
+    }).catch(() => { previous = undefined; });
+  }
+  sync();
+  window.addEventListener(preferenceChanged, sync);
+  window.addEventListener('focus', sync);
+  return () => {
+    active = false;
+    window.removeEventListener(preferenceChanged, sync);
+    window.removeEventListener('focus', sync);
+  };
+}

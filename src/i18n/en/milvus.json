@@ -195,6 +195,8 @@
     "failed": "Failed"
   },
   "cookie": {
+    "settings": "Cookie settings",
+    "crossSite": "Allow Milvus and Zilliz to match visits using browser graphics and audio features for cross-site analytics.",
     "title": "How we use cookies",
     "consent": "This website stores cookies on your computer. By continuing to browse or by clicking ‘Accept’, you agree to the storing of cookies on your device to enhance your site experience and for analytical purposes.",
     "accept": "Accept",

@@ -1,28 +1,25 @@
 import { ComponentType, useEffect, useState } from 'react';
-
-const COOKIE_CONSENT_NAME = 'CookieConsent';
+import { observeFingerprintConsent } from '@/utils/fingerprint';
 
 export default function LazyCookieConsent() {
-  const [ConsentComponent, setConsentComponent] =
-    useState<ComponentType | null>(null);
-
+  const [Consent, setConsent] = useState<ComponentType<{ reopened: boolean; close: () => void }> | null>(null);
+  const [reopened, setReopened] = useState(false);
   useEffect(() => {
-    if (document.cookie.includes(`${COOKIE_CONSENT_NAME}=`)) {
-      return;
-    }
-
-    const timeoutId = window.setTimeout(() => {
-      import('./index')
-        .then(mod => {
-          setConsentComponent(() => mod.default);
-        })
-        .catch(error => console.error('Failed to load cookie consent:', error));
-    }, 3500);
-
+    const stop = observeFingerprintConsent();
+    let active = true;
+    const show = () => import('./index').then(mod => {
+      if (active) setConsent(() => mod.default);
+    });
+    const reopen = () => { setReopened(true); void show(); };
+    window.addEventListener('milvus-cookie-settings', reopen);
+    const timer = document.cookie.split('; ').some(c => c.startsWith('CookieConsent='))
+      ? undefined : window.setTimeout(show, 3500);
     return () => {
-      window.clearTimeout(timeoutId);
+      active = false;
+      stop?.();
+      window.clearTimeout(timer);
+      window.removeEventListener('milvus-cookie-settings', reopen);
     };
   }, []);
-
-  return ConsentComponent ? <ConsentComponent /> : null;
+  return Consent ? <Consent reopened={reopened} close={() => setConsent(null)} /> : null;
 }

@@ -7,6 +7,10 @@ import { AllMdVersionIdType, ApiReferenceRouteEnum } from '@/types/docs';
 import { generateVersionSelectOptions } from '@/utils';
 import { useGlobalLocale } from '@/hooks/use-global-locale';
 import { LanguageEnum } from '@/types/localization';
+import {
+  DISABLED_LANGUAGE_SELECTOR_VERSIONS,
+  DOCS_LANGUAGE_DISABLED_MAP,
+} from '@/components/localization/const';
 
 interface VersionSelectorProps {
   versions: string[];
@@ -20,6 +24,8 @@ interface VersionSelectorProps {
   };
   mdListData: AllMdVersionIdType[];
   category?: ApiReferenceRouteEnum;
+  apiRelativePath?: string;
+  lang?: LanguageEnum;
 }
 
 export default function VersionSelector(props: VersionSelectorProps) {
@@ -32,16 +38,22 @@ export default function VersionSelector(props: VersionSelectorProps) {
     homepageConf,
     mdListData,
     category,
+    apiRelativePath,
+    lang,
   } = props;
   const { changeLocale } = useGlobalLocale();
 
   const links = useMemo(() => {
-    if (currentMdId === 'home') {
-      return versions.map(v => ({
-        label: v,
-        href: v === latestVersion ? '/docs' : `/docs/${v}`,
-      }));
-    }
+    const isLocaleSupportedForVersion = (targetVersion: string) => {
+      if (!lang || lang === LanguageEnum.ENGLISH) {
+        return true;
+      }
+      if (DISABLED_LANGUAGE_SELECTOR_VERSIONS.includes(targetVersion)) {
+        return false;
+      }
+      const disabledForVersion = DOCS_LANGUAGE_DISABLED_MAP[targetVersion] || [];
+      return !disabledForVersion.includes(lang);
+    };
 
     return generateVersionSelectOptions({
       versions,
@@ -50,8 +62,20 @@ export default function VersionSelector(props: VersionSelectorProps) {
       latestVersion,
       type,
       category,
+      apiRelativePath,
+      lang,
+      isLocaleSupportedForVersion,
     });
-  }, [currentMdId, mdListData, latestVersion, versions, category, type]);
+  }, [
+    currentMdId,
+    mdListData,
+    latestVersion,
+    versions,
+    category,
+    type,
+    apiRelativePath,
+    lang,
+  ]);
 
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
@@ -75,9 +99,13 @@ export default function VersionSelector(props: VersionSelectorProps) {
     };
   }, [open]);
 
-  const handleVersionClick = () => {
-    // Reset locale before navigating, matching previous behavior.
-    changeLocale(LanguageEnum.ENGLISH);
+  const handleVersionClick = (fallbackToEnglish?: boolean) => {
+    // Only reset locale when switching a localized doc to an English-only
+    // version; never overwrite the saved locale on API reference pages or
+    // versions that support the active language.
+    if (type === 'doc' && fallbackToEnglish) {
+      changeLocale(LanguageEnum.ENGLISH);
+    }
     setOpen(false);
   };
 
@@ -126,7 +154,7 @@ export default function VersionSelector(props: VersionSelectorProps) {
                     [classes.versionLinkActive]: isCurrent,
                   })}
                   tabIndex={open ? 0 : -1}
-                  onClick={handleVersionClick}
+                  onClick={() => handleVersionClick(v.fallbackToEnglish)}
                 >
                   {v.label}
                 </Link>

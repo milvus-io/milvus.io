@@ -52,10 +52,16 @@ async function reportEvaluation(status: string) {
   if (location.hostname !== previewHost || !granted() ||
       !['candidate', 'unstable', 'insufficient'].includes(status)) return;
 
-  const w = window as Window & { fpPreviewLayer?: Record<string, unknown>[] };
+  const w = window as Window & { fpPreviewLayer?: (Record<string, unknown> | IArguments)[] };
   const layer = w.fpPreviewLayer ||= [];
   if (!previewContainer) {
     previewContainer = new Promise<void>((resolve, reject) => {
+      // gtag commands use an arguments object. Set defaults before GTM initializes.
+      function gtag(_command: 'set', _settings: Record<string, boolean>) {
+        layer.push(arguments);
+      }
+      gtag('set', { send_page_view: false, allow_google_signals: false,
+        allow_ad_personalization_signals: false });
       layer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
       const script = document.createElement('script');
       script.async = true;

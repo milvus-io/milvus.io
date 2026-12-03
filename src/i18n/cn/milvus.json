@@ -196,9 +196,9 @@
   },
   "cookie": {
     "settings": "Cookie 设置",
-    "crossSite": "允许 Milvus 和 Zilliz 使用浏览器的图形和音频特征匹配访问记录，用于跨站分析。",
+    "crossSite": "点击“接受”，即表示允许我们使用浏览器的图形和音频特征匹配跨站访问记录。",
     "title": "我们如何使用 Cookie",
-    "consent": "本网站在你的计算机上存储 Cookie。继续浏览或点击“接受”，即表示你同意在你的设备上存储 Cookie 以增强你的网站体验并用于分析目的。",
+    "consent": "我们使用 Cookie 提供网站功能并分析访问情况。",
     "accept": "接受",
     "reject": "拒绝"
   },

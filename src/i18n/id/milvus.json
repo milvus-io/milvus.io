@@ -196,9 +196,9 @@
   },
   "cookie": {
     "settings": "Pengaturan cookie",
-    "crossSite": "Izinkan Milvus dan Zilliz mencocokkan kunjungan antarsitus menggunakan karakteristik grafis dan audio peramban untuk analisis.",
+    "crossSite": "Pilih “Terima” untuk mengizinkan kami mencocokkan kunjungan di berbagai situs kami menggunakan karakteristik grafis dan audio peramban Anda.",
     "title": "Bagaimana kami menggunakan cookie",
-    "consent": "Situs web ini menyimpan cookie di komputer Anda. Dengan melanjutkan penelusuran atau dengan mengklik ‘Terima’, Anda setuju dengan penyimpanan cookie di perangkat Anda untuk meningkatkan pengalaman situs Anda dan untuk tujuan analitis.",
+    "consent": "Kami menggunakan cookie untuk fitur situs dan analisis kunjungan.",
     "accept": "Terima",
     "reject": "Tolak"
   },

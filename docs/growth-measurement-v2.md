@@ -30,15 +30,14 @@ Zilliz reads the existing vanilla-cookieconsent v2 `window.cc.validConsent()` an
 
 ## Milvus preview fingerprint evaluation
 
-On `milvus-io-dev.zilliz.cc`, analytics consent and the separate cross-site opt-in
-enable the preview GTM container `GTM-WB3GW689`. It reads `fpPreviewLayer`
+On `milvus-io-dev.zilliz.cc`, selecting Accept grants analytics and cross-site consent and enables the preview GTM container `GTM-WB3GW689`. It reads `fpPreviewLayer`
 and sends `fingerprint_update` to `G-HZECS9KQ6T` in the dev-zilliz GA4 property.
 The event parameters are `site` and `fp_status`. The event-scoped custom
 dimension “Fingerprint evaluation status” groups evaluations by result.
 The site proxy's visitor identifiers remain outside this container's data layer.
 Withdrawal disables the preview Google tag and clears the site cookie.
 
-For acceptance, use a fresh browser profile, grant both choices, and inspect
+For acceptance, use a fresh browser profile, select Accept, and inspect
 the GA collect request and GA4 Realtime report. Verify a single evaluation
 after consent, no duplicate on client-side navigation, and no evaluation
 event after withdrawal. The preview container disables automatic page views.

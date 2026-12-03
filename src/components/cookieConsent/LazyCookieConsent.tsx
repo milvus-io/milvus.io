@@ -1,5 +1,5 @@
 import { ComponentType, useEffect, useState } from 'react';
-import { observeFingerprintConsent } from '@/utils/fingerprint';
+import { previewHost, observeFingerprintConsent, preference } from '@/utils/fingerprint';
 
 export default function LazyCookieConsent() {
   const [Consent, setConsent] = useState<ComponentType<{ reopened: boolean; close: () => void }> | null>(null);
@@ -10,10 +10,21 @@ export default function LazyCookieConsent() {
     const show = () => import('./index').then(mod => {
       if (active) setConsent(() => mod.default);
     });
-    const reopen = () => { setReopened(true); void show(); };
+    let timer: number | undefined;
+    const reopen = () => {
+      window.clearTimeout(timer);
+      setReopened(true);
+      void show();
+    };
     window.addEventListener('milvus-cookie-settings', reopen);
-    const timer = document.cookie.split('; ').some(c => c.startsWith('CookieConsent='))
-      ? undefined : window.setTimeout(show, 3500);
+    const cookies = document.cookie.split('; ');
+    const hasDecision = cookies.some(cookie => cookie.startsWith('CookieConsent='));
+    const needsUpdatedNotice = location.hostname === previewHost &&
+      cookies.includes('CookieConsent=true') &&
+      !cookies.some(cookie => cookie.startsWith(preference + '='));
+    if (!hasDecision || needsUpdatedNotice) {
+      timer = window.setTimeout(needsUpdatedNotice ? reopen : show, 3500);
+    }
     return () => {
       active = false;
       stop?.();

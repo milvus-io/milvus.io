@@ -882,6 +882,8 @@
     "failed": "Fehlgeschlagen"
   },
   "cookie": {
+    "settings": "Cookie-Einstellungen",
+    "crossSite": "Milvus und Zilliz dürfen Besuche anhand von Grafik- und Audiomerkmalen des Browsers für die websiteübergreifende Analyse zuordnen.",
     "title": "Wie wir Cookies verwenden",
     "consent": "Diese Website speichert Cookies auf Ihrem Computer. Durch das weitere Surfen oder Klicken auf „Akzeptieren“ erklären Sie sich mit der Speicherung von Cookies auf Ihrem Gerät einverstanden, um Ihre Website-Erfahrung zu verbessern und für analytische Zwecke.",
     "accept": "Akzeptieren",

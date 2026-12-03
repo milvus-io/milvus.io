@@ -128,7 +128,30 @@ jobs:
     needs: build
     steps:
       - name: Deploy to cluster
+        env:
+          FP_TOKEN: ${{ secrets.FINGERPRINT_PROXY_TOKEN }}
+          KUBE_CONFIG_DATA: ${{ secrets.kubeconfig }}
+          IMAGE_TAG: ${{ needs.build.outputs.docker-image-tag }}
         run: |
-          echo ${{ secrets.kubeconfig }} > config64
-          base64 -d config64 > kubeconfig
-          kubectl set image deployment/milvus-io-prod milvus-io-prod=milvusdb/milvus-io-dev:${{ needs.build.outputs.docker-image-tag }} -n ued --kubeconfig=kubeconfig
+          set -euo pipefail
+          umask 077
+          export KUBECONFIG="$(mktemp)"
+          trap 'rm -f "$KUBECONFIG"' EXIT
+          printf '%s' "$KUBE_CONFIG_DATA" | base64 -d > "$KUBECONFIG"
+          test -n "$FP_TOKEN"
+          printf '%s' "$FP_TOKEN" | kubectl -n ued create secret generic milvus-io-prod-fingerprint \
+            --from-file=FINGERPRINT_PROXY_TOKEN=/dev/stdin --dry-run=client -o yaml | kubectl -n ued apply -f -
+          kubectl -n ued patch deployment milvus-io-prod --type=strategic -p "
+            spec:
+              template:
+                spec:
+                  containers:
+                  - name: milvus-io-prod
+                    image: milvusdb/milvus-io-dev:$IMAGE_TAG
+                    env:
+                    - name: FINGERPRINT_PROXY_TOKEN
+                      valueFrom:
+                        secretKeyRef:
+                          name: milvus-io-prod-fingerprint
+                          key: FINGERPRINT_PROXY_TOKEN"
+          kubectl -n ued rollout status deployment/milvus-io-prod --timeout=10m

@@ -66,3 +66,30 @@ test('handoff is a new consented ID per activation; revocation removes stale ID'
   assert.equal(url.searchParams.has('handoff_id'), false);
   assert.equal(url.searchParams.get('analytics_consent'), 'denied');
 });
+
+test('the production fingerprint event is sent once and queued events respect withdrawal', async () => {
+  for (const withdraw of [false, true]) {
+    const window = new EventTarget();
+    const document = {
+      cookie: 'CookieConsent=true; __Host-fp-consent=true',
+      createElement: () => ({ getContext: () => null }),
+    };
+    const { observeFingerprintConsent } = load('fingerprint', {
+      window, document, location: { hostname: 'milvus.io' }, AbortSignal,
+      fetch: async () => Response.json({ status: 'insufficient', siteVisitorId: 'private' }),
+    });
+    const stop = observeFingerprintConsent();
+    await new Promise(resolve => setImmediate(resolve));
+    const [onReady] = window.dataLayer;
+    if (withdraw) document.cookie = 'CookieConsent=true; __Host-fp-consent=false';
+    onReady();
+    onReady();
+    const commands = window.dataLayer.slice(1).map(command => Array.from(command));
+    assert.deepEqual(JSON.parse(JSON.stringify(commands)), withdraw ? [] : [
+      ['event', 'fingerprint_update', {
+        send_to: 'G-V1G3KQ048M', site: 'milvus.io', fp_status: 'insufficient',
+      }],
+    ]);
+    stop();
+  }
+});

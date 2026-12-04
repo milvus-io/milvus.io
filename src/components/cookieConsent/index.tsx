@@ -29,10 +29,9 @@ export default function CustomCookieConsent({ reopened, close }: { reopened: boo
       buttonClasses={classes.acceptButton}
       declineButtonClasses={classes.declineButton}
     >
-      <h2 id="cookie-consent-heading" className={classes.title}>{t('cookie.settings')}</h2>
-      <p className={classes.description}>
-        {t('cookie.consent')}{fingerprintEnabled && ' ' + t('cookie.crossSite')}
-      </p>
+      <h2 id="cookie-consent-heading" className={classes.title}>{t('cookie.title')}</h2>
+      <p className={classes.description}>{t('cookie.consent')}</p>
+      {fingerprintEnabled && <p className={classes.description}>{t('cookie.crossSite')}</p>}
     </CookieConsent>
   );
 }

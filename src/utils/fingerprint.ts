@@ -44,7 +44,11 @@ async function collect() {
   return { canvasHash, webglRenderer, webglParamsHash, audioHash: await hash(samples) };
 }
 
-function reportEvaluation(status: string) {
+function reportEvaluation({ status, siteVisitorId, crossSiteKey }: {
+  status: string;
+  siteVisitorId?: string | null;
+  crossSiteKey?: string | null;
+}) {
   if (!['candidate', 'insufficient', 'unstable'].includes(status)) return;
   const w = window as Window & { dataLayer?: (IArguments | (() => void))[] };
   const layer = w.dataLayer ||= [];
@@ -59,6 +63,9 @@ function reportEvaluation(status: string) {
     handled = true;
     if (granted()) gtag('event', 'fingerprint_update', {
       send_to: 'G-V1G3KQ048M', site: fingerprintHost, fp_status: status,
+      ...(typeof siteVisitorId === 'string' && siteVisitorId ? { site_visitor_id: siteVisitorId } : {}),
+      ...(status === 'candidate' && typeof crossSiteKey === 'string' && crossSiteKey
+        ? { cross_site_key: crossSiteKey } : {}),
     });
   });
 }
@@ -84,8 +91,8 @@ export function observeFingerprintConsent() {
         body: JSON.stringify({ consent, signals }), signal: AbortSignal.timeout(10000) });
       if (!response.ok || !active || granted() !== consent) return;
       if (consent) {
-        const { status } = await response.json();
-        if (active && granted()) reportEvaluation(status);
+        const result = await response.json();
+        if (active && granted()) reportEvaluation(result);
       }
     }).catch(() => { previous = undefined; });
   }

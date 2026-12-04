@@ -66,3 +66,63 @@ test('handoff is a new consented ID per activation; revocation removes stale ID'
   assert.equal(url.searchParams.has('handoff_id'), false);
   assert.equal(url.searchParams.get('analytics_consent'), 'denied');
 });
+
+test('preview GA events include public IDs once and respect either consent withdrawal while GTM loads', async () => {
+  const cases = [
+    { status: 'candidate', siteVisitorId: 'site-visitor', crossSiteKey: 'v1_shared' },
+    { status: 'insufficient', siteVisitorId: 'site-visitor', crossSiteKey: null },
+    { status: 'unstable', siteVisitorId: 'site-visitor', crossSiteKey: null },
+    { status: 'insufficient' },
+  ];
+  for (const result of cases) for (const withdraw of [false, 'fingerprint', 'analytics']) {
+    const window = new EventTarget();
+    const scripts = [];
+    const document = {
+      cookie: 'CookieConsent=true; __Host-fp-consent=true',
+      createElement: () => ({ getContext: () => null }),
+      head: { appendChild: script => scripts.push(script) },
+    };
+    const { observeFingerprintConsent } = load('fingerprint', {
+      window, document, location: { hostname: 'milvus-io-dev.zilliz.cc' }, AbortSignal,
+      fetch: async () => Response.json({ ...result, cookieToken: 'server-only' }),
+    });
+    const stop = observeFingerprintConsent();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(scripts.length, 1);
+    assert.equal(scripts[0].src, 'https://www.googletagmanager.com/gtm.js?id=GTM-WB3GW689&l=fpPreviewLayer');
+    if (withdraw === 'fingerprint') document.cookie = 'CookieConsent=true; __Host-fp-consent=false';
+    if (withdraw === 'analytics') document.cookie = 'CookieConsent=false; __Host-fp-consent=true';
+    scripts[0].onload();
+    scripts[0].onload();
+    await new Promise(resolve => setImmediate(resolve));
+    window.dispatchEvent(new Event('focus'));
+    await new Promise(resolve => setImmediate(resolve));
+    const commands = window.fpPreviewLayer.filter(command => command[0] === 'event').map(command => Array.from(command));
+    assert.deepEqual(JSON.parse(JSON.stringify(commands)), withdraw ? [] : [
+      ['event', 'fingerprint_update', {
+        send_to: 'G-HZECS9KQ6T', site: 'milvus.io', fp_status: result.status,
+        ...(result.siteVisitorId ? { site_visitor_id: result.siteVisitorId } : {}),
+        ...(result.crossSiteKey ? { cross_site_key: result.crossSiteKey } : {}),
+      }],
+    ]);
+    stop();
+  }
+});
+
+test('opt-out and unsuccessful preview evaluations never load the test GA container', async () => {
+  for (const result of [{ status: 'opt_out', siteVisitorId: null, crossSiteKey: null },
+    { status: 'unknown', siteVisitorId: 'ignored', crossSiteKey: 'ignored' }, null]) {
+    const window = new EventTarget();
+    const document = { cookie: 'CookieConsent=true; __Host-fp-consent=true',
+      createElement: () => ({ getContext: () => null }),
+      head: { appendChild: () => assert.fail('No GA container should load') } };
+    const { observeFingerprintConsent } = load('fingerprint', {
+      window, document, location: { hostname: 'milvus-io-dev.zilliz.cc' }, AbortSignal,
+      fetch: async () => Response.json(result || {}, { status: result ? 200 : 503 }),
+    });
+    const stop = observeFingerprintConsent();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(window.fpPreviewLayer, undefined);
+    stop();
+  }
+});

@@ -44,11 +44,15 @@ async function collect() {
   return { canvasHash, webglRenderer, webglParamsHash, audioHash: await hash(samples) };
 }
 
-// The test container listens on its own layer. Only the evaluation result
+// The test container listens on its own layer. The consented evaluation result
 // goes to GA4; the site's existing dataLayer also serves first-party consumers.
 let previewContainer: Promise<void> | undefined;
 
-async function reportEvaluation(status: string) {
+async function reportEvaluation({ status, siteVisitorId, crossSiteKey }: {
+  status: string;
+  siteVisitorId?: string | null;
+  crossSiteKey?: string | null;
+}) {
   if (location.hostname !== previewHost || !granted() ||
       !['candidate', 'unstable', 'insufficient'].includes(status)) return;
 
@@ -72,7 +76,16 @@ async function reportEvaluation(status: string) {
     }).catch(error => { previewContainer = undefined; throw error; });
   }
   await previewContainer;
-  if (granted()) layer.push({ event: 'fingerprint_update', site: 'milvus.io', fp_status: status });
+  // Send explicit event parameters without relying on GTM data-layer variable mappings.
+  function gtag(_command: 'event', _event: string, _params: Record<string, string>) {
+    layer.push(arguments);
+  }
+  if (granted()) gtag('event', 'fingerprint_update', {
+    send_to: 'G-HZECS9KQ6T', site: 'milvus.io', fp_status: status,
+    ...(typeof siteVisitorId === 'string' && siteVisitorId ? { site_visitor_id: siteVisitorId } : {}),
+    ...(status === 'candidate' && typeof crossSiteKey === 'string' && crossSiteKey
+      ? { cross_site_key: crossSiteKey } : {}),
+  });
 }
 
 export function observeFingerprintConsent() {
@@ -102,7 +115,7 @@ export function observeFingerprintConsent() {
       const w = window as Window & { dataLayer?: Record<string, unknown>[] };
       (w.dataLayer ||= []).push({ event: 'fingerprint_update', fp_status: status,
         site_visitor_id: siteVisitorId, cross_site_key: crossSiteKey });
-      if (consent) void reportEvaluation(status).catch(() => {});
+      if (consent) void reportEvaluation({ status, siteVisitorId, crossSiteKey }).catch(() => {});
     }).catch(() => { previous = undefined; });
   }
   sync();

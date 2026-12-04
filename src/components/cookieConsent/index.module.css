@@ -32,6 +32,10 @@
   line-height: 20px;
 }
 
+.description + .description {
+  margin-top: 8px;
+}
+
 .buttonsWrapper {
   display: flex;
   flex-wrap: wrap;

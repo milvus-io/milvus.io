@@ -18,7 +18,7 @@ export const ProductionSection = () => {
     },
     {
       name: 'Exa.ai',
-      icon: '/images/home/brands/exa-ai.svg',
+      icon: '/images/home/brands/exa-ai-v2.svg',
       width: 168,
       height: 168,
       class: 'col-start-2 col-end-4 row-start-1 row-end-3',
@@ -123,7 +123,7 @@ export const ProductionSection = () => {
     },
     {
       name: 'Filevine',
-      icon: '/images/home/brands/filevine.svg',
+      icon: '/images/home/brands/filevine-v2.svg',
       width: 168,
       height: 168,
       class: 'col-start-10 col-end-12 row-start-4 row-end-6',

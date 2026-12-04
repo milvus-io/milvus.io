@@ -67,8 +67,14 @@ test('handoff is a new consented ID per activation; revocation removes stale ID'
   assert.equal(url.searchParams.get('analytics_consent'), 'denied');
 });
 
-test('the production fingerprint event is sent once and queued events respect withdrawal', async () => {
-  for (const withdraw of [false, true]) {
+test('fingerprint events include public IDs once and queued events respect either consent withdrawal', async () => {
+  const cases = [
+    { status: 'candidate', siteVisitorId: 'site-visitor', crossSiteKey: 'v1_shared' },
+    { status: 'insufficient', siteVisitorId: 'site-visitor', crossSiteKey: null },
+    { status: 'unstable', siteVisitorId: 'site-visitor', crossSiteKey: null },
+    { status: 'insufficient' },
+  ];
+  for (const result of cases) for (const withdraw of [false, 'fingerprint', 'analytics']) {
     const window = new EventTarget();
     const document = {
       cookie: 'CookieConsent=true; __Host-fp-consent=true',
@@ -76,20 +82,40 @@ test('the production fingerprint event is sent once and queued events respect wi
     };
     const { observeFingerprintConsent } = load('fingerprint', {
       window, document, location: { hostname: 'milvus.io' }, AbortSignal,
-      fetch: async () => Response.json({ status: 'insufficient', siteVisitorId: 'private' }),
+      fetch: async () => Response.json({ ...result, cookieToken: 'server-only' }),
     });
     const stop = observeFingerprintConsent();
     await new Promise(resolve => setImmediate(resolve));
     const [onReady] = window.dataLayer;
-    if (withdraw) document.cookie = 'CookieConsent=true; __Host-fp-consent=false';
+    if (withdraw === 'fingerprint') document.cookie = 'CookieConsent=true; __Host-fp-consent=false';
+    if (withdraw === 'analytics') document.cookie = 'CookieConsent=false; __Host-fp-consent=true';
     onReady();
     onReady();
     const commands = window.dataLayer.slice(1).map(command => Array.from(command));
     assert.deepEqual(JSON.parse(JSON.stringify(commands)), withdraw ? [] : [
       ['event', 'fingerprint_update', {
-        send_to: 'G-V1G3KQ048M', site: 'milvus.io', fp_status: 'insufficient',
+        send_to: 'G-V1G3KQ048M', site: 'milvus.io', fp_status: result.status,
+        ...(result.siteVisitorId ? { site_visitor_id: result.siteVisitorId } : {}),
+        ...(result.crossSiteKey ? { cross_site_key: result.crossSiteKey } : {}),
       }],
     ]);
+    stop();
+  }
+});
+
+test('opt-out and unsuccessful fingerprint evaluations never queue a GA event', async () => {
+  for (const result of [{ status: 'opt_out', siteVisitorId: null, crossSiteKey: null },
+    { status: 'unknown', siteVisitorId: 'ignored', crossSiteKey: 'ignored' }, null]) {
+    const window = new EventTarget();
+    const document = { cookie: 'CookieConsent=true; __Host-fp-consent=true',
+      createElement: () => ({ getContext: () => null }) };
+    const { observeFingerprintConsent } = load('fingerprint', {
+      window, document, location: { hostname: 'milvus.io' }, AbortSignal,
+      fetch: async () => Response.json(result || {}, { status: result ? 200 : 503 }),
+    });
+    const stop = observeFingerprintConsent();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(window.dataLayer, undefined);
     stop();
   }
 });

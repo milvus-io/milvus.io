@@ -95,3 +95,37 @@ test('$do_lang_redirect regex anchors (?!\\1$) so zh-hant -> zh transitions are 
   assert.equal(doRedirectRegex.test('0:zh:zh-hant'), true);
   assert.equal(doRedirectRegex.test('0:zh-hant:zh'), true);
 });
+
+test('what-is-a-vector-database blog copy redirects to the zilliz.com Learn article', () => {
+  const locations = [...conf.matchAll(/location\s+~\*\s+(\S+)\s*\{\s*return\s+(\d{3})(?:\s+(\S+))?;/g)]
+    .map(([, pattern, code, target]) => ({ regex: new RegExp(pattern, 'i'), code, target }));
+  const resolve = uri => locations.find(l => l.regex.test(uri));
+
+  for (const uri of [
+    '/blog/what-is-a-vector-database.md',
+    '/zh/blog/what-is-a-vector-database.md',
+    '/zh-hant/blog/what-is-a-vector-database.md',
+    '/en/blog/what-is-a-vector-database.md',
+    '/fr/blog/what-is-a-vector-database.md',
+  ]) {
+    const hit = resolve(uri);
+    assert.ok(hit, uri);
+    assert.equal(hit.code, '301', uri);
+    assert.equal(hit.target, 'https://zilliz.com/learn/what-is-vector-database', uri);
+  }
+  for (const uri of ['/ja/blog/what-is-a-vector-database.md', '/jp/blog/what-is-a-vector-database.md']) {
+    const hit = resolve(uri);
+    assert.equal(hit.code, '301', uri);
+    assert.equal(hit.target, 'https://zilliz.com/jp/learn/what-is-vector-database', uri);
+  }
+  assert.equal(resolve('/_next/data/abc123/blog/what-is-a-vector-database.md.json').code, '404');
+  assert.equal(resolve('/_next/data/abc123/ko/blog/what-is-a-vector-database.md.json').code, '404');
+
+  for (const uri of [
+    '/blog/what-is-a-vector-database-v2.md',
+    '/blog/do-you-need-a-vector-database.md',
+    '/blog/what-is-vector-search.md',
+  ]) {
+    assert.equal(resolve(uri), undefined, uri);
+  }
+});

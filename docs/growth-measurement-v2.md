@@ -28,16 +28,10 @@ Zilliz reads the existing vanilla-cookieconsent v2 `window.cc.validConsent()` an
 - `content_id` is same-site canonical path; type/topic use route group unless explicit `data-content-*` metadata is provided. `content_revision=unknown` is intentional when the CMS/build provides no revision metadata; this cannot support revision-level optimization until the content producer sets `data-content-revision`.
 - After website/Cloud/GTM rollout, inspect all three authoritative exports and reconcile registrations against backend snapshots. A successful local browser test does not establish production collection.
 
-## Milvus preview fingerprint evaluation
+## Milvus fingerprint deployment
 
-On `milvus-io-dev.zilliz.cc`, selecting Accept grants analytics and cross-site consent and enables the preview GTM container `GTM-WB3GW689`. It reads `fpPreviewLayer`
-and sends `fingerprint_update` to `G-HZECS9KQ6T` in the dev-zilliz GA4 property.
-The event parameters are `site` and `fp_status`. The event-scoped custom
-dimension “Fingerprint evaluation status” groups evaluations by result.
-The site proxy's visitor identifiers remain outside this container's data layer.
-Withdrawal disables the preview Google tag and clears the site cookie.
+The deployment workflows provide `FINGERPRINT_HOST`, `FINGERPRINT_GA_ID`, and, for Preview, `FINGERPRINT_GTM_ID` as public build settings. The proxy accepts requests from the configured HTTPS origin and host. Both deployments inject `FINGERPRINT_PROXY_TOKEN` into the running server from their Kubernetes secrets.
 
-For acceptance, use a fresh browser profile, select Accept, and inspect
-the GA collect request and GA4 Realtime report. Verify a single evaluation
-after consent, no duplicate on client-side navigation, and no evaluation
-event after withdrawal. The preview container disables automatic page views.
+Production uses the existing Google tag. Preview loads its dedicated GTM container on `fpPreviewLayer` after consent and sends `fingerprint_update` to the Preview GA4 property. Its container suppresses automatic page views and is disabled on consent withdrawal.
+
+To verify a deployment, use a fresh browser profile and inspect the GA collect request and GA4 Realtime report. Check for one evaluation on consent, no duplicate on client-side navigation, and no further evaluation after withdrawal.

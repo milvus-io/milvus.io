@@ -104,6 +104,9 @@ jobs:
             --build-arg REPO_STATICS_KEY=${{ secrets.REPO_STATICS_KEY }} \
             --build-arg INKEEP_API_KEY=${{ secrets.INKEEP_API_KEY_DEV }} \
             --build-arg IS_PREVIEW=${{ secrets.PREVIEW_SITE }} \
+            --build-arg FINGERPRINT_HOST=milvus-io-dev.zilliz.cc \
+            --build-arg FINGERPRINT_GA_ID=G-HZECS9KQ6T \
+            --build-arg FINGERPRINT_GTM_ID=GTM-WB3GW689 \
             -t milvusdb/milvus-io-dev:${{ steps.generate-tag-name.outputs.docker_tag }}
       #         env:
       #           GATSBY_EXPERIMENTAL_PAGE_BUILD_ON_DATA_CHANGES: true
@@ -150,5 +153,6 @@ jobs:
                       valueFrom:
                         secretKeyRef:
                           name: milvus-io-dev-fingerprint
-                          key: FINGERPRINT_PROXY_TOKEN"
+                          key: FINGERPRINT_PROXY_TOKEN
+          "
           kubectl -n ued rollout status deployment/milvus-io-dev --timeout=10m

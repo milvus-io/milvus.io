@@ -1,8 +1,14 @@
 import { analyticsConsent } from './growth-measurement';
 
-export const previewHost = 'milvus-io-dev.zilliz.cc';
+const fingerprintHost = process.env.NEXT_PUBLIC_FINGERPRINT_HOST;
+const measurementId = process.env.NEXT_PUBLIC_FINGERPRINT_GA_ID;
+const containerId = process.env.NEXT_PUBLIC_FINGERPRINT_GTM_ID;
 export const preference = '__Host-fp-consent';
 export const preferenceChanged = 'milvus-fingerprint-consent';
+
+export function isFingerprintEnabled() {
+  return Boolean(fingerprintHost && measurementId && location.hostname === fingerprintHost);
+}
 
 export function granted() {
   return analyticsConsent() === 'granted' &&
@@ -44,59 +50,88 @@ async function collect() {
   return { canvasHash, webglRenderer, webglParamsHash, audioHash: await hash(samples) };
 }
 
-// The test container listens on its own layer. The consented evaluation result
-// goes to GA4; the site's existing dataLayer also serves first-party consumers.
-let previewContainer: Promise<void> | undefined;
-
-async function reportEvaluation({ status, siteVisitorId, crossSiteKey }: {
+type Evaluation = {
   status: string;
   siteVisitorId?: string | null;
   crossSiteKey?: string | null;
-}) {
-  if (location.hostname !== previewHost || !granted() ||
-      !['candidate', 'unstable', 'insufficient'].includes(status)) return;
+};
 
-  const w = window as Window & { fpPreviewLayer?: (Record<string, unknown> | IArguments)[] };
-  const layer = w.fpPreviewLayer ||= [];
-  if (!previewContainer) {
-    previewContainer = new Promise<void>((resolve, reject) => {
-      // gtag commands use an arguments object. Set defaults before GTM initializes.
-      function gtag(_command: 'set', _settings: Record<string, boolean>) {
-        layer.push(arguments);
-      }
-      gtag('set', { send_page_view: false, allow_google_signals: false,
-        allow_ad_personalization_signals: false });
-      layer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
-      const script = document.createElement('script');
-      script.async = true;
-      script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WB3GW689&l=fpPreviewLayer';
-      script.onload = () => resolve();
-      script.onerror = () => { script.remove(); reject(new Error('Preview GTM unavailable')); };
-      document.head.appendChild(script);
-    }).catch(error => { previewContainer = undefined; throw error; });
-  }
-  await previewContainer;
-  // Send explicit event parameters without relying on GTM data-layer variable mappings.
-  function gtag(_command: 'event', _event: string, _params: Record<string, string>) {
+type TagWindow = Window & {
+  dataLayer?: unknown[];
+  fpPreviewLayer?: unknown[];
+};
+
+function tagCommand(layer: unknown[]) {
+  return function gtag(..._args: unknown[]) {
     layer.push(arguments);
-  }
-  if (granted()) gtag('event', 'fingerprint_update', {
-    send_to: 'G-HZECS9KQ6T', site: 'milvus.io', fp_status: status,
+  };
+}
+
+// The dedicated test container uses an isolated layer and suppresses automatic page views.
+let previewContainer: Promise<void> | undefined;
+
+function loadPreviewContainer(layer: unknown[], id: string) {
+  return previewContainer ||= new Promise<void>((resolve, reject) => {
+    tagCommand(layer)('set', {
+      send_page_view: false,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+    });
+    layer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}&l=fpPreviewLayer`;
+    script.onload = () => resolve();
+    script.onerror = () => {
+      script.remove();
+      reject(new Error('Preview GTM unavailable'));
+    };
+    document.head.appendChild(script);
+  }).catch(error => {
+    previewContainer = undefined;
+    throw error;
+  });
+}
+
+function reportEvaluation({ status, siteVisitorId, crossSiteKey }: Evaluation) {
+  if (!granted() || !['candidate', 'insufficient', 'unstable'].includes(status)) return;
+  const w = window as TagWindow;
+  const params = {
+    send_to: measurementId,
+    site: 'milvus.io',
+    fp_status: status,
     ...(typeof siteVisitorId === 'string' && siteVisitorId ? { site_visitor_id: siteVisitorId } : {}),
     ...(status === 'candidate' && typeof crossSiteKey === 'string' && crossSiteKey
       ? { cross_site_key: crossSiteKey } : {}),
+  };
+
+  if (containerId) {
+    const layer = w.fpPreviewLayer ||= [];
+    void loadPreviewContainer(layer, containerId).then(() => {
+      if (granted()) tagCommand(layer)('event', 'fingerprint_update', params);
+    }).catch(() => {});
+    return;
+  }
+
+  // Use the existing Google tag. GTM can load after the visitor changes consent.
+  const layer = w.dataLayer ||= [];
+  // Multiple Google containers can process the same data-layer callback.
+  let handled = false;
+  layer.push(() => {
+    if (handled) return;
+    handled = true;
+    if (granted()) tagCommand(layer)('event', 'fingerprint_update', params);
   });
 }
 
 export function observeFingerprintConsent() {
-  if (location.hostname !== previewHost) return;
+  if (!isFingerprintEnabled()) return;
   let previous: boolean | undefined;
   let queue = Promise.resolve();
   let active = true;
   function sync() {
     const consent = granted();
-    // Disable collection by the already loaded preview Google tag on withdrawal.
-    (window as Window & { 'ga-disable-G-HZECS9KQ6T'?: boolean })['ga-disable-G-HZECS9KQ6T'] = !consent;
+    if (containerId) Reflect.set(window, `ga-disable-${measurementId}`, !consent);
     if (previous === consent) return;
     const initial = previous === undefined;
     previous = consent;
@@ -110,12 +145,15 @@ export function observeFingerprintConsent() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ consent, signals }), signal: AbortSignal.timeout(10000) });
       if (!response.ok || !active || granted() !== consent) return;
-      const { status, siteVisitorId, crossSiteKey } = await response.json();
+      if (!consent && !containerId) return;
+      const result: Evaluation = await response.json();
       if (!active || granted() !== consent) return;
-      const w = window as Window & { dataLayer?: Record<string, unknown>[] };
-      (w.dataLayer ||= []).push({ event: 'fingerprint_update', fp_status: status,
-        site_visitor_id: siteVisitorId, cross_site_key: crossSiteKey });
-      if (consent) void reportEvaluation({ status, siteVisitorId, crossSiteKey }).catch(() => {});
+      if (containerId) {
+        const w = window as TagWindow;
+        (w.dataLayer ||= []).push({ event: 'fingerprint_update', fp_status: result.status,
+          site_visitor_id: result.siteVisitorId, cross_site_key: result.crossSiteKey });
+      }
+      if (consent) reportEvaluation(result);
     }).catch(() => { previous = undefined; });
   }
   sync();

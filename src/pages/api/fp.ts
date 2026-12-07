@@ -11,8 +11,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.setHeader('Allow', 'POST');
     return res.status(405).end();
   }
-  const origin = 'https://milvus.io';
-  if (req.headers.origin !== origin || req.headers.host !== 'milvus.io') {
+  const host = process.env.NEXT_PUBLIC_FINGERPRINT_HOST;
+  if (!host || req.headers.origin !== `https://${host}` || req.headers.host !== host) {
     return res.status(403).end();
   }
   if (typeof req.body?.consent !== 'boolean') return res.status(400).end();

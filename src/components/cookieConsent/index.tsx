@@ -1,11 +1,11 @@
 import CookieConsent from 'react-cookie-consent';
 import { useTranslation } from 'react-i18next';
-import { fingerprintHost, savePreference } from '@/utils/fingerprint';
+import { isFingerprintEnabled, savePreference } from '@/utils/fingerprint';
 import classes from './index.module.css';
 
 export default function CustomCookieConsent({ reopened, close }: { reopened: boolean; close: () => void }) {
   const { t } = useTranslation('common');
-  const fingerprintEnabled = location.hostname === fingerprintHost;
+  const fingerprintEnabled = isFingerprintEnabled();
 
   function finish(accepted: boolean) {
     if (fingerprintEnabled) savePreference(accepted);

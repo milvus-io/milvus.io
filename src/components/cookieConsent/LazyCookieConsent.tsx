@@ -1,5 +1,5 @@
 import { ComponentType, useEffect, useState } from 'react';
-import { fingerprintHost, observeFingerprintConsent, preference } from '@/utils/fingerprint';
+import { isFingerprintEnabled, observeFingerprintConsent, preference } from '@/utils/fingerprint';
 
 export default function LazyCookieConsent() {
   const [Consent, setConsent] = useState<ComponentType<{ reopened: boolean; close: () => void }> | null>(null);
@@ -19,7 +19,7 @@ export default function LazyCookieConsent() {
     window.addEventListener('milvus-cookie-settings', reopen);
     const cookies = document.cookie.split('; ');
     const hasDecision = cookies.some(cookie => cookie.startsWith('CookieConsent='));
-    const needsUpdatedNotice = location.hostname === fingerprintHost &&
+    const needsUpdatedNotice = isFingerprintEnabled() &&
       cookies.includes('CookieConsent=true') &&
       !cookies.some(cookie => cookie.startsWith(preference + '='));
     if (!hasDecision || needsUpdatedNotice) {

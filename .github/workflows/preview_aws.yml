@@ -104,6 +104,9 @@ jobs:
             --build-arg REPO_STATICS_KEY=${{ secrets.REPO_STATICS_KEY }} \
             --build-arg INKEEP_API_KEY=${{ secrets.INKEEP_API_KEY_DEV }} \
             --build-arg IS_PREVIEW=${{ secrets.PREVIEW_SITE }} \
+            --build-arg FINGERPRINT_HOST=milvus-io-dev.zilliz.cc \
+            --build-arg FINGERPRINT_GA_ID=G-HZECS9KQ6T \
+            --build-arg FINGERPRINT_GTM_ID=GTM-WB3GW689 \
             -t milvusdb/milvus-io-dev:${{ steps.generate-tag-name.outputs.docker_tag }}
       #         env:
       #           GATSBY_EXPERIMENTAL_PAGE_BUILD_ON_DATA_CHANGES: true
@@ -125,7 +128,31 @@ jobs:
     needs: build
     steps:
       - name: Deploy to cluster
+        env:
+          FP_TOKEN: ${{ secrets.FINGERPRINT_PROXY_TOKEN }}
+          KUBE_CONFIG_DATA: ${{ secrets.kubeconfig }}
+          IMAGE_TAG: ${{ needs.build.outputs.docker-image-tag }}
         run: |
-          echo ${{ secrets.kubeconfig }} > config64
-          base64 -d config64 > kubeconfig
-          kubectl set image deployment/milvus-io-dev milvus-io-dev=milvusdb/milvus-io-dev:${{ needs.build.outputs.docker-image-tag }} -n ued --kubeconfig=kubeconfig
+          set -euo pipefail
+          umask 077
+          export KUBECONFIG="$(mktemp)"
+          trap 'rm -f "$KUBECONFIG"' EXIT
+          printf '%s' "$KUBE_CONFIG_DATA" | base64 -d > "$KUBECONFIG"
+          test -n "$FP_TOKEN"
+          printf '%s' "$FP_TOKEN" | kubectl -n ued create secret generic milvus-io-dev-fingerprint \
+            --from-file=FINGERPRINT_PROXY_TOKEN=/dev/stdin --dry-run=client -o yaml | kubectl -n ued apply -f -
+          kubectl -n ued patch deployment milvus-io-dev --type=strategic -p "
+            spec:
+              template:
+                spec:
+                  containers:
+                  - name: milvus-io-dev
+                    image: milvusdb/milvus-io-dev:$IMAGE_TAG
+                    env:
+                    - name: FINGERPRINT_PROXY_TOKEN
+                      valueFrom:
+                        secretKeyRef:
+                          name: milvus-io-dev-fingerprint
+                          key: FINGERPRINT_PROXY_TOKEN
+          "
+          kubectl -n ued rollout status deployment/milvus-io-dev --timeout=10m

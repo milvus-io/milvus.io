@@ -27,3 +27,11 @@ Zilliz reads the existing vanilla-cookieconsent v2 `window.cc.validConsent()` an
 - Check same-browser account A/logout/B in Cloud and exact UUID-to-signup identity. Denial, missing IDs and multi-user matches remain Unknown; never retroactively assign earlier browser history to B.
 - `content_id` is same-site canonical path; type/topic use route group unless explicit `data-content-*` metadata is provided. `content_revision=unknown` is intentional when the CMS/build provides no revision metadata; this cannot support revision-level optimization until the content producer sets `data-content-revision`.
 - After website/Cloud/GTM rollout, inspect all three authoritative exports and reconcile registrations against backend snapshots. A successful local browser test does not establish production collection.
+
+## Milvus fingerprint deployment
+
+The deployment workflows provide `FINGERPRINT_HOST`, `FINGERPRINT_GA_ID`, and, for Preview, `FINGERPRINT_GTM_ID` as public build settings. The proxy accepts requests from the configured HTTPS origin and host. Both deployments inject `FINGERPRINT_PROXY_TOKEN` into the running server from their Kubernetes secrets.
+
+Production uses the existing Google tag. Preview loads its dedicated GTM container on `fpPreviewLayer` after consent and sends `fingerprint_update` to the Preview GA4 property. Its container suppresses automatic page views and is disabled on consent withdrawal.
+
+To verify a deployment, use a fresh browser profile and inspect the GA collect request and GA4 Realtime report. Check for one evaluation on consent, no duplicate on client-side navigation, and no further evaluation after withdrawal.

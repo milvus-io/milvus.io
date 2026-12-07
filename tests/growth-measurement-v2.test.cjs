@@ -5,13 +5,24 @@ const path = require('node:path');
 const ts = require('typescript');
 const vm = require('node:vm');
 const utils = 'src/utils';
+const fingerprintDeployments = [
+  { host: 'production.example.test', measurementId: 'G-PRODTEST' },
+  { host: 'preview.example.test', measurementId: 'G-DEVTEST', containerId: 'GTM-TEST' },
+];
 function load(name, env = {}) {
-  const scope = { exports: {}, URL, URLSearchParams, Date, ...env };
+  const scope = { exports: {}, URL, URLSearchParams, Date, process: { env: {} }, ...env };
   scope.require = id => load(id.replace('./', ''), env);
   vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(utils, name + '.ts'), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
   }).outputText, scope);
   return scope.exports;
+}
+function fingerprintEnvironment({ host, measurementId, containerId }) {
+  return { env: {
+    NEXT_PUBLIC_FINGERPRINT_HOST: host,
+    NEXT_PUBLIC_FINGERPRINT_GA_ID: measurementId,
+    NEXT_PUBLIC_FINGERPRINT_GTM_ID: containerId,
+  } };
 }
 function store(value) { const data = new Map(value ? [['growth_entry_context_v1', JSON.stringify(value)]] : []); return { getItem: k => data.get(k), setItem: (k,v) => data.set(k,v) }; }
 const { getAcquisitionContext } = load('acquisition-context');
@@ -67,55 +78,95 @@ test('handoff is a new consented ID per activation; revocation removes stale ID'
   assert.equal(url.searchParams.get('analytics_consent'), 'denied');
 });
 
-test('fingerprint events include public IDs once and queued events respect either consent withdrawal', async () => {
-  const cases = [
-    { status: 'candidate', siteVisitorId: 'site-visitor', crossSiteKey: 'v1_shared' },
-    { status: 'insufficient', siteVisitorId: 'site-visitor', crossSiteKey: null },
-    { status: 'unstable', siteVisitorId: 'site-visitor', crossSiteKey: null },
-    { status: 'insufficient' },
-  ];
-  for (const result of cases) for (const withdraw of [false, 'fingerprint', 'analytics']) {
-    const window = new EventTarget();
-    const document = {
-      cookie: 'CookieConsent=true; __Host-fp-consent=true',
-      createElement: () => ({ getContext: () => null }),
-    };
-    const { observeFingerprintConsent } = load('fingerprint', {
-      window, document, location: { hostname: 'milvus.io' }, AbortSignal,
-      fetch: async () => Response.json({ ...result, cookieToken: 'server-only' }),
-    });
-    const stop = observeFingerprintConsent();
-    await new Promise(resolve => setImmediate(resolve));
-    const [onReady] = window.dataLayer;
-    if (withdraw === 'fingerprint') document.cookie = 'CookieConsent=true; __Host-fp-consent=false';
-    if (withdraw === 'analytics') document.cookie = 'CookieConsent=false; __Host-fp-consent=true';
-    onReady();
-    onReady();
-    const commands = window.dataLayer.slice(1).map(command => Array.from(command));
-    assert.deepEqual(JSON.parse(JSON.stringify(commands)), withdraw ? [] : [
-      ['event', 'fingerprint_update', {
-        send_to: 'G-V1G3KQ048M', site: 'milvus.io', fp_status: result.status,
-        ...(result.siteVisitorId ? { site_visitor_id: result.siteVisitorId } : {}),
-        ...(result.crossSiteKey ? { cross_site_key: result.crossSiteKey } : {}),
-      }],
-    ]);
-    stop();
-  }
-});
+for (const deployment of fingerprintDeployments) {
+  const { host, measurementId, containerId } = deployment;
+  const scope = { process: fingerprintEnvironment(deployment), location: { hostname: host }, AbortSignal };
 
-test('opt-out and unsuccessful fingerprint evaluations never queue a GA event', async () => {
-  for (const result of [{ status: 'opt_out', siteVisitorId: null, crossSiteKey: null },
-    { status: 'unknown', siteVisitorId: 'ignored', crossSiteKey: 'ignored' }, null]) {
-    const window = new EventTarget();
-    const document = { cookie: 'CookieConsent=true; __Host-fp-consent=true',
-      createElement: () => ({ getContext: () => null }) };
-    const { observeFingerprintConsent } = load('fingerprint', {
-      window, document, location: { hostname: 'milvus.io' }, AbortSignal,
-      fetch: async () => Response.json(result || {}, { status: result ? 200 : 503 }),
+  test(`fingerprint events for ${host} target the configured GA4 property and respect withdrawal`, async () => {
+    const cases = [
+      { status: 'candidate', siteVisitorId: 'site-visitor', crossSiteKey: 'v1_shared' },
+      { status: 'insufficient', siteVisitorId: 'site-visitor', crossSiteKey: null },
+      { status: 'unstable', siteVisitorId: 'site-visitor', crossSiteKey: null },
+      { status: 'insufficient' },
+    ];
+    for (const result of cases) for (const withdraw of [false, 'fingerprint', 'analytics']) {
+      const window = new EventTarget();
+      const scripts = [];
+      const document = {
+        cookie: 'CookieConsent=true; __Host-fp-consent=true',
+        createElement: () => ({ getContext: () => null }),
+        head: { appendChild: script => scripts.push(script) },
+      };
+      const { observeFingerprintConsent } = load('fingerprint', {
+        ...scope, window, document,
+        fetch: async (_url, { body }) => Response.json(JSON.parse(body).consent
+          ? { ...result, cookieToken: 'server-only' }
+          : { status: 'opt_out', siteVisitorId: null, crossSiteKey: null }),
+      });
+      const stop = observeFingerprintConsent();
+      await new Promise(resolve => setImmediate(resolve));
+
+      if (containerId) {
+        assert.equal(scripts.length, 1);
+        assert.equal(scripts[0].src, `https://www.googletagmanager.com/gtm.js?id=${containerId}&l=fpPreviewLayer`);
+        assert.deepEqual(JSON.parse(JSON.stringify(Array.from(window.fpPreviewLayer[0]))), ['set', {
+          send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
+        }]);
+        assert.equal(window.dataLayer[0].site_visitor_id, result.siteVisitorId);
+        assert.equal(window.dataLayer[0].cross_site_key, result.crossSiteKey);
+        assert.equal(window[`ga-disable-${measurementId}`], false);
+      } else {
+        assert.equal(scripts.length, 0);
+        assert.equal(window.fpPreviewLayer, undefined);
+      }
+
+      if (withdraw === 'fingerprint') document.cookie = 'CookieConsent=true; __Host-fp-consent=false';
+      if (withdraw === 'analytics') document.cookie = 'CookieConsent=false; __Host-fp-consent=true';
+
+      const onReady = containerId ? scripts[0].onload : window.dataLayer[0];
+      onReady();
+      onReady();
+      window.dispatchEvent(new Event('focus'));
+      await new Promise(resolve => setImmediate(resolve));
+      if (containerId) assert.equal(window[`ga-disable-${measurementId}`], Boolean(withdraw));
+      const layer = containerId ? window.fpPreviewLayer : window.dataLayer;
+      const commands = layer.filter(command => command[0] === 'event').map(command => Array.from(command));
+      assert.deepEqual(JSON.parse(JSON.stringify(commands)), withdraw ? [] : [
+        ['event', 'fingerprint_update', {
+          send_to: measurementId, site: 'milvus.io', fp_status: result.status,
+          ...(result.siteVisitorId ? { site_visitor_id: result.siteVisitorId } : {}),
+          ...(result.crossSiteKey ? { cross_site_key: result.crossSiteKey } : {}),
+        }],
+      ]);
+      stop();
+    }
+  });
+
+  test(`opt-out and unsuccessful fingerprint evaluations for ${host} never queue a GA event`, async () => {
+    for (const result of [{ status: 'opt_out', siteVisitorId: null, crossSiteKey: null },
+      { status: 'unknown', siteVisitorId: 'ignored', crossSiteKey: 'ignored' }, null]) {
+      const window = new EventTarget();
+      const document = { cookie: 'CookieConsent=true; __Host-fp-consent=true',
+        createElement: () => ({ getContext: () => null }),
+        head: { appendChild: () => assert.fail('No GA container should load') } };
+      const { observeFingerprintConsent } = load('fingerprint', {
+        ...scope, window, document,
+        fetch: async () => Response.json(result || {}, { status: result ? 200 : 503 }),
+      });
+      const stop = observeFingerprintConsent();
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(containerId ? window.fpPreviewLayer : window.dataLayer, undefined);
+      stop();
+    }
+  });
+}
+
+test('fingerprint is disabled without a deployment configuration or on a different host', () => {
+  for (const deployment of [{}, ...fingerprintDeployments]) {
+    const { isFingerprintEnabled, observeFingerprintConsent } = load('fingerprint', {
+      process: fingerprintEnvironment(deployment), location: { hostname: 'other.example.test' },
     });
-    const stop = observeFingerprintConsent();
-    await new Promise(resolve => setImmediate(resolve));
-    assert.equal(window.dataLayer, undefined);
-    stop();
+    assert.equal(isFingerprintEnabled(), false);
+    assert.equal(observeFingerprintConsent(), undefined);
   }
 });

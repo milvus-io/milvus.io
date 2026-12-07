@@ -359,8 +359,11 @@ test('SDK and REST getStaticProps strip menus/curCategoryContentData while prese
           category: docTypes.ApiReferenceRouteEnum.Python,
         },
       ],
-      generateApiMenuAndContentDataOfSingleVersion: ({ version }) =>
-        sdkVersions.find(v => v.version === version),
+      generateApiMenuAndContentDataOfSingleVersion: ({ version }) => {
+        const data = sdkVersions.find(v => v.version === version);
+        assert.ok(data, `Cannot read SDK docs for ${version}`);
+        return data;
+      },
       generateApiMenuAndContentDataOfAllVersions: () => sdkVersions,
       generateSingleApiDocContent: () => '# Heading\nbody',
     },
@@ -378,6 +381,12 @@ test('SDK and REST getStaticProps strip menus/curCategoryContentData while prese
     '@/components/JsonLd': () => null,
     '@/schema': {},
   });
+
+  for (const version of ['v{{var.milvus_python_sdk_version}}', 'v2.0.0rc9', 'v2.0.0rc6', 'v99.99.x']) {
+    assert.deepEqual(await sdkRoute.getStaticProps({
+      params: { language: 'pymilvus', version, slug: ['About.md'] },
+    }), { notFound: true });
+  }
 
   // Shared archived page: stripped curCategoryContentData still canonicalizes to latest
   const sharedRes = await sdkRoute.getStaticProps({
@@ -473,8 +482,11 @@ test('SDK and REST getStaticProps strip menus/curCategoryContentData while prese
           category: docTypes.ApiReferenceRouteEnum.Restful,
         },
       ],
-      generateRestfulMenuAndContentDataOfSingleVersion: ({ version }) =>
-        restVersions.find(v => v.version === version),
+      generateRestfulMenuAndContentDataOfSingleVersion: ({ version }) => {
+        const data = restVersions.find(v => v.version === version);
+        assert.ok(data, `Cannot read REST docs for ${version}`);
+        return data;
+      },
       generateRestfulMenuAndContentDataOfAllVersions: () => restVersions,
       generateSingleRestfulDocContent: () => '# Search\nbody',
     },
@@ -491,6 +503,12 @@ test('SDK and REST getStaticProps strip menus/curCategoryContentData while prese
     '@/hooks/use-breadcrumb-lables': { useBreadcrumbLabels: () => [] },
     '@/components/localization/utils': seoUtils,
   });
+
+  for (const version of ['v2', 'v99.99.x']) {
+    assert.deepEqual(await restRoute.getStaticProps({
+      params: { version, slug: ['About.md'] },
+    }), { notFound: true });
+  }
 
   const restShared = await restRoute.getStaticProps({
     params: { version: 'v2.6.x', slug: ['v2', 'Vector', 'Search.md'] },

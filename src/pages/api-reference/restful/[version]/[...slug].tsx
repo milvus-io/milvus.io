@@ -309,6 +309,12 @@ export async function getStaticProps({ params }) {
   const { versions, latestVersion } =
     restfulInfo.find(v => v.language === ApiReferenceLanguageEnum.Restful) ||
     {};
+
+  // The blocking fallback also handles URLs for unpublished versions.
+  if (typeof version !== 'string' || !versions?.includes(version)) {
+    return { notFound: true };
+  }
+
   // Load only the requested version's menu + a frontmatter-only content index,
   // then read the single matched .mdx file, so an on-demand render does not pull
   // every version's content into memory.
@@ -318,12 +324,6 @@ export async function getStaticProps({ params }) {
       version,
       withContent: false,
     }) as any;
-
-  // Under the blocking fallback getStaticProps runs for arbitrary params, so an
-  // unknown version/slug must 404 instead of throwing during destructuring.
-  if (!contentData) {
-    return { notFound: true };
-  }
 
   const matchedDoc = contentData.find(v => {
     const {

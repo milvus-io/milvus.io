@@ -83,6 +83,23 @@ test('published Go v3.0.x API pages are not redirected to an older SDK version',
   assert.doesNotMatch(conf, /Go does\s+#?\s*NOT/i);
 });
 
+test('historical API reference URLs redirect to their corresponding docs', () => {
+  const rules = [...conf.matchAll(/rewrite\s+("?)(\^\/api-reference\/[^"\s]+)\1\s+(\S+)\s+permanent;/g)]
+    .map(([, , pattern, target]) => ({ pattern: new RegExp(pattern), target }));
+  const redirect = uri => rules.find(rule => rule.pattern.test(decodeURIComponent(uri)))?.target;
+
+  assert.equal(
+    redirect('/api-reference/pymilvus/v%7B%7Bvar.milvus_python_sdk_version%7D%7D/MilvusClient/Client/MilvusClient.md'),
+    '/api-reference/pymilvus/v3.0.x/MilvusClient/Client/MilvusClient.md'
+  );
+  assert.equal(redirect('/api-reference/restful/v2/About.md'), '/api-reference/restful/v3.0.x/About.md');
+  for (const version of ['v2.0.0rc9', 'v2.0.0rc6']) {
+    assert.equal(redirect(`/api-reference/pymilvus/${version}/install.html`), '/docs/install-pymilvus.md');
+  }
+  assert.equal(redirect('/api-reference/restful/v3.0.x/About.md'), undefined);
+  assert.equal(redirect('/api-reference/pymilvus/v2.0.0rc9/other.html'), undefined);
+});
+
 test('$do_lang_redirect regex anchors (?!\\1$) so zh-hant -> zh transitions are not suppressed', () => {
   assert.match(
     conf,

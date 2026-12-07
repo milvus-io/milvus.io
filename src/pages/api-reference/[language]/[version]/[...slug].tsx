@@ -494,9 +494,8 @@ export const getStaticProps: GetStaticProps = async context => {
   const { versions, latestVersion } =
     apiData.find(v => v.language === language) || {};
 
-  // Unknown route category, or an SDK whose docs directory is missing from
-  // the current docs checkout: 404 instead of scanning a non-existent path.
-  if (!language || !versions) {
+  // The blocking fallback also handles URLs for unpublished versions.
+  if (typeof version !== 'string' || !versions?.includes(version)) {
     return { notFound: true };
   }
 
@@ -506,15 +505,9 @@ export const getStaticProps: GetStaticProps = async context => {
   const { menuData, contentList: contentData } =
     generateApiMenuAndContentDataOfSingleVersion({
       language,
-      version: version as string,
+      version,
       withContent: false,
     }) as any;
-
-  // Under the blocking fallback getStaticProps runs for arbitrary params, so an
-  // unknown version/slug must 404 instead of throwing during destructuring.
-  if (!contentData) {
-    return { notFound: true };
-  }
 
   const matchedDoc = contentData.find(v => {
     const {

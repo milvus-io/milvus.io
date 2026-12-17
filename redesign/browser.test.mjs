@@ -130,13 +130,14 @@ test('Milvus site interactions', async t => {
     }
   });
 
-  await t.test('Events, the release and one Cloud offer share a stable slot above the headline', async () => {
+  await t.test('The Cloud offer always appears before events and the release', async () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     try {
       for (const route of ['/', '/zh']) {
         await open(route);
-        const links = await page.evaluate(() => window.__NEXT_DATA__.props.pageProps.headlines.map(item => item.link));
-        links.push('#milvus-3', route === '/zh' ? 'https://cloud.zilliz.com.cn/signup' : 'https://cloud.zilliz.com/signup');
+        const events = await page.evaluate(() => window.__NEXT_DATA__.props.pageProps.headlines.map(item => item.link));
+        const signup = route === '/zh' ? 'https://cloud.zilliz.com.cn/signup' : 'https://cloud.zilliz.com/signup';
+        const links = [signup, ...events, '#milvus-3'];
         const bar = page.locator('#announcements');
         const current = bar.locator('a:visible');
         const height = await bar.evaluate(element => element.offsetHeight);
@@ -146,9 +147,9 @@ test('Milvus site interactions', async t => {
           assert.equal(await bar.evaluate(element => element.offsetHeight), height);
           await bar.getByRole('button').last().click();
         }
-        await expect(current).toHaveAttribute('href', links[0]);
-        await bar.getByRole('button').first().press('Enter');
         await expect(current).toHaveAttribute('data-utm-campaign', 'milvus_homepage_announcement');
+        await bar.getByRole('button').first().press('Enter');
+        await expect(current).toHaveAttribute('href', '#milvus-3');
       }
     } finally {
       await page.emulateMedia({ reducedMotion: 'no-preference' });

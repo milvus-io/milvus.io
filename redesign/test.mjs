@@ -50,6 +50,7 @@ test('Localized home pages describe Milvus and link to evidence for 3.0 features
     assert.ok(actions[1][0].includes('data-utm-content="homepage"'), locale);
     const announcement = html.match(/<a [^>]*data-utm-campaign="milvus_homepage_announcement"[^>]*>/g);
     assert.equal(announcement?.length, 1, locale);
+    assert.ok(announcement[0].includes('aria-hidden="false"'), locale);
     assert.ok(announcement[0].includes('href="' + actions[1][1] + '"'), locale);
     const field = links.filter(([tag]) => tag.includes('milvus_homepage_vector'));
     assert.equal(field.length, 1, locale);

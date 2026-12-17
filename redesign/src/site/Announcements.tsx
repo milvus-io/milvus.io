@@ -16,9 +16,9 @@ export default function Announcements({ items, labels, version, release, cloudOf
   const [index, setIndex] = useState(0);
   const bar = useRef<HTMLDivElement>(null);
   const slides: Headline[] = [
+    { tag: 'Zilliz Cloud', label: cloudOffer, link: CLOUD_SIGNUP_LINK },
     ...items,
     { tag: 'Milvus ' + version, label: release, link: '#milvus-3' },
-    { tag: 'Zilliz Cloud', label: cloudOffer, link: CLOUD_SIGNUP_LINK },
   ];
   const count = slides.length;
 

@@ -18,7 +18,8 @@ const overview = 'About.md';
 // and REST v2/Collection (v2)/Create. Do not guess between ambiguous overloads.
 function operation(path: string, rest: boolean) {
   const parts = path.replace(/\.mdx?$/, '').split('/');
-  let method = parts.pop()!.replace(/[\s_-]/g, '').toLowerCase();
+  // Older C# pages include empty parentheses in filenames such as SearchAsync().md.
+  let method = parts.pop()!.replace(/\(\)$/, '').replace(/[\s_-]/g, '').toLowerCase();
   if (rest && /^(create|drop|describe|list|has|load|release|rename)$/.test(method)) {
     const resource = parts.pop()?.replace(/ \(v\d+\)$/, '').replace(/\s/g, '').toLowerCase();
     if (resource) method += resource + (method === 'list' ? 's' : '');

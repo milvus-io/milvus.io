@@ -555,8 +555,25 @@ test('Milvus site interactions', async t => {
       ['csharp', 'Vector/SearchAsync.md'],
       ['pymilvus', 'MilvusClient/Vector/search.md'],
     ]) {
+      // Preview and production publish different SDK versions. A fallback must
+      // be disclosed by the picker and still open the matching method.
+      const option = picker.locator('option[value="' + sdk + '"]');
+      await expect(option).not.toContainText('Overview');
+      const current = new URL(page.url()).pathname.split('/')[3];
+      const version = (await option.innerText()).match(/v\d+\.\d+\.x/)?.[0] ?? current;
+      if (version !== current) {
+        // Retired versions redirect to /docs through Nginx and return 404 from Next.
+        const original = await page.request.get('/api-reference/' + sdk + '/' + current + '/About.md',
+          { maxRedirects: 0 });
+        if (original.status() === 301) assert.equal(original.headers().location, '/docs');
+        else assert.equal(original.status(), 404, sdk + ' should keep the current version if available');
+      }
+      const method = sdk === 'csharp' && version === 'v2.2.x' ? 'Collection/SearchAsync().md' : path;
       await picker.selectOption(sdk);
-      await expect(page).toHaveURL('/api-reference/' + sdk + '/v3.0.x/' + path);
+      await expect(page).toHaveURL(url => {
+        const target = '/api-reference/' + sdk + '/' + version + '/' + method;
+        return url.pathname === target || (sdk === 'rust' && url.pathname === target.replace('search.md', 'Search.md'));
+      });
       await expect(picker).toHaveValue(sdk);
     }
     await open('/api-reference/pymilvus/v3.0.x/EmbeddingModels/BGEM3EmbeddingFunction/encode_queries.md');

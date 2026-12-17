@@ -1,0 +1,45 @@
+.anchorsWrapper {
+  color: var(--docs-body);
+}
+
+.tocTitle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+  color: var(--docs-ink);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.tocTitle > svg {
+  flex-shrink: 0;
+  color: var(--docs-link);
+}
+
+.anchorsList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.anchorsList a {
+  display: block;
+  padding: 5px 8px;
+  border-inline-start: 1px solid var(--docs-line);
+  color: var(--docs-body);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.anchorsList a:hover,
+.anchorsList a[aria-current='location'] {
+  border-inline-start-color: var(--docs-accent);
+  color: var(--docs-link);
+}
+
+.anchorsList a[aria-current='location'] {
+  font-weight: 610;
+}

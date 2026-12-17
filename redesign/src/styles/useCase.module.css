@@ -1,0 +1,68 @@
+.casePageContainer {
+  padding-bottom: clamp(48px, 8vw, 96px);
+}
+
+.listSection {
+  padding-block: clamp(32px, 6vw, 72px);
+}
+
+.caseGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(248px, 100%), 1fr));
+  gap: 16px;
+}
+
+.shareSection {
+  position: relative;
+  margin-top: 24px;
+  padding: clamp(24px, 5vw, 50px);
+  border: 1px solid var(--section-line);
+  border-radius: var(--section-radius);
+  background: var(--section-grid);
+  background-size: var(--section-grid-size);
+}
+
+.shareSection h2 {
+  margin-bottom: 14px;
+  color: var(--section-ink);
+  font-size: clamp(1.5rem, 4vw, 2.3rem);
+  font-weight: 620;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+
+.desc {
+  max-width: 66ch;
+  margin-bottom: 20px;
+  color: var(--section-text);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.linkBtn {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--section-ink);
+  border-radius: 6px;
+  background: var(--section-ink);
+  color: #fff;
+  font-size: .875rem;
+  font-weight: 550;
+  line-height: 1.3;
+}
+
+.linkBtn:hover {
+  background: #17364f;
+}
+
+.linkBtn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.linkBtn svg path {
+  fill: currentColor;
+}

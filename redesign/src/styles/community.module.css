@@ -1,0 +1,145 @@
+.communityPageContainer {
+  padding-bottom: clamp(48px, 8vw, 96px);
+}
+
+.headSection {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 6vw, 84px);
+  padding-block: clamp(42px, 6vw, 76px);
+}
+
+.officeHoursContainer {
+  min-width: 0;
+  border: 1px solid #15354e;
+  border-radius: 10px;
+  background: var(--section-ink);
+  color: #fff;
+}
+
+.imgWrapper {
+  min-height: 152px;
+  border-radius: 9px 9px 0 0;
+  background: #041332 url('/images/community/office-hour.svg') no-repeat center / cover;
+}
+
+.contentWrapper {
+  padding: 24px;
+}
+
+.title {
+  margin-bottom: 9px;
+  font-size: 1.35rem;
+  font-weight: 620;
+  line-height: 1.25;
+}
+
+.desc {
+  margin-bottom: 16px;
+  color: #c9dce9;
+  font-size: .9375rem;
+  line-height: 1.6;
+}
+
+.contentWrapper .linkBtn {
+  width: fit-content;
+  border: 1px solid #496279;
+  color: #fff;
+  background: #16344c;
+}
+
+.contentWrapper .linkBtn:hover {
+  opacity: 1;
+  background: #244a68;
+}
+
+.contentWrapper .linkBtn svg path {
+  stroke: currentColor;
+}
+
+.communityChannels {
+  padding-top: 42px;
+}
+
+.mediaWrapper {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  list-style: none;
+}
+
+.mediaWrapper li {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 86px;
+  padding: 15px 18px;
+  border: 1px solid var(--section-line);
+  border-radius: var(--section-radius);
+  background: #fff;
+}
+
+.mediaWrapper li > img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.mediaWrapper p {
+  flex: 1;
+  color: var(--section-ink);
+  font-size: 1rem;
+  font-weight: 620;
+  line-height: 1.35;
+}
+
+.mediaWrapper .linkBtn {
+  min-height: 35px;
+  padding: 7px 10px;
+  gap: 6px;
+}
+
+.mediaWrapper .linkBtn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.mediaWrapper .linkBtn svg path {
+  stroke: currentColor;
+}
+
+.qrPanel {
+  flex-basis: 100%;
+  text-align: center;
+}
+
+.qrPanel > div {
+  position: static;
+  inset: auto;
+  transform: none;
+  box-shadow: none;
+}
+
+@media (max-width: 720px) {
+  .headSection {
+    grid-template-columns: 1fr;
+  }
+
+  .imgWrapper {
+    background-size: contain;
+  }
+}
+
+@media (max-width: 840px) {
+  .mediaWrapper {
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  }
+}
+
+section.hero {
+  padding-block: 0;
+}

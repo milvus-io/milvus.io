@@ -1,0 +1,57 @@
+.inkeepChatButton {
+  display: flex;
+  position: fixed;
+  z-index: 99;
+  inset-inline-end: 20px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 44px;
+  padding-inline: 14px;
+  border-radius: 24px;
+  color: white;
+  background: var(--mv-button);
+  box-shadow: 0 2px 8px #0f355724;
+  font-size: 14px;
+  font-weight: 550;
+}
+.inkeepChatButton:hover { background: var(--mv-button-hover); }
+.compactLabel { display: none; align-items: center; gap: 4px; line-height: 1; letter-spacing: .01em; }
+@media (max-width: 1140px) {
+  .inkeepChatButton { width: auto; height: 40px; padding-inline: 12px; inset-inline-end: 14px; }
+  .brandIcon, .fullLabel { display: none; }
+  .compactLabel { display: inline-flex; }
+}
+
+/* On the home page keep help clear of the customer marks and demo links. */
+:global(.mv-header .mv-actions) .inkeepChatButton { color: white; }
+:global(.mv-header .mv-actions) .inkeepChatButton:hover { color: white; background: var(--mv-button-hover); }
+@media (max-width: 1439px) {
+  :global(.mv-actions) .inkeepChatButton { width: auto; height: 40px; padding-inline: 12px; inset-inline-end: 10px; }
+  :global(.mv-actions) .brandIcon, :global(.mv-actions) .fullLabel { display: none; }
+  :global(.mv-actions) .compactLabel { display: inline-flex; }
+}
+@media (max-width: 1140px) {
+  :global(.mv-header .mv-actions) .inkeepChatButton {
+    position: static;
+    width: auto;
+    height: 34px;
+    padding-inline: 10px;
+    border-radius: 999px;
+    background: var(--mv-blue-soft);
+    color: var(--mv-blue);
+    border: 1px solid #b9dff2;
+    box-shadow: none;
+    margin-inline-end: 2px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  :global(.mv-header .mv-actions) .inkeepChatButton:hover {
+    background: #daf1ff;
+    color: var(--mv-blue-hover);
+    border-color: #93cce9;
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "trending": "TENDANCE",
+  "recent": {
+    "most": "LE PLUS RÉCENT",
+    "release": "PUBLICATIONS ET ÉVÉNEMENTS"
+  },
+  "subscribe": {
+    "title": "Soyez le premier informé",
+    "desc": "Recevez des mises à jour sur les publications et les tutoriels de Milvus de Zilliz, le créateur et principal mainteneur de Milvus."
+  },
+  "filter": {
+    "all": "Tout",
+    "engineering": "Ingénierie",
+    "announcements": "Annonces",
+    "tutorials": "Tutoriels",
+    "usecases": "Cas d'Utilisation",
+    "insights": "Analyses"
+  },
+  "aiService": {
+    "title": "Posez-moi toutes vos questions sur Milvus !",
+    "desc": "Un assistant IA formé sur la documentation, les articles d'aide et autres contenus."
+  },
+  "zillizAdv": {
+    "title": "Sans tracas et 10 fois plus rapide que Milvus",
+    "smallTitle": "Zilliz Cloud",
+    "feature1": "Unités de calcul optimisées pour les cas d'utilisation de votre charge de travail",
+    "feature2": "Sécurité de niveau entreprise",
+    "feature3": "Disponible sur AWS, GCP et Azure",
+    "btn": "Essayez Milvus Entièrement Géré Gratuitement"
+  },
+  "authors": {
+    "title": "Auteurs les Plus Contributifs"
+  },
+  "homepage": {
+    "title": "Apprenez Milvus : Aperçus et Innovations dans la Technologie VectorDB",
+    "desc": "Apprenez les fondamentaux des bases de données vectorielles, les fonctionnalités et capacités de Milvus, et des tutoriels techniques sur la gestion et l'optimisation de la recherche vectorielle pour les applications modernes d'IA."
+  },
+  "detail": {
+    "keepReading": "Continuer à Lire"
+  },
+  "redesign": {
+    "title": "Le blog de Milvus",
+    "featured": "À la une",
+    "readArticle": "Lire l’article",
+    "latest": "Derniers articles",
+    "gridView": "Vue en grille",
+    "listView": "Vue en liste",
+    "searchResults": "Résultats de recherche",
+    "search": "Rechercher des articles",
+    "clear": "Effacer",
+    "categories": "Catégories",
+    "results": "{{total}} articles",
+    "noResults": "Aucun article trouvé.",
+    "pagination": "Pages d’articles",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "home": "Accueil",
+    "contents": "Sur cette page",
+    "share": "Partager cet article",
+    "results_one": "{{total}} article"
+  }
+}

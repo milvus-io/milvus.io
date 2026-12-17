@@ -2,6 +2,10 @@
 node_modules/
 .next/
 .doc-sitemap/
+redesign/.build*/
+redesign/.dev/
+redesign/.check/
+redesign/nginx/rendered/
 
 # GitHub workflows and secrets
 .github/

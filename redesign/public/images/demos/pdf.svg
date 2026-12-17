@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 172" fill="none">
+  <defs>
+    <g id="page" stroke-linecap="round">
+      <rect width="88" height="111" rx="5" fill="white" stroke="#b7cfdf"/>
+      <path d="M12 14h39" stroke="#58758e" stroke-width="4"/>
+      <path d="M12 24h63m-63 7h45M12 85h64m-64 7h55m-55 7h30" stroke="#cfdee9" stroke-width="3"/>
+    </g>
+  </defs>
+  <g transform="translate(71 34) rotate(-10 44 55)">
+    <use href="#page"/>
+    <path d="M12 74V46h64M12 53h64M12 60h64M12 67h64M12 74h64M34 46v28M55 46v28M76 46v28" stroke="#b7cfdf"/>
+    <path d="M12 43h64" stroke="#89b2cb" stroke-width="6"/>
+  </g>
+  <g transform="translate(221 34) rotate(10 44 55)">
+    <use href="#page"/>
+    <path d="M20 74V60m16 14V49m16 25V54m16 20V41" stroke="#9bcbe2" stroke-width="10"/>
+    <path d="M12 74h64" stroke="#6589a4"/>
+  </g>
+  <g transform="translate(141 19) scale(1.11)">
+    <use href="#page"/>
+    <rect width="88" height="111" rx="5" stroke="#009fe8" stroke-width="1.2"/>
+    <path d="M12 44h64M12 54h64M12 64h64" stroke="#e2eff5"/>
+    <path d="M12 73V62l12-6 11 4 12-13 12 4 17-11v33" fill="#d7f3ff"/>
+    <path d="M12 62l12-6 11 4 12-13 12 4 17-11" stroke="#009fee" stroke-width="1.8" stroke-linejoin="round"/>
+    <circle cx="47" cy="47" r="3.2" fill="#009fee" stroke="white"/>
+    <path d="M12 24h36" stroke="#70d5ff" stroke-linecap="round" stroke-width="4"/>
+  </g>
+  <g stroke="#122f49" stroke-width="5.5">
+    <path d="M228 113l26 26" stroke-linecap="round" stroke-width="9"/>
+    <circle cx="211" cy="96" r="24" fill="#fff" fill-opacity=".72"/>
+    <path d="M191 94l12-3 8 6 19-13" stroke-width="3" stroke="#00a6f4"/>
+    <circle cx="211" cy="97" r="5" stroke="white" stroke-width="1.5" fill="#00a6f4"/>
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 import Head from 'next/head';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, ArrowUpRight, Layers3, Network, Server } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Cloud, Layers3, Network, Server } from 'lucide-react';
 import Layout from '@/components/layout/commonLayout';
 import JsonLd from '@/components/JsonLd';
 import { LocalizedAnchor } from '@/components/localizedLinks';
@@ -8,6 +8,7 @@ import { buildSchema, SITE } from '@/schema';
 import { ABSOLUTE_BASE_URL, CLOUD_SIGNUP_LINK, GITHUB_MILVUS_LINK } from '@/consts';
 import { getHreflang } from '@/types/localization';
 import { customers } from './customers';
+import Announcements from './Announcements';
 import Benchmark from './Benchmark';
 import Demos from './Demos';
 import SearchLab from './SearchLab';
@@ -23,7 +24,7 @@ const deployments = [
   { key: 'cloud', title: 'Zilliz Cloud', href: CLOUD_SIGNUP_LINK, Icon: Layers3 },
 ] as const;
 
-export default function Home({ lang, release, copy, benchmark, demos, experience, guides, articles, version }: ReturnType<typeof homeProps>['props']) {
+export default function Home({ lang, release, copy, headlines, benchmark, demos, experience, guides, articles, version }: ReturnType<typeof homeProps>['props']) {
   const { t } = useTranslation('home', { lng: lang });
   const { t: common } = useTranslation('common', { lng: lang });
   const { t: nav } = useTranslation('header', { lng: lang });
@@ -55,9 +56,8 @@ export default function Home({ lang, release, copy, benchmark, demos, experience
       <section className={css.hero}>
         <div className={'mv-limit ' + css.heroInner}>
           <div className={css.intro}>
-            <a className={css.release} href="#milvus-3">
-              <span dir="ltr">Milvus {version}</span>{' '}{copy.release}<ArrowRight size={15} />
-            </a>
+            <Announcements key={lang} items={headlines} labels={copy.announcements}
+              release={copy.release} version={version} cloudOffer={copy.cloudOffer} />
             <h1>
               {t('title').split(/(<0\s*\/>|<1>.*?<\/1>)/g).map((part, index) => {
                 if (part.startsWith('<0')) return <wbr key={index} />;
@@ -72,11 +72,12 @@ export default function Home({ lang, release, copy, benchmark, demos, experience
               </a>
               <LocalizedAnchor className={css.secondary} href={CLOUD_SIGNUP_LINK} target="_blank" rel="noopener"
                 data-utm-campaign="milvus_homepage_center" data-utm-content="homepage">
-                {common('v3trans.home.banner.tryManaged')}
+                <Cloud size={17} aria-hidden="true" />
+                <span>{common('v3trans.home.banner.tryManaged')}</span>
               </LocalizedAnchor>
             </div>
           </div>
-          <VectorField />
+          <VectorField key={lang} cloudOffer={copy.cloudOffer} />
         </div>
       </section>
       <section className={css.trust} aria-labelledby="teams-title">

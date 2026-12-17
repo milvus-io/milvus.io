@@ -39,13 +39,22 @@ test('Localized home pages describe Milvus and link to evidence for 3.0 features
     const hero = html.split(/<h1\b[^>]*>/)[1].split('</section>')[0];
     const [heading, content] = hero.split('</h1>');
     const headline = heading.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
-    const actions = [...content.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)];
+    const links = [...content.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)]
+      .map(([tag, href, body]) => [tag, href, body.replace(/<[^>]+>/g, '')]);
+    const actions = links.filter(([tag]) => !tag.includes('milvus_homepage_vector'));
     assert.deepEqual(actions.map(action => action[1]), [
       '/docs' + prefix + '/quickstart.md#Use-an-existing-Milvus-server',
       locale === 'zh' ? 'https://cloud.zilliz.com.cn/signup' : 'https://cloud.zilliz.com/signup',
     ], locale);
     assert.ok(actions[1][0].includes('data-utm-campaign="milvus_homepage_center"'), locale);
     assert.ok(actions[1][0].includes('data-utm-content="homepage"'), locale);
+    const announcement = html.match(/<a [^>]*data-utm-campaign="milvus_homepage_announcement"[^>]*>/g);
+    assert.equal(announcement?.length, 1, locale);
+    assert.ok(announcement[0].includes('href="' + actions[1][1] + '"'), locale);
+    const field = links.filter(([tag]) => tag.includes('milvus_homepage_vector'));
+    assert.equal(field.length, 1, locale);
+    assert.equal(field[0][1], actions[1][1], locale);
+    assert.equal(field[0][2], '', locale);
     const main = html.split('<main')[1].split('</main>')[0];
     assert.doesNotMatch(main, /milvus[ _-]?lite|milvus_lab\.db/i, locale);
     assert.match(main, /pip install pymilvus<\/code>/, locale);
@@ -96,6 +105,7 @@ test('Localized home pages describe Milvus and link to evidence for 3.0 features
     if (!locale) assert.match(customers, />In Production<\/h2>/);
     if (locale === 'zh') assert.match(customers, />客户案例<\/h2>/);
     const guides = main.split('id="guides"')[1]?.split('</section>')[0];
+    assert.doesNotMatch(main.slice(main.indexOf('id="guides"')), /&lt;h1\b/i, locale);
     assert.ok(guides, locale);
     assert.deepEqual([...guides.matchAll(/href="([^"]+)"/g)].map(match => match[1]),
       ['single-vector-search', 'full-text-search', 'multi-vector-search', 'build-rag-with-milvus']
@@ -105,10 +115,12 @@ test('Localized home pages describe Milvus and link to evidence for 3.0 features
     if (locale) assert.notEqual(guide[1], 'Basic Vector Search', locale);
     if (!locale) {
       assert.equal(headline, 'The High-Performance Vector Database Built for Scale');
+      assert.match(content, /open-source vector database built for GenAI applications.*tens of billions of vectors/);
       assert.deepEqual(actions.map(action => action[2]), ['Milvus Quickstart', 'Try Managed Milvus']);
       assert.match(description, /vector database for semantic search/i);
     } else if (locale === 'zh') {
       assert.equal(headline, '高性能 向量数据库，为规模而构建');
+      assert.match(content, /生成式 AI 应用.*开源向量数据库.*数百亿条向量/);
       assert.deepEqual(actions.map(action => action[2]), ['Milvus 快速开始', '尝试托管 Milvus']);
       assert.match(description, /开源向量数据库.*语义搜索/);
     }

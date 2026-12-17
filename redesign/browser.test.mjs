@@ -29,7 +29,7 @@ test('Milvus site interactions', async t => {
     const canvas = page.locator('canvas[data-active]');
     await expect(poster).toBeVisible();
     await expect(canvas).toHaveAttribute('data-active', 'false');
-    const controls = page.locator('main section').first().locator('button');
+    const controls = page.locator('main section').first().locator('button:not(#announcements button)');
     await expect(controls).toHaveCount(0);
     const supported = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl'));
     await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -55,8 +55,9 @@ test('Milvus site interactions', async t => {
     await expect.poll(frames).toBeGreaterThan(1);
     const links = () => page.evaluate(() => window.linkFrames);
     assert.equal(await links(), 0);
-    await canvas.click();
+    await page.locator('[data-utm-campaign="milvus_homepage_center"]').hover();
     await expect.poll(links).toBeGreaterThan(0);
+    await page.locator('[data-utm-campaign="milvus_homepage_vector"]').hover();
     await expect(controls).toHaveCount(0);
     const interacting = await frames();
     await expect.poll(frames).toBeGreaterThan(interacting);
@@ -95,6 +96,13 @@ test('Milvus site interactions', async t => {
       await fallback.waitForFunction(() => window.requestedWebGL);
       await expect(fallback.locator('canvas[data-active]')).toHaveAttribute('data-active', 'false');
       await expect(fallback.locator('img[data-field-poster]')).toBeVisible();
+      const field = fallback.locator('[data-utm-campaign="milvus_homepage_vector"]');
+      const particle = field.locator('span > span');
+      await expect(particle).toBeHidden();
+      await field.hover();
+      await expect(particle).toBeVisible();
+      await fallback.mouse.move(1, 1);
+      await expect(particle).toBeHidden();
     } finally {
       await fallback.close();
     }
@@ -122,6 +130,85 @@ test('Milvus site interactions', async t => {
     }
   });
 
+  await t.test('Events, the release and one Cloud offer share a stable slot above the headline', async () => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    try {
+      for (const route of ['/', '/zh']) {
+        await open(route);
+        const links = await page.evaluate(() => window.__NEXT_DATA__.props.pageProps.headlines.map(item => item.link));
+        links.push('#milvus-3', route === '/zh' ? 'https://cloud.zilliz.com.cn/signup' : 'https://cloud.zilliz.com/signup');
+        const bar = page.locator('#announcements');
+        const current = bar.locator('a:visible');
+        const height = await bar.evaluate(element => element.offsetHeight);
+        await expect(bar.locator('a')).toHaveCount(links.length);
+        for (const link of links) {
+          await expect(current).toHaveAttribute('href', link);
+          assert.equal(await bar.evaluate(element => element.offsetHeight), height);
+          await bar.getByRole('button').last().click();
+        }
+        await expect(current).toHaveAttribute('href', links[0]);
+        await bar.getByRole('button').first().press('Enter');
+        await expect(current).toHaveAttribute('data-utm-campaign', 'milvus_homepage_announcement');
+      }
+    } finally {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+    }
+  });
+
+  await t.test('Hero particle only appears on hover and one click, tap or Enter opens localized Cloud', async () => {
+    for (const touch of [false, true]) {
+      const tab = await browser.newPage({
+        baseURL, hasTouch: touch, isMobile: touch, reducedMotion: touch ? 'reduce' : 'no-preference',
+        viewport: touch ? { width: 390, height: 844 } : { width: 1366, height: 768 },
+      });
+      try {
+        await tab.context().addCookies([{ url: baseURL, name: 'CookieConsent', value: 'false' }]);
+        await tab.context().route(/^https:\/\/cloud\.zilliz\.com(\.cn)?\//, route =>
+          route.fulfill({ contentType: 'text/plain', body: 'offline' }));
+        await tab.goto(touch ? '/zh' : '/');
+        const target = tab.locator('[data-utm-campaign="milvus_homepage_vector"]');
+        const marker = target.locator('span > span');
+        await expect(marker).toBeHidden();
+        await expect(target).toHaveAccessibleName(touch ? '免费试用全托管 Milvus' : 'Try fully managed Milvus for free');
+        await expect(target).toHaveText('');
+        assert.equal(await target.getAttribute('title'), null);
+        const box = await target.boundingBox();
+        if (!touch) {
+          for (const ratio of [.37, .71]) {
+            const x = Math.round(box.x + box.width * ratio);
+            const y = Math.round(box.y + box.height * (1 - ratio));
+            await tab.mouse.move(x, y);
+            await expect(marker).toBeVisible();
+            const point = await marker.boundingBox();
+            assert.ok(Math.abs(point.x + point.width / 2 - x) < 2 && Math.abs(point.y + point.height / 2 - y) < 2);
+            await expect(target).toHaveText('');
+          }
+          await tab.mouse.move(1, 1);
+          await expect(marker).toBeHidden();
+          await target.hover();
+          await expect(marker).toBeVisible();
+          await tab.mouse.move(1, 1);
+          await expect(marker).toBeHidden();
+        }
+        const activate = async action => {
+          const [popup] = await Promise.all([tab.waitForEvent('popup', { timeout: 5000 }), action()]);
+          await popup.waitForLoadState('domcontentloaded');
+          const url = new URL(popup.url());
+          await popup.close();
+          assert.equal(url.host, touch ? 'cloud.zilliz.com.cn' : 'cloud.zilliz.com');
+          assert.equal(url.pathname, '/signup');
+          assert.equal(url.searchParams.get('utm_campaign'), 'milvus_homepage_vector');
+          assert.equal(url.searchParams.get('entry_button'), 'milvus_homepage_vector');
+        };
+        await activate(() => touch ? target.tap() : target.click());
+        if (touch) await expect(marker).toBeHidden();
+        else await activate(() => target.press('Enter'));
+      } finally {
+        await tab.close();
+      }
+    }
+  });
+
   await t.test('Home links to the server quickstart and localized managed Milvus', async () => {
     for (const [route, quickstart, signup] of [
       ['/', '/docs/quickstart.md', 'https://cloud.zilliz.com/signup'],
@@ -130,10 +217,11 @@ test('Milvus site interactions', async t => {
       await open(route);
       const hero = page.locator('main section').first();
       const docs = hero.locator('a[href="' + quickstart + '#Use-an-existing-Milvus-server"]');
-      const managed = hero.locator('a[href="' + signup + '"]');
+      const managed = hero.locator('a[data-utm-campaign="milvus_homepage_center"]');
+      await expect(managed).toHaveAttribute('href', signup);
       await expect(docs).toBeVisible();
       await expect(managed).toBeVisible();
-      await expect(page.locator('main a[href="' + signup + '"]')).toHaveCount(2);
+      await expect(page.locator('main a[href="' + signup + '"]')).toHaveCount(4);
       await expect(page.locator('#playground a[href$="/install_standalone-docker.md"]')).toBeVisible();
       await expect(managed).toHaveAttribute('target', '_blank');
       await expect(managed).toHaveAttribute('rel', /noopener/);
@@ -230,7 +318,7 @@ test('Milvus site interactions', async t => {
     await page.setViewportSize({ width: 1440, height: 900 });
   });
 
-  await t.test('Campaign visits keep acquisition tags and separate all three Cloud placements', async () => {
+  await t.test('Campaign visits keep acquisition tags and separate all five Cloud placements', async () => {
     const tagged = await browser.newPage({ baseURL, viewport: { width: 1366, height: 768 } });
     try {
       await tagged.context().addCookies([{ url: baseURL, name: 'CookieConsent', value: 'false' }]);
@@ -239,6 +327,8 @@ test('Milvus site interactions', async t => {
       await option.click();
       await expect(option).toHaveAttribute('aria-pressed', 'true');
       for (const [selector, entry] of [
+        ['[data-utm-campaign="milvus_homepage_vector"]', 'milvus_homepage_vector'],
+        ['[data-utm-campaign="milvus_homepage_announcement"]', 'milvus_homepage_announcement'],
         ['[data-utm-campaign="milvus_homepage_center"]', 'milvus_homepage_center'],
         ['#benchmarks a[href*="/signup"]', 'milvus_homepage_benchmark_cohere_10m'],
         ['[data-utm-campaign="milvus_homepage_deploy"]', 'milvus_homepage_deploy'],

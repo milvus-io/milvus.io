@@ -2,7 +2,9 @@ import type { LanguageEnum } from '@/types/localization';
 
 type HomeCopy = {
   intro: string;
+  announcements: [previous: string, next: string];
   release: string;
+  cloudOffer: string;
   start: string;
   deploy: string;
   guides: string;
@@ -12,8 +14,10 @@ type HomeCopy = {
 
 export const homeCopy: Record<LanguageEnum, HomeCopy> = {
   en: {
-    intro: 'Milvus searches by meaning. Retrieve passages for RAG even when the question and the text use different words, or find similar products with a single photo.',
+    intro: 'Milvus is an open-source vector database built for GenAI applications. Search tens of billions of vectors at high speed.',
+    announcements: ['Previous announcement', 'Next announcement'],
     release: 'Search your data lake',
+    cloudOffer: 'Try fully managed Milvus for free',
     start: 'How vector search works',
     deploy: 'Run Milvus anywhere',
     guides: 'Milvus developer guides',
@@ -25,8 +29,10 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     },
   },
   zh: {
-    intro: '即使提问和原文用词不同，Milvus 也能按语义找到相关段落，为 AI 问答提供依据。你还可以用一张照片，从海量商品中搜出相似款。',
+    intro: 'Milvus 是专为生成式 AI 应用打造的开源向量数据库，支持在数百亿条向量中快速检索。',
+    announcements: ['上一条公告', '下一条公告'],
     release: '直接检索数据湖中的向量',
+    cloudOffer: '免费试用全托管 Milvus',
     start: '向量搜索如何找到相似结果',
     deploy: '如何部署 Milvus',
     guides: 'Milvus 开发指南',
@@ -38,8 +44,10 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     },
   },
   'zh-hant': {
-    intro: '即使提問與原文的用詞不同，Milvus 也能依語意找到相關段落，為 AI 問答提供依據。你也可以用一張照片，從大量商品中找出相似款。',
+    intro: 'Milvus 是專為生成式 AI 應用打造的開源向量資料庫，能從數百億筆向量中快速搜尋。',
+    announcements: ['上一則公告', '下一則公告'],
     release: '直接搜尋資料湖中的向量',
+    cloudOffer: '免費試用全託管 Milvus',
     start: '向量搜尋如何找出相似結果',
     deploy: '如何部署 Milvus',
     guides: 'Milvus 開發指南',
@@ -51,8 +59,10 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     },
   },
   ja: {
-    intro: '質問と文書で表現が異なっても、Milvus のセマンティック検索なら RAG に必要な箇所を見つけられます。写真から似た商品を探すこともできます。',
+    intro: 'Milvus は生成 AI アプリ向けのオープンソースのベクトルデータベースです。数百億件のベクトルを高速に検索できます。',
+    announcements: ['前のお知らせ', '次のお知らせ'],
     release: 'データレイクを直接検索',
+    cloudOffer: 'フルマネージドの Milvus を無料で試す',
     start: '初めてのベクトル検索',
     deploy: 'デプロイ方法を選ぶ',
     guides: '開発ガイド',
@@ -64,8 +74,10 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     },
   },
   ko: {
-    intro: '질문과 문서의 표현이 달라도 Milvus의 의미 검색으로 RAG에 필요한 구절을 찾을 수 있습니다. 사진 한 장으로 비슷한 상품을 검색할 수도 있습니다.',
+    intro: 'Milvus는 생성형 AI 애플리케이션을 위한 오픈 소스 벡터 데이터베이스입니다. 수백억 개의 벡터를 빠르게 검색할 수 있습니다.',
+    announcements: ['이전 공지', '다음 공지'],
     release: '데이터 레이크에서 바로 검색',
+    cloudOffer: '완전 관리형 Milvus 무료 체험',
     start: '첫 벡터 검색',
     deploy: '배포 방식 선택',
     guides: '개발 가이드',
@@ -77,8 +89,10 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     },
   },
   de: {
-    intro: 'Mit Milvus finden Sie für RAG passende Textstellen, auch wenn die Frage anders formuliert ist als der Text. Ein Foto reicht aus, um ähnliche Produkte zu finden.',
+    intro: 'Milvus ist eine Open-Source-Vektordatenbank für generative KI. Sie ermöglicht schnelle Suchen in mehreren zehn Milliarden Vektoren.',
+    announcements: ['Vorherige Meldung', 'Nächste Meldung'],
     release: 'Im Data Lake suchen',
+    cloudOffer: 'Vollständig verwaltetes Milvus kostenlos testen',
     start: 'Ihre erste Vektorsuche',
     deploy: 'Milvus überall einsetzen',
     guides: 'Anleitungen',
@@ -90,8 +104,10 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     },
   },
   es: {
-    intro: 'Con Milvus puedes encontrar pasajes para RAG aunque la pregunta y el texto usen palabras distintas. También puedes buscar productos similares a partir de una foto.',
+    intro: 'Milvus es una base de datos vectorial de código abierto para aplicaciones de IA generativa. Busca rápidamente entre decenas de miles de millones de vectores.',
+    announcements: ['Anuncio anterior', 'Anuncio siguiente'],
     release: 'Busca en tu lago de datos',
+    cloudOffer: 'Prueba gratis Milvus totalmente gestionado',
     start: 'Tu primera búsqueda vectorial',
     deploy: 'Dónde ejecutar Milvus',
     guides: 'Explora las guías',
@@ -103,8 +119,10 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     },
   },
   fr: {
-    intro: 'Milvus trouve les passages utiles au RAG même si la question et le texte emploient des mots différents. Une photo suffit aussi pour rechercher des produits similaires.',
+    intro: 'Milvus est une base de données vectorielle open source pour l’IA générative. Recherchez rapidement parmi des dizaines de milliards de vecteurs.',
+    announcements: ['Annonce précédente', 'Annonce suivante'],
     release: 'Explorer le lac de données',
+    cloudOffer: 'Essayez gratuitement Milvus entièrement géré',
     start: 'Votre première recherche vectorielle',
     deploy: 'Déployer Milvus partout',
     guides: 'Découvrir les guides',
@@ -116,8 +134,10 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     },
   },
   it: {
-    intro: 'Milvus trova i passaggi utili per la RAG anche quando la domanda e il testo usano parole diverse. Puoi anche cercare prodotti simili a partire da una foto.',
+    intro: 'Milvus è un database vettoriale open source per applicazioni di IA generativa. Esegui ricerche rapide tra decine di miliardi di vettori.',
+    announcements: ['Annuncio precedente', 'Annuncio successivo'],
     release: 'Cerca nel data lake',
+    cloudOffer: 'Prova gratis Milvus completamente gestito',
     start: 'La tua prima ricerca vettoriale',
     deploy: 'Esegui Milvus ovunque',
     guides: 'Esplora le guide',
@@ -129,8 +149,10 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     },
   },
   pt: {
-    intro: 'O Milvus encontra trechos relevantes para RAG mesmo quando a pergunta e o texto usam palavras diferentes. Você também pode buscar produtos semelhantes com uma foto.',
+    intro: 'O Milvus é um banco de dados vetorial de código aberto para aplicações de IA generativa. Faça buscas rápidas em dezenas de bilhões de vetores.',
+    announcements: ['Anúncio anterior', 'Próximo anúncio'],
     release: 'Busque no data lake',
+    cloudOffer: 'Experimente grátis o Milvus totalmente gerenciado',
     start: 'Sua primeira busca vetorial',
     deploy: 'Execute o Milvus em qualquer lugar',
     guides: 'Explore os guias',
@@ -142,8 +164,10 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     },
   },
   ru: {
-    intro: 'Milvus находит нужные для RAG фрагменты, даже если вопрос и текст сформулированы по-разному. А по фотографии можно найти похожие товары.',
+    intro: 'Milvus — векторная база данных с открытым исходным кодом для приложений генеративного ИИ. Она обеспечивает быстрый поиск по десяткам миллиардов векторов.',
+    announcements: ['Предыдущее объявление', 'Следующее объявление'],
     release: 'Поиск в озере данных',
+    cloudOffer: 'Попробуйте управляемый Milvus бесплатно',
     start: 'Первый векторный поиск',
     deploy: 'Варианты развёртывания',
     guides: 'Руководства',
@@ -155,8 +179,10 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     },
   },
   id: {
-    intro: 'Milvus menemukan kutipan yang relevan untuk RAG meski pertanyaan dan dokumen menggunakan kata yang berbeda. Anda juga bisa mencari produk serupa dengan foto.',
+    intro: 'Milvus adalah basis data vektor sumber terbuka untuk aplikasi AI generatif. Telusuri puluhan miliar vektor dengan cepat.',
+    announcements: ['Pengumuman sebelumnya', 'Pengumuman berikutnya'],
     release: 'Cari di data lake',
+    cloudOffer: 'Coba Milvus terkelola secara gratis',
     start: 'Pencarian vektor pertama Anda',
     deploy: 'Jalankan Milvus di mana saja',
     guides: 'Jelajahi panduan',
@@ -168,8 +194,10 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     },
   },
   ar: {
-    intro: 'يعثر Milvus على المقاطع المناسبة لتطبيقات RAG حتى عندما تختلف صياغة السؤال عن النص. ويمكنك أيضًا البحث عن منتجات مشابهة باستخدام صورة.',
+    intro: 'Milvus قاعدة بيانات متجهية مفتوحة المصدر لتطبيقات الذكاء الاصطناعي التوليدي. تتيح لك البحث بسرعة في عشرات المليارات من المتجهات.',
+    announcements: ['الإعلان السابق', 'الإعلان التالي'],
     release: 'البحث في بحيرة البيانات',
+    cloudOffer: 'جرّب Milvus المُدار بالكامل مجانًا',
     start: 'أول بحث متجهي لك',
     deploy: 'شغّل Milvus في أي مكان',
     guides: 'استكشف الأدلة',

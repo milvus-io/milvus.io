@@ -12,7 +12,7 @@ function particles() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 4294967296;
   }
-  const buffer = new Float32Array((count + 2 * candidates + 1) * 3);
+  const buffer = new Float32Array((count + 2 * candidates) * 3);
   for (let row = 0; row < strands; row++) {
     const phase = (row & 1) * Math.PI / samples;
     for (let i = 0; i < samples; i++) {
@@ -31,12 +31,10 @@ function particles() {
     const target = (count + 2 * i) * 3;
     buffer.copyWithin(target, source, source + 3);
     buffer.copyWithin(target + 3, source, source + 3);
-    // Negative orbit.z marks a neighbor (-1), a link origin (-2) or
-    // the single query marker (-3).
+    // Negative orbit.z marks a neighbor (-1) or link origin (-2).
     buffer[target + 2] = -1;
     buffer[target + 5] = -2;
   }
-  buffer[buffer.length - 1] = -3;
   return buffer;
 }
 
@@ -79,7 +77,7 @@ const vertex = `
       pos += delta * .48 * focus;
     }
 
-    // One expanding wave follows the last tap. Use the surface depth to stagger its arrival.
+    // The managed Milvus button triggers a wave. Use the surface depth to stagger its arrival.
     if (pulse.z < 2.1) {
       vec2 ray = pos - pulse.xy;
       float distanceToWave = length(ray) - pulse.z * 265. + .08 * p.z;
@@ -100,15 +98,14 @@ const vertex = `
     if (pass != 0) {
       float dist = length(pos - cursor.xy);
       float match = (1. - smoothstep(60., 103., dist)) * smoothstep(8., 26., dist) * front;
-      bool center = orbit.z == -3.;
       if (orbit.z < -1.) pos = cursor.xy;
-      float fade = cursor.z * (center ? 1. : match);
+      float fade = cursor.z * match;
       if (fade == 0.) { cull(); return; }
       vec2 screen = pos / bounds;
       gl_Position = vec4(screen.x, -screen.y, 0., 1.);
-      diameter = scale * (center ? 17. : 10.);
+      diameter = scale * 10.;
       gl_PointSize = diameter + 1.;
-      tint = vec4(center ? vec3(0., .45, .74) : vec3(0., .66, .96), fade * (pass == 1 ? .88 : 1.));
+      tint = vec4(vec3(0., .66, .96), fade * (pass == 1 ? .88 : 1.));
       return;
     }
     // Keep illumination achromatic until a point is queried.
@@ -166,7 +163,7 @@ function updateCamera(matrix: Float32Array, t: number, tiltX: number, tiltY: num
   matrix[8] = cb * ca;
 }
 
-export function createField(canvas: HTMLCanvasElement) {
+export function createField(canvas: HTMLCanvasElement, query = { x: 0, y: 0, hovering: false }) {
   const gl = canvas.getContext('webgl', {
     alpha: false, antialias: false, depth: false, powerPreference: 'low-power',
   });
@@ -212,37 +209,9 @@ export function createField(canvas: HTMLCanvasElement) {
   const pass = gl.getUniformLocation(program, 'pass');
   const cursor = gl.getUniformLocation(program, 'cursor');
   const pulse = gl.getUniformLocation(program, 'pulse');
-  let targetX = 0, targetY = 0, hover = 0;
   let x = 0, y = 0, strength = 0;
   let pulseX = 0, pulseY = 0, started = -3;
   let seconds = 0, last = 0, frame = 0, movingUntil = 0;
-  let units = 1, halfWidth = 0, halfHeight = 0;
-
-  let touchUntil = 0;
-
-  function move(event: PointerEvent) {
-    targetX = event.offsetX * units - halfWidth;
-    targetY = event.offsetY * units - halfHeight;
-    if (!strength || event.pointerType === 'touch') {
-      x = targetX;
-      y = targetY;
-    }
-    hover = event.pointerType === 'touch' ? 0 : 1;
-    touchUntil = 0;
-    movingUntil = performance.now() + 700;
-  }
-  function leave() {
-    hover = 0;
-    movingUntil = performance.now() + 700;
-  }
-  function tap(event: PointerEvent) {
-    if (!event.isPrimary || event.button !== 0) return;
-    move(event);
-    pulseX = targetX;
-    pulseY = targetY;
-    started = seconds;
-    if (event.pointerType === 'touch') touchUntil = seconds + 1.65;
-  }
 
   function bindParticles(step: number) {
     const stride = step * 3 * Float32Array.BYTES_PER_ELEMENT;
@@ -253,7 +222,7 @@ export function createField(canvas: HTMLCanvasElement) {
     const rect = canvas.getBoundingClientRect();
     const posterWidth = canvas.parentElement.getBoundingClientRect().width;
     if (!rect.width || !posterWidth) return;
-    units = 640 / posterWidth;
+    const units = 640 / posterWidth;
     const density = Math.min(2, Math.max(1.4, devicePixelRatio));
     const width = Math.round(Math.min(1440, rect.width * density) * (pacing.reduced ? .75 : 1));
     const height = Math.round(width * rect.height / rect.width);
@@ -262,15 +231,19 @@ export function createField(canvas: HTMLCanvasElement) {
       canvas.height = height;
       gl.viewport(0, 0, width, height);
     }
-    halfWidth = rect.width * units / 2;
-    halfHeight = rect.height * units / 2;
-    gl.uniform2f(bounds, halfWidth, halfHeight);
+    gl.uniform2f(bounds, rect.width * units / 2, rect.height * units / 2);
     // Preserve approximate dot coverage when sampling half the particles.
     gl.uniform1f(scale, width / (units * rect.width) * (pacing.reduced ? Math.SQRT2 : 1));
     bindParticles(pacing.reduced ? 2 : 1);
   }
   function draw(now: number) {
     frame = requestAnimationFrame(draw);
+    const nextX = query.x * 640, nextY = query.y * 580;
+    if (query.hovering && (x !== nextX || y !== nextY)) {
+      x = nextX;
+      y = nextY;
+      movingUntil = now + 700;
+    }
     const reduced = pacing.reduced;
     if (!pacing.due(now, now < movingUntil || seconds - started < 2.1)) return;
     if (pacing.reduced !== reduced) resize();
@@ -278,10 +251,7 @@ export function createField(canvas: HTMLCanvasElement) {
     last = now;
     const dt = Math.min(elapsed / 1000, .064);
     seconds += dt;
-    const smooth = 1 - Math.exp(-dt * 15);
-    x += (targetX - x) * smooth;
-    y += (targetY - y) * smooth;
-    const active = seconds < touchUntil ? 1 : hover;
+    const active = query.hovering || seconds - started < 1.65 ? 1 : 0;
     strength += (active - strength) * (1 - Math.exp(-dt * 8));
     if (strength < .001) strength = 0;
     updateCamera(matrix, seconds, x * strength * .00065, y * strength * .00065);
@@ -300,7 +270,7 @@ export function createField(canvas: HTMLCanvasElement) {
       gl.drawArrays(gl.LINES, count, candidates * 2);
       bindParticles(2);
       gl.uniform1i(pass, 2);
-      gl.drawArrays(gl.POINTS, count / 2, candidates + 1);
+      gl.drawArrays(gl.POINTS, count / 2, candidates);
       gl.uniform1i(pass, 0);
       if (!pacing.reduced) bindParticles(1);
     }
@@ -308,17 +278,21 @@ export function createField(canvas: HTMLCanvasElement) {
 
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
-  canvas.addEventListener('pointermove', move);
-  canvas.addEventListener('pointerleave', leave);
-  canvas.addEventListener('pointerdown', tap);
   function stop() {
     cancelAnimationFrame(frame);
     frame = last = movingUntil = 0;
     pacing.reset();
-    hover = strength = touchUntil = 0;
+    strength = 0;
     started = -3;
   }
   return {
+    previewQuery() {
+      if (!frame || query.hovering) return;
+      // The managed Milvus button previews a search on the lower arc.
+      x = pulseX = 80;
+      y = pulseY = 145;
+      started = seconds;
+    },
     start() {
       if (frame) return;
       resize();
@@ -328,9 +302,6 @@ export function createField(canvas: HTMLCanvasElement) {
     dispose() {
       stop();
       observer.disconnect();
-      canvas.removeEventListener('pointermove', move);
-      canvas.removeEventListener('pointerleave', leave);
-      canvas.removeEventListener('pointerdown', tap);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
     },

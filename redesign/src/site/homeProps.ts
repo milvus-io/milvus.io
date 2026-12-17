@@ -4,11 +4,31 @@ import matter from 'gray-matter';
 import type { LanguageEnum } from '@/types/localization';
 import { BASE_DOC_DIR, generateDocVersionInfo, generateAllContentDataOfSingleVersion } from '@/utils/docs';
 import blog from '@/utils/blog.utils';
+import { getHomepageHeadline } from '@/utils/blogs';
+import type { Headline } from './Announcements';
 import { benchmarkCopy } from './benchmarkCopy';
 import { demoCopy } from './demoCopy';
 import { experience } from './experience';
 import { homeCopy } from './homeCopy';
 import { releaseCopy } from './releaseCopy';
+
+function readHeadlines(path: string): Headline[] {
+  if (!fs.existsSync(path)) return [];
+  const { headlines } = getHomepageHeadline(path);
+  if (!Array.isArray(headlines)) return [];
+  return headlines.filter(item => typeof item?.label === 'string' && item.label.trim()
+    && typeof item.link === 'string' && /^(https?:\/\/|\/(?![\/\\]))/i.test(item.link));
+}
+
+function activeHeadlines(lang: LanguageEnum) {
+  // The translation files can still contain events removed from the main feed.
+  const active = readHeadlines('src/blogs/homepage/index.json');
+  if (!active.length || lang === 'en') return active;
+  const translations = readHeadlines(`src/blogs/localization/homepage/${lang}/index.json`);
+  return active.map(item => ({
+    ...item, ...translations.find(translated => translated.link === item.link),
+  }));
+}
 
 export function homeProps(lang: LanguageEnum) {
   const { latestVersion } = generateDocVersionInfo();
@@ -34,5 +54,5 @@ export function homeProps(lang: LanguageEnum) {
   });
   const articles = blog.getListData(lang).slice(0, 3).map(({ id, date, title }) => ({ id, date, title }));
   const version = latestVersion.replace(/^v|\.x$/g, '');
-  return { props: { lang, release, copy, benchmark: benchmarkCopy[lang], demos: demoCopy[lang], experience: experience[lang], version, guides, articles } };
+  return { props: { lang, release, copy, headlines: activeHeadlines(lang), benchmark: benchmarkCopy[lang], demos: demoCopy[lang], experience: experience[lang], version, guides, articles } };
 }

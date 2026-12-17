@@ -6,7 +6,16 @@ import { LanguageEnum } from '@/types/localization';
 // Passing an options object bypasses gray-matter's unbounded global
 // matter.cache, preventing full article bodies from accumulating in memory on
 // on-demand production renders.
-const parseMatter = (file: Buffer | string) => matter(file, {});
+const parseMatter = (file: Buffer | string) => {
+  const post = matter(file, {});
+  // Some translations put a whole HTML article in the title field.
+  const title = post.data.title;
+  if (typeof title === 'string') {
+    const heading = title.match(/^\s*<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
+    if (heading) post.data.title = heading[1].replace(/<[^>]*>/g, '').trim();
+  }
+  return post;
+};
 
 // Unpadded date-only values are YAML strings. Normalize them before parsing
 // so the publication day is independent of the server's timezone.

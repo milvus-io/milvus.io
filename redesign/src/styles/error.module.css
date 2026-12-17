@@ -1,0 +1,38 @@
+.errorContainer {
+  display: grid;
+  min-height: 64vh;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  background: var(--section-grid);
+  background-size: var(--section-grid-size);
+  color: var(--section-text);
+}
+
+.iconWrapper {
+  width: 32px;
+  height: 32px;
+  animation: rotate 2s linear infinite;
+}
+
+.iconWrapper svg {
+  width: 100%;
+  height: 100%;
+}
+
+.prompt {
+  font-size: .9375rem;
+  line-height: 1.5;
+}
+
+@keyframes rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iconWrapper {
+    animation: none;
+  }
+}

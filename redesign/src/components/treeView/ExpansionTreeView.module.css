@@ -1,0 +1,76 @@
+.tree {
+  margin: 0;
+  padding: 0 0 12px;
+  padding-inline-end: 3px;
+  list-style: none;
+}
+
+.children {
+  margin: 3px 0 5px;
+  margin-inline-start: 11px;
+  padding: 0;
+  padding-inline-start: 7px;
+  border-inline-start: 1px solid var(--docs-line);
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  width: 100%;
+  min-height: 31px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--docs-body);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 450;
+  line-height: 1.45;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.row > svg {
+  flex-shrink: 0;
+}
+
+a.row:hover,
+button.row:hover {
+  background: #edf3f7;
+  color: var(--docs-ink);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--docs-link);
+  outline-offset: -2px;
+}
+
+.branch {
+  cursor: pointer;
+  color: var(--docs-ink);
+  font-weight: 565;
+}
+
+.chevron {
+  color: var(--docs-muted);
+  transition: transform 150ms ease;
+}
+
+:global(html[lang='ar']) .branch:not([aria-expanded='true']) > .chevron {
+  transform: scaleX(-1);
+}
+
+.branch[aria-expanded='true'] > .chevron {
+  transform: rotate(90deg);
+}
+
+.row.selected,
+.row.selected:hover {
+  background: var(--docs-selected);
+  color: var(--mv-blue-hover);
+  font-weight: 620;
+}

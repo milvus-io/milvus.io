@@ -1,0 +1,28 @@
+.bootcampContainer {
+  padding-block: clamp(32px, 6vw, 72px);
+}
+
+.intro {
+  max-width: 68ch;
+  margin-top: 20px;
+}
+
+.sectionContainer + .sectionContainer {
+  margin-top: 48px;
+}
+
+.title {
+  margin-bottom: 20px;
+  color: var(--section-ink);
+  font-size: clamp(1.55rem, 3vw, 2rem);
+  font-weight: 620;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+
+.cardsWrapper {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(296px, 100%), 1fr));
+  gap: 16px;
+  list-style: none;
+}

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 172" fill="none">
+  <defs>
+    <g id="car">
+      <path d="M6 29v8m48-8v8" stroke="#25435c" stroke-width="8" stroke-linecap="round"/>
+      <path d="M0 31V20l6-7 4-10q1-3 6-3h28q5 0 6 3l4 10 6 7v11q0 4-4 4H4q-4 0-4-4Z" fill="white" stroke="#527998" stroke-width="1.4"/>
+      <path d="M9 14l4-10h34l4 10Z" fill="#658ba6"/>
+      <path d="M6 20h8m32 0h8" stroke="#244463" stroke-width="4" stroke-linecap="round"/>
+      <rect x="22" y="23" width="16" height="6" rx="1.5" fill="#9cb9d0"/>
+      <path d="M6 31h48" stroke="#c9dbe8" stroke-width="3"/>
+    </g>
+    <g id="street">
+      <path d="M0 28h25v67H0zm32 23h36v45H32zm42-12h22v54H74zm28 26h21v27h-21zm28-12h20v39h-20zm24 17h24v20h-24z" fill="#dbeaf4"/>
+      <path d="M5 34v55m9-55v55m25-33v35m11-35v35m11-35v35m20-45v43m9-43v43" stroke="#f4f9ff" stroke-dasharray="6 5" stroke-width="4"/>
+      <path d="M40 113V42q0-5 5-5h25m37 60V65q0-3 3-3h15" stroke="#86a6be" stroke-width="2"/>
+      <path d="M60 37h12m47 25h7" stroke="#6789a3" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <use href="#street"/>
+  <use href="#street" transform="translate(380) scale(-1 1)"/>
+  <path d="M0 114l166-27h48l166 27v58H0" fill="#e0edf6"/>
+  <path d="M0 142l164-55h52l164 55v30H0" fill="#c6dbe9"/>
+  <path d="M0 143l164-56m216 56L216 87M108 172l75-85m89 85l-75-85" stroke="white" stroke-width="3" stroke-dasharray="21 9"/>
+  <path d="M0 172l167-85m213 85L213 87" stroke="white" stroke-width="2"/>
+  <use href="#car" transform="translate(177 75) scale(.45)"/>
+  <use href="#car" transform="translate(91 85) scale(.79)"/>
+  <use href="#car" transform="translate(220 91) scale(1.11)"/>
+  <rect x="209" y="81" width="89" height="65" fill="#00aeff" fill-opacity=".08" stroke="#00a7f2"/>
+  <path d="M209 94V81h13m63 0h13v13m0 39v13h-13m-63 0h-13v-13" stroke="#009cde" stroke-width="3"/>
+  <path d="M253 81V47" stroke="#049de6" stroke-dasharray="3 3"/>
+  <circle cx="253" cy="42" r="11" fill="#0099e1"/>
+  <path d="M248 42l3 3 7-7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

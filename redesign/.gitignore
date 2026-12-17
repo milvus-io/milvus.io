@@ -1,0 +1,6 @@
+/.dev/
+/.build/
+/.build-blue/
+/.build-green/
+/nginx/rendered/
+/.check/

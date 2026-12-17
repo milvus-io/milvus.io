@@ -1,0 +1,15 @@
+a.link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--docs-line, #dce5eb);
+  margin: 18px 0 0;
+  color: var(--docs-link, #006e9b);
+  font-size: 14px;
+  font-weight: 550;
+}
+.link svg { flex-shrink: 0; }
+.link svg:last-child { margin-inline-start: auto; }
+.link:lang(ar) svg:last-child { transform: scaleX(-1); }
+.link:hover { text-decoration: underline; }

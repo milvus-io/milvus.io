@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 172" fill="none">
+  <defs>
+    <g id="item">
+      <rect width="106" height="38" rx="7" fill="white" stroke="#bdd3e2"/>
+      <rect x="6" y="5" width="28" height="28" rx="4" fill="#edf5fa"/>
+      <path d="M43 14h48m-48 9h30" stroke="#b8ccdb" stroke-linecap="round" stroke-width="4"/>
+    </g>
+    <g id="headset">
+      <use href="#item"/>
+      <path d="M11 22v-4a9 9 0 0 1 18 0v4" stroke="#43698a" stroke-width="2.2"/>
+      <path d="M13 20v5m14-5v5" stroke="#25435f" stroke-linecap="round" stroke-width="5"/>
+    </g>
+    <g id="watch">
+      <use href="#item"/>
+      <path d="M16 8h8v22h-8z" fill="#8caec6"/>
+      <rect x="13.5" y="12" width="13" height="14" rx="4" fill="#4b7491"/>
+      <path d="M20 15v4l3 2" stroke="white" stroke-linecap="round"/>
+    </g>
+    <g id="bag">
+      <use href="#item"/>
+      <rect width="106" height="38" rx="7" stroke="#00a4ee" stroke-width="1.4"/>
+      <path d="M17 13V9h6v4" stroke="#226486" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="11" y="11" width="18" height="18" rx="5" fill="#02b5ff"/>
+      <rect x="13" y="19" width="14" height="8" rx="2" fill="#0087cc"/>
+      <path d="M15 21h10" stroke="white"/>
+      <path d="M43 14h48" stroke="#3f789a" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <path d="M144 37C190 37 190 86 236 86M144 86C190 86 190 135 236 135" stroke="#adc7d9" stroke-width="2"/>
+  <path d="M144 135C191 135 189 37 236 37" stroke="white" stroke-width="7"/>
+  <path d="M144 135C191 135 189 37 236 37" stroke="#00a6f5" stroke-width="2.5"/>
+  <use href="#headset" x="38" y="18"/>
+  <use href="#watch" x="38" y="67"/>
+  <use href="#bag" x="38" y="116"/>
+  <use href="#bag" x="236" y="18"/>
+  <use href="#headset" x="236" y="67"/>
+  <use href="#watch" x="236" y="116"/>
+  <g fill="#00a6f5" stroke="white" stroke-width="1.5">
+    <circle cx="144" cy="135" r="4.5"/>
+    <circle cx="236" cy="37" r="4.5"/>
+  </g>
+</svg>

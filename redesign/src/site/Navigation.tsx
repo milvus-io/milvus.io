@@ -1,0 +1,188 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import { useSitePath } from '@/hooks/use-site-path';
+import { useTranslation } from 'react-i18next';
+import { ArrowUpRight, Check, ChevronDown, Globe, Menu, X } from 'lucide-react';
+import brand from '../../public/images/milvus_logo.svg';
+import { GitHubIcon } from './GitHubIcon';
+import { LocalizedAnchor } from '@/components/localizedLinks';
+import SubscribeNewsletter from '@/components/subscribe';
+import { useGlobalLocale } from '@/hooks/use-global-locale';
+import * as links from '@/consts/links';
+import { availableLocales, localize, names, splitRoute } from '../i18n/routes';
+import Search from './Search';
+import { menuLabels } from './menuLabels';
+
+const stars = Number(process.env.NEXT_PUBLIC_MILVUS_STARS);
+const isExternal = (href: string) => href.startsWith('http');
+
+function useNavigation() {
+  const { locale, getLocalePath: go } = useGlobalLocale();
+  const { t } = useTranslation('header', { lng: locale });
+  const { t: common } = useTranslation('common', { lng: locale });
+  const groups = [
+    { label: t('intro.label'), items: [
+      [t('intro.definition'), go('/intro')], [t('intro.cases'), go('/use-cases')],
+      [t('nav.solutions'), go('/solutions')], [t('nav.compare'), go('/compare')],
+    ] },
+    { label: common('v3trans.main.nav.resources'), items: [
+      [t('docs'), go('/docs')], ['API Reference', '/api-reference/pymilvus/v3.0.x/About.md'],
+      [t('nav.learnMilvus'), go('/learn-milvus')], [t('tutorials.bootcamp'), go('/bootcamp')],
+      [t('tutorials.demo'), go('/milvus-demos')], [t('blog'), go('/blog')],
+    ] },
+    { label: t('tools.label'), items: [
+      [t('tools.sizing'), go('/tools/sizing')], ['Attu', links.GITHUB_ATTU_LINK],
+      ['Milvus CLI', links.GITHUB_MILVUS_CLI_LINK], ['Milvus Backup', links.GITHUB_MILVUS_BACKUP_LINK],
+      ['VTS', links.GITHUB_VTS_LINK], ['Claude Context', links.GITHUB_CLAUDE_CONTEXT_LINK],
+    ] },
+    { label: t('community.label'), items: [
+      [t('community.label'), go('/community')], ['GitHub', links.GITHUB_MILVUS_LINK],
+      ['Discord', links.DISCORD_INVITE_URL], ['Slack', links.getMilvusSlackLink(locale)],
+      ['YouTube', links.MILVUS_VIDEO_LINK], [t('contact'), go('/contact')],
+    ] },
+  ];
+  return { groups, locale, go, t, common };
+}
+
+function Brand() {
+  const { getLocalePath } = useGlobalLocale();
+  return <a className="mv-logo" href={getLocalePath('/')}>
+    <img src={brand.src} alt="Milvus" width="131" height="30" />
+  </a>;
+}
+
+export function SiteHeader({ children }: { children?: React.ReactNode }) {
+  const asPath = useSitePath();
+  const { groups, t, go, locale } = useNavigation();
+  const choices = availableLocales(asPath);
+  const [panel, setPanel] = useState('');
+  const [mobile, setMobile] = useState(false);
+  const root = useRef<HTMLElement>(null);
+  const navId = useId();
+  const nav = useRef<HTMLElement>(null);
+  const burger = useRef<HTMLButtonElement>(null);
+  const toggle = (key: string) => setPanel(panel === key ? '' : key);
+  useEffect(() => {
+    function close() { setPanel(''); setMobile(false); }
+    function outside(event: Event) {
+      if (!root.current?.contains(event.target as Node)) close();
+    }
+    close();
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+    };
+  }, [asPath]);
+  const menu = (index: number) => {
+    const { label, items } = groups[index];
+    return <div className="mv-dropdown">
+      <button aria-expanded={panel === label} onClick={() => toggle(label)}>{label}<ChevronDown size={14} /></button>
+      <div className="mv-panel" hidden={panel !== label}>
+        {items.map(([name, href]) => {
+          const external = isExternal(href);
+          return <a key={href} href={href}
+            target={external ? '_blank' : undefined}
+            rel={external ? 'noopener' : undefined}>
+            {name}{external && <ArrowUpRight size={14} />}
+          </a>;
+        })}
+      </div>
+    </div>;
+  };
+  const section = splitRoute(asPath).section;
+  return <header className="mv-header" ref={root}
+    onKeyDown={event => {
+      if (event.key !== 'Escape' || (event.target instanceof Element && event.target.closest('dialog'))) return;
+      if (panel) {
+        root.current?.querySelector<HTMLButtonElement>('.mv-dropdown button[aria-expanded=true]')?.focus();
+        setPanel('');
+      } else if (mobile) {
+        setMobile(false);
+        burger.current?.focus();
+      }
+    }}>
+    <div className="mv-bar">
+      <Brand />
+      <nav className="mv-nav" data-open={mobile} id={navId} ref={nav}>
+        {menu(0)}
+        <a href={go('/docs')} aria-current={section === 'docs' ? 'page' : undefined}>{t('docs')}</a>
+        <a href={go('/blog')} aria-current={section === 'blog' ? 'page' : undefined}>{t('blog')}</a>
+        {menu(1)}
+        {menu(2)}
+        {menu(3)}
+        <LocalizedAnchor className="mv-mobile-cloud" href={links.CLOUD_SIGNUP_LINK} target="_blank" rel="noopener">
+          Zilliz Cloud <ArrowUpRight size={16} />
+        </LocalizedAnchor>
+      </nav>
+      <div className="mv-actions" onFocus={event => {
+        if (!burger.current?.contains(event.target)) setMobile(false);
+        if (!event.target.closest('.mv-dropdown')) setPanel('');
+      }}>
+        {children}
+        <Search />
+        {choices.length > 1 && <div className="mv-dropdown">
+          <button className="mv-icon" aria-label={names[locale]} aria-expanded={panel === 'locale'}
+            onClick={() => { setMobile(false); toggle('locale'); }}><Globe size={19} /></button>
+          <div className="mv-panel mv-langs" hidden={panel !== 'locale'}>
+            {choices.map(code => <a href={localize(asPath, code)} hrefLang={code} lang={code} key={code}
+              onClick={event => {
+                const { pathname, search, hash } = location;
+                event.currentTarget.href = localize(pathname + search + hash, code);
+              }}>
+              {names[code]}{code === locale && <Check size={15} />}
+            </a>)}
+          </div>
+        </div>}
+        <a className="mv-github" href={links.GITHUB_MILVUS_LINK} target="_blank" rel="noopener" aria-label="Milvus GitHub">
+          <GitHubIcon />{stars ? (stars / 1000).toFixed(1) + 'k' : 'GitHub'}
+        </a>
+        <LocalizedAnchor className="mv-cloud" href={links.CLOUD_SIGNUP_LINK} target="_blank" rel="noopener">
+          {locale === 'en' ? 'Try Cloud' : 'Zilliz Cloud'} <ArrowUpRight size={15} />
+        </LocalizedAnchor>
+        <button className="mv-icon mv-burger" ref={burger} aria-expanded={mobile} aria-controls={navId} aria-label={menuLabels[locale]}
+          onClick={event => {
+            setMobile(!mobile);
+            setPanel('');
+            if (!mobile && event.detail === 0) {
+              requestAnimationFrame(() => nav.current?.querySelector('button')?.focus());
+            }
+          }}>{mobile ? <X /> : <Menu />}</button>
+      </div>
+    </div>
+  </header>;
+}
+
+export function SiteFooter() {
+  const { groups, common } = useNavigation();
+  return <footer className="mv-footer">
+    <div className="mv-limit">
+      <div className="mv-columns">
+        <div className="mv-news"><Brand /><SubscribeNewsletter /></div>
+        {groups.map(group => <div key={group.label}>
+          <h2>{group.label}</h2>
+          {group.items.map(([name, href]) => {
+            const external = isExternal(href);
+            return <a key={href} href={href}
+              target={external ? '_blank' : undefined}
+              rel={external ? 'noopener' : undefined}>
+              {name}{external && <ArrowUpRight size={13} />}
+            </a>;
+          })}
+        </div>)}
+      </div>
+      <div className="mv-legal">
+        <span>© {new Date().getFullYear()} Milvus</span>
+        <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">
+          Apache 2.0<ArrowUpRight size={13} />
+        </a>
+        <a href="https://lfaidata.foundation/projects/milvus/" target="_blank" rel="noopener">
+          LF AI &amp; Data<ArrowUpRight size={13} />
+        </a>
+        <button onClick={() => window.dispatchEvent(new Event('milvus-cookie-settings'))}>
+          {common('cookie.settings')}
+        </button>
+      </div>
+    </div>
+  </footer>;
+}

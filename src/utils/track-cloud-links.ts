@@ -90,13 +90,12 @@ export function trackCloudLinks(
         referral.searchParams.set('utm_content', utmContent ?? page);
       }
     }
-    let decorated = marketing ? marketing.toString() : buildCloudEntryUrl(
+    const entry = marketing ?? new URL(buildCloudEntryUrl(
       referral?.toString() || original,
       page,
       acquisition,
       anchor.dataset.entryButton
-    );
-    const entry = new URL(decorated);
+    ));
     if (marketing) {
       if (Object.keys(acquisition).length) ACQUISITION_KEYS.forEach(key => entry.searchParams.delete(key));
       Object.entries(acquisition).forEach(([key, value]) => entry.searchParams.set(key, value));
@@ -104,13 +103,14 @@ export function trackCloudLinks(
       entry.searchParams.set('entry_page', normalizeAttributionPage(page));
       entry.searchParams.set('entry_button', anchor.dataset.entryButton || 'milvus_to_zilliz');
     }
-    if (marketing || entry.hostname === 'cloud.zilliz.com') {
+    // China destinations receive acquisition and entry fields only.
+    if (['cloud.zilliz.com', 'zilliz.com', 'www.zilliz.com'].includes(entry.hostname)) {
       Object.entries(context).forEach(([key, value]) => entry.searchParams.set(key, value));
       entry.searchParams.delete('handoff_id');
       entry.searchParams.delete('handoff_at');
       entry.searchParams.set('analytics_consent', analyticsConsent());
-      decorated = entry.toString();
     }
+    const decorated = entry.toString();
     links.set(anchor, { ...state, decorated });
     if (decorated !== anchor.getAttribute('href')) anchor.setAttribute('href', decorated);
     return decorated;

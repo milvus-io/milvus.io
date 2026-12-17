@@ -1,42 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 172" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" font-family="Arial,sans-serif" fill="#183b51">
   <defs>
-    <g id="item">
-      <rect width="106" height="38" rx="7" fill="white" stroke="#bdd3e2"/>
-      <rect x="6" y="5" width="28" height="28" rx="4" fill="#edf5fa"/>
-      <path d="M43 14h48m-48 9h30" stroke="#b8ccdb" stroke-linecap="round" stroke-width="4"/>
+    <linearGradient id="light" x2=".1" y2="1"><stop stop-color="#fff" stop-opacity=".3"/><stop offset=".7" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient>
+    <g id="pack">
+      <ellipse cy="83" rx="34" ry="5" fill="#203848" opacity=".1"/>
+      <path d="M-9 14V9C-9 1 9 1 9 9V14M-24 22Q-40 19-31 65L-19 77M24 22Q40 19 31 65L19 77" stroke="currentColor" stroke-width="5" fill="none"/>
+      <path d="M-28 75Q-35 9-10 10H10Q35 9 28 75Q27 84 16 84H-16Q-27 84-28 75" fill="currentColor"/>
+      <rect x="-26" y="12" width="52" height="72" rx="16" fill="url(#light)"/>
+      <path d="M-24 70V38Q-24 16-5 16H5Q24 16 24 38V70" stroke="white" stroke-opacity=".5" fill="none"/>
+      <rect x="-20" y="48" width="40" height="30" rx="4" fill="currentColor"/>
+      <rect x="-20" y="48" width="40" height="30" rx="4" fill="url(#light)"/>
+      <path d="M-17 54H17M12 54v5" stroke="white" stroke-opacity=".7"/>
+      <rect x="-6" y="32" width="12" height="6" rx="1" fill="#eefaff" opacity=".6"/>
     </g>
-    <g id="headset">
-      <use href="#item"/>
-      <path d="M11 22v-4a9 9 0 0 1 18 0v4" stroke="#43698a" stroke-width="2.2"/>
-      <path d="M13 20v5m14-5v5" stroke="#25435f" stroke-linecap="round" stroke-width="5"/>
-    </g>
-    <g id="watch">
-      <use href="#item"/>
-      <path d="M16 8h8v22h-8z" fill="#8caec6"/>
-      <rect x="13.5" y="12" width="13" height="14" rx="4" fill="#4b7491"/>
-      <path d="M20 15v4l3 2" stroke="white" stroke-linecap="round"/>
-    </g>
-    <g id="bag">
-      <use href="#item"/>
-      <rect width="106" height="38" rx="7" stroke="#00a4ee" stroke-width="1.4"/>
-      <path d="M17 13V9h6v4" stroke="#226486" stroke-width="2" stroke-linejoin="round"/>
-      <rect x="11" y="11" width="18" height="18" rx="5" fill="#02b5ff"/>
-      <rect x="13" y="19" width="14" height="8" rx="2" fill="#0087cc"/>
-      <path d="M15 21h10" stroke="white"/>
-      <path d="M43 14h48" stroke="#3f789a" stroke-width="4" stroke-linecap="round"/>
-    </g>
+    <g id="heart"><path d="M5 10C-8 3 3-4 5 2C8-4 18 3 5 10Z" fill="none" stroke="#628399"/></g>
   </defs>
-  <path d="M144 37C190 37 190 86 236 86M144 86C190 86 190 135 236 135" stroke="#adc7d9" stroke-width="2"/>
-  <path d="M144 135C191 135 189 37 236 37" stroke="white" stroke-width="7"/>
-  <path d="M144 135C191 135 189 37 236 37" stroke="#00a6f5" stroke-width="2.5"/>
-  <use href="#headset" x="38" y="18"/>
-  <use href="#watch" x="38" y="67"/>
-  <use href="#bag" x="38" y="116"/>
-  <use href="#bag" x="236" y="18"/>
-  <use href="#headset" x="236" y="67"/>
-  <use href="#watch" x="236" y="116"/>
-  <g fill="#00a6f5" stroke="white" stroke-width="1.5">
-    <circle cx="144" cy="135" r="4.5"/>
-    <circle cx="236" cy="37" r="4.5"/>
+  <rect width="600" height="400" fill="#f0f8fc"/>
+  <rect x="15" y="14" width="570" height="366" rx="9" fill="white" stroke="#ccdfeb"/>
+  <text x="31" y="40" font-weight="bold" font-size="13">Shop</text>
+  <rect x="124" y="24" width="298" height="25" rx="4" fill="#f0f6f9"/>
+  <circle cx="138" cy="35" r="4" stroke="#6c899c" fill="none"/><path d="m141 38 4 4" stroke="#6c899c"/>
+  <text x="152" y="40" font-size="11">waterproof commuter backpack</text>
+  <path d="M16 58h568M128 59V263" stroke="#dfe9ef"/>
+  <path d="M544 44l1-13h14l2 13zm5-13v-2q3-6 7 0v2" stroke="#164f6c" fill="none"/><circle cx="563" cy="28" r="6" fill="#00a1e2"/><text x="561" y="31" fill="white" font-size="8">2</text>
+  <text x="140" y="90" font-size="20" font-weight="bold">Commuter backpacks</text>
+  <g font-size="11">
+    <text x="140" y="107" fill="#54738b">Waterproof · Laptop-ready</text>
+    <rect x="466" y="77" width="98" height="26" rx="3" fill="none" stroke="#cee2f0"/>
+    <text x="474" y="94">Recommended</text><path d="m548 88 4 4 4-4" fill="none" stroke="#6c899c"/>
+    <text x="32" y="88" font-weight="bold">Capacity</text>
+    <rect x="26" y="102" width="90" height="22" rx="3" fill="#e5f6fe"/>
+    <text x="32" y="117" fill="#0084c7">16–25 L</text><text x="32" y="139">Under 16 L</text><text x="32" y="161">26–35 L</text><text x="32" y="183">Over 35 L</text>
+    <text x="32" y="219" font-weight="bold">Availability</text><path d="M32 232h10v10H32Z" fill="#0084c7"/><path d="m34 237 2 2 4-5" stroke="white" fill="none"/><text x="48" y="241">In stock</text>
+    <rect x="140" y="119" width="136" height="107" rx="5" fill="#ebf2f6"/><rect x="286" y="119" width="136" height="107" rx="5" fill="#edf4ef"/><rect x="432" y="119" width="136" height="107" rx="5" fill="#ebf1f5"/>
+    <use href="#pack" x="208" y="128" color="#235e80"/><use href="#pack" x="354" y="128" color="#417362"/><use href="#pack" x="500" y="128" color="#36566c"/>
+    <path d="M327 140h54l-4 16h-46Z" fill="#699182" stroke="#416559"/><path d="M354 155v11" stroke="#38584d" stroke-width="6"/>
+    <use href="#heart" x="254" y="130"/><use href="#heart" x="400" y="130"/><use href="#heart" x="546" y="130"/>
+    <rect x="146" y="205" width="43" height="16" rx="8" fill="#008dcc"/><text x="154" y="217" fill="white">3 → 1</text>
+    <rect x="292" y="205" width="43" height="16" rx="8" fill="white"/><text x="300" y="217">1 → 2</text>
+    <rect x="438" y="205" width="43" height="16" rx="8" fill="white"/><text x="446" y="217">2 → 3</text>
+    <text x="140" y="245">Metro 18L<tspan x="253">$68</tspan><tspan x="286">Rolltop 22L</tspan><tspan x="399">$92</tspan><tspan x="432">Transit 20L</tspan><tspan x="545">$84</tspan></text>
+  </g>
+  <rect x="25" y="266" width="550" height="104" rx="6" fill="#103549"/>
+  <g fill="#b7daed" font-size="10">
+    <text x="41" y="282">Candidates<tspan x="181">Features</tspan><tspan x="343">Rerank</tspan><tspan x="462">Top 3</tspan></text>
+    <path d="M41 300h95m-95 24h95m-95 24h95M460 300h95m-95 24h95m-95 24h95M181 300h91m-91 24h91m-91 24h91" stroke="#204e66" stroke-width="19"/>
+    <g fill="#effaff">
+      <text x="51" y="304">1  Rolltop<tspan x="51" dy="24">2  Transit</tspan><tspan x="51" dy="24">3  Metro</tspan></text>
+      <text x="200" y="304">Preference<tspan x="200" dy="24">Popularity</tspan><tspan x="200" dy="24">Price fit</tspan></text>
+      <text x="472" y="304">1  Metro<tspan x="472" dy="24">2  Rolltop</tspan><tspan x="472" dy="24">3  Transit</tspan></text>
+      <rect x="326" y="307" width="96" height="34" rx="4" fill="#205978" stroke="#49aed3"/>
+      <text x="351" y="328" font-size="12">XGBoost</text>
+    </g>
+    <path d="M142 324h30m-5-5 5 5-5 5M272 300h19v48h-19m0-24h46m-5-5 5 5-5 5M430 324h22m-5-5 5 5-5 5" stroke="#89c9e6" fill="none"/>
   </g>
 </svg>

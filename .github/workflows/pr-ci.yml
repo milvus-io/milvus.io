@@ -34,7 +34,7 @@ jobs:
       - name: Check the composed preview site
         run: |
           node redesign/site.mjs check
-          node --test redesign/fieldPacing.test.mjs
+          node --test redesign/fieldPoints.test.mjs
       - name: Validate i18n locale JSON
         run: node scripts/validate-i18n-json.js
       - name: Unit tests

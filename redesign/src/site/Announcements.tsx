@@ -6,9 +6,10 @@ import css from './home.module.css';
 
 export type Headline = { label: string; link: string; tag?: string };
 
-export default function Announcements({ items, labels, version, release, cloudOffer }: {
+export default function Announcements({ items, labels, version, release, releaseLink, cloudOffer }: {
   version: string;
   release: string;
+  releaseLink: string;
   cloudOffer: string;
   items: Headline[];
   labels: [string, string];
@@ -18,7 +19,7 @@ export default function Announcements({ items, labels, version, release, cloudOf
   const slides: Headline[] = [
     { tag: 'Zilliz Cloud', label: cloudOffer, link: CLOUD_SIGNUP_LINK },
     ...items,
-    { tag: 'Milvus ' + version, label: release, link: '#milvus-3' },
+    { tag: 'Milvus ' + version, label: release, link: releaseLink },
   ];
   const count = slides.length;
 

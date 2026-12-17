@@ -90,7 +90,6 @@ function MyApp({ Component, pageProps }) {
             <meta property="og:type" content="website" key="og-type" />
             <meta name="viewport" content="width=device-width, initial-scale=1" />
             {section === 'home' && <meta property="og:locale" content={ogLocales[locale]} />}
-            {section === 'home' && pageProps.release && <meta property="og:image:alt" content={'Milvus · ' + pageProps.release.title} />}
           </Head>
           {translationsReady && <>
             <a href="#page-content" className={skipLink.skip}>{skipLabels[locale]}</a>

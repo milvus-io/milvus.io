@@ -4,6 +4,7 @@
   background: var(--mv-surface);
   border-block: 1px solid var(--mv-border);
 }
+.benchmark .layout { width: var(--content); }
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

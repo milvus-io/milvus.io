@@ -22,89 +22,54 @@ test('Milvus site interactions', async t => {
     await page.evaluate(() => document.fonts.ready);
   };
 
-  await t.test('Hero animates without playback controls and respects motion preferences and visibility', async () => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await open('/zh');
-    const poster = page.locator('img[data-field-poster]');
-    const canvas = page.locator('canvas[data-active]');
-    await expect(poster).toBeVisible();
-    await expect(canvas).toHaveAttribute('data-active', 'false');
-    const controls = page.locator('main section').first().locator('button:not(#announcements button)');
-    await expect(controls).toHaveCount(0);
-    const supported = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl'));
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    if (!supported) {
-      await expect(canvas).toHaveAttribute('data-active', 'false');
-      await expect(poster).toBeVisible();
-      return;
+  await t.test('The hero keeps the copy centered in both motion modes', async () => {
+    for (const reducedMotion of ['reduce', 'no-preference']) {
+      await page.emulateMedia({ reducedMotion });
+      await open(reducedMotion === 'reduce' ? '/zh' : '/');
+      const hero = page.locator('main section').first();
+      const poster = hero.locator('img[data-field-poster]');
+      await poster.evaluate(img => img.decode());
+      await expect(hero.locator('canvas')).toHaveCount(0);
+      await expect(hero.locator('svg[data-active]')).toBeHidden();
+      const field = await poster.boundingBox();
+      assert.deepEqual(field, await hero.boundingBox());
+      for (const selector of ['h1', 'p', '#announcements']) {
+        const item = await hero.locator(selector).boundingBox();
+        assert.ok(Math.abs(item.x + item.width / 2 - field.width / 2) <= 1, selector);
+      }
     }
-    await expect(canvas).toHaveAttribute('data-active', 'true');
-    const frames = () => page.evaluate(() => window.fieldFrames);
-    await page.evaluate(() => {
-      const draw = WebGLRenderingContext.prototype.drawArrays;
-      window.fieldFrames = 0;
-      window.linkFrames = 0;
-      WebGLRenderingContext.prototype.drawArrays = function (mode, first, count) {
-        if (this.canvas.dataset.active === 'true') {
-          if (mode === this.POINTS && first === 0) window.fieldFrames++;
-          if (mode === this.LINES && count > 0) window.linkFrames++;
-        }
-        return draw.call(this, mode, first, count);
-      };
-    });
-    await expect.poll(frames).toBeGreaterThan(1);
-    const links = () => page.evaluate(() => window.linkFrames);
-    assert.equal(await links(), 0);
-    await page.locator('[data-utm-campaign="milvus_homepage_center"]').hover();
-    await expect.poll(links).toBeGreaterThan(0);
-    await page.locator('[data-utm-campaign="milvus_homepage_vector"]').hover();
-    await expect(controls).toHaveCount(0);
-    const interacting = await frames();
-    await expect.poll(frames).toBeGreaterThan(interacting);
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect(canvas).toHaveCSS('opacity', '0');
-    await expect(poster).toBeVisible();
-    const paused = await frames();
-    await page.waitForTimeout(150);
-    assert.equal(await frames(), paused);
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await expect.poll(frames).toBeGreaterThan(paused);
-    await page.evaluate(() => window.scrollTo({ top: 1800, behavior: 'instant' }));
-    await expect(canvas).not.toBeInViewport();
-    // Let the visibility observer and React effect run before sampling.
-    await page.evaluate(() => new Promise(resolve =>
-      requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
-    const offscreen = await frames();
-    await page.waitForTimeout(200);
-    assert.equal(await frames(), offscreen);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await expect.poll(frames).toBeGreaterThan(offscreen);
   });
 
-  await t.test('Hero keeps the poster when WebGL is unavailable', async () => {
-    const fallback = await context.newPage();
+  await t.test('Ambient lights move on their own and stop offscreen or on reduced motion', async () => {
+    await page.mouse.move(0, 0);
+    await open('/');
+    const field = page.locator('[data-utm-campaign="milvus_homepage_vector"]');
+    const lights = field.locator('i');
+    const first = lights.first();
+    await expect(first).toBeAttached();
+    const position = () => first.evaluate(el => getComputedStyle(el).transform);
+    const start = await position();
+    await expect.poll(position).not.toBe(start);
+    const desktop = await lights.count();
+    await field.hover({ position: { x: 120, y: 250 } });
+    const layer = field.locator('span[aria-hidden="true"]');
+    await expect(layer).toHaveCSS('opacity', '0');
+    await page.locator('h1').hover();
+    await expect(layer).toHaveCSS('opacity', '1');
+    await page.evaluate(() => window.scrollTo({ top: 1600, behavior: 'instant' }));
+    await expect(lights).toHaveCount(0);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await expect(lights).toHaveCount(desktop);
     try {
-      await fallback.addInitScript(() => {
-        const getContext = HTMLCanvasElement.prototype.getContext;
-        HTMLCanvasElement.prototype.getContext = function (type, ...options) {
-          if (type !== 'webgl') return getContext.call(this, type, ...options);
-          window.requestedWebGL = true;
-          return null;
-        };
-      });
-      await fallback.goto('/');
-      await fallback.waitForFunction(() => window.requestedWebGL);
-      await expect(fallback.locator('canvas[data-active]')).toHaveAttribute('data-active', 'false');
-      await expect(fallback.locator('img[data-field-poster]')).toBeVisible();
-      const field = fallback.locator('[data-utm-campaign="milvus_homepage_vector"]');
-      const particle = field.locator('span > span');
-      await expect(particle).toBeHidden();
-      await field.hover();
-      await expect(particle).toBeVisible();
-      await fallback.mouse.move(1, 1);
-      await expect(particle).toBeHidden();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await expect.poll(() => lights.count()).toBeLessThan(desktop);
+      await expect(first).toBeAttached();
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await expect(lights).toHaveCount(0);
+      await expect(field.locator('img')).toBeVisible();
     } finally {
-      await fallback.close();
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
     }
   });
 
@@ -119,12 +84,24 @@ test('Milvus site interactions', async t => {
       await poster.evaluate(img => img.decode());
       const urls = await poster.evaluate(img => {
         const sources = img.srcset.split(',').map(item => new URL(item.trim().split(' ')[0], location.href).href);
+        for (const source of img.parentElement.querySelectorAll('source')) {
+          sources.push(new URL(source.srcset, location.href).href);
+        }
         return performance.getEntriesByType('resource').filter(entry => sources.includes(entry.name))
           .map(entry => new URL(entry.name).pathname);
       });
       assert.equal(urls.length, 1);
-      assert.match(urls[0], /\/800\.[a-f0-9]+\.webp$/);
-      await expect(phone.locator('canvas[data-active]')).toHaveAttribute('width', '1');
+      assert.match(urls[0], /\/compact\.[a-f0-9]+\.webp$/);
+      await expect(poster).toHaveAttribute('fetchpriority', 'high');
+      await expect(phone.locator('main section').first().locator('canvas')).toHaveCount(0);
+      const title = await phone.locator('h1').boundingBox();
+      assert.ok(Math.abs(title.x + title.width / 2 - 195) <= 1);
+      for (const width of [740, 741]) {
+        await phone.setViewportSize({ width, height: 900 });
+        await expect.poll(() => poster.evaluate(img => img.currentSrc)).toMatch(/\/tablet\.[a-f0-9]+\.webp$/);
+        const ratio = await poster.evaluate(img => (img.width / img.height) / (img.naturalWidth / img.naturalHeight));
+        assert.ok(ratio > .8 && ratio < 1.2);
+      }
     } finally {
       await phone.close();
     }
@@ -137,7 +114,8 @@ test('Milvus site interactions', async t => {
         await open(route);
         const events = await page.evaluate(() => window.__NEXT_DATA__.props.pageProps.headlines.map(item => item.link));
         const signup = route === '/zh' ? 'https://cloud.zilliz.com.cn/signup' : 'https://cloud.zilliz.com/signup';
-        const links = [signup, ...events, '#milvus-3'];
+        const release = (route === '/' ? '' : route) + '/blog/announcing-milvus-3-lake-native-vector-search-and-a-more-powerful-retrieval-engine.md';
+        const links = [signup, ...events, release];
         const bar = page.locator('#announcements');
         const current = bar.locator('a:visible');
         const height = await bar.evaluate(element => element.offsetHeight);
@@ -149,14 +127,14 @@ test('Milvus site interactions', async t => {
         }
         await expect(current).toHaveAttribute('data-utm-campaign', 'milvus_homepage_announcement');
         await bar.getByRole('button').first().press('Enter');
-        await expect(current).toHaveAttribute('href', '#milvus-3');
+        await expect(current).toHaveAttribute('href', release);
       }
     } finally {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
     }
   });
 
-  await t.test('Hero particle only appears on hover and one click, tap or Enter opens localized Cloud', async () => {
+  await t.test('Hero highlights five neighbors only on hover and one click, tap or Enter opens localized Cloud', async () => {
     for (const touch of [false, true]) {
       const tab = await browser.newPage({
         baseURL, hasTouch: touch, isMobile: touch, reducedMotion: touch ? 'reduce' : 'no-preference',
@@ -168,25 +146,28 @@ test('Milvus site interactions', async t => {
           route.fulfill({ contentType: 'text/plain', body: 'offline' }));
         await tab.goto(touch ? '/zh' : '/');
         const target = tab.locator('[data-utm-campaign="milvus_homepage_vector"]');
-        const marker = target.locator('span > span');
+        await tab.evaluate(() => document.fonts.ready);
+        const marker = target.locator('svg[data-active]');
         await expect(marker).toBeHidden();
         await expect(target).toHaveAccessibleName(touch ? '免费试用全托管 Milvus' : 'Try fully managed Milvus for free');
         await expect(target).toHaveText('');
         assert.equal(await target.getAttribute('title'), null);
         const box = await target.boundingBox();
+        const position = { x: touch ? 10 : 100, y: Math.round(box.height * .5) };
         if (!touch) {
-          for (const ratio of [.37, .71]) {
+          for (const ratio of [.12, .86]) {
             const x = Math.round(box.x + box.width * ratio);
-            const y = Math.round(box.y + box.height * (1 - ratio));
+            const y = Math.round(box.y + box.height * .5);
             await tab.mouse.move(x, y);
             await expect(marker).toBeVisible();
+            await expect(marker.locator('g')).toHaveCount(5);
             const point = await marker.boundingBox();
-            assert.ok(Math.abs(point.x + point.width / 2 - x) < 2 && Math.abs(point.y + point.height / 2 - y) < 2);
-            await expect(target).toHaveText('');
+            assert.ok(Math.abs(point.x - x) < 2 && Math.abs(point.y - y) < 2);
+            // Moving onto the copy must clear the overlay and leave the text selectable.
+            await tab.locator('h1').hover();
+            await expect(marker).toBeHidden();
           }
-          await tab.mouse.move(1, 1);
-          await expect(marker).toBeHidden();
-          await target.hover();
+          await target.hover({ position });
           await expect(marker).toBeVisible();
           await tab.mouse.move(1, 1);
           await expect(marker).toBeHidden();
@@ -201,7 +182,7 @@ test('Milvus site interactions', async t => {
           assert.equal(url.searchParams.get('utm_campaign'), 'milvus_homepage_vector');
           assert.equal(url.searchParams.get('entry_button'), 'milvus_homepage_vector');
         };
-        await activate(() => touch ? target.tap() : target.click());
+        await activate(() => touch ? target.tap({ position }) : target.click({ position }));
         if (touch) await expect(marker).toBeHidden();
         else await activate(() => target.press('Enter'));
       } finally {
@@ -210,26 +191,24 @@ test('Milvus site interactions', async t => {
     }
   });
 
-  await t.test('Home links to the server quickstart and localized managed Milvus', async () => {
-    for (const [route, quickstart, signup] of [
-      ['/', '/docs/quickstart.md', 'https://cloud.zilliz.com/signup'],
-      ['/zh', '/docs/zh/quickstart.md', 'https://cloud.zilliz.com.cn/signup'],
+  await t.test('Home links to localized signup and installation options', async () => {
+    for (const [route, installation, signup] of [
+      ['/', '/docs/install-overview.md', 'https://cloud.zilliz.com/signup'],
+      ['/zh', '/docs/zh/install-overview.md', 'https://cloud.zilliz.com.cn/signup'],
     ]) {
       await open(route);
       const hero = page.locator('main section').first();
-      const docs = hero.locator('a[href="' + quickstart + '#Use-an-existing-Milvus-server"]');
+      const docs = hero.locator('a[href="' + installation + '"]');
       const managed = hero.locator('a[data-utm-campaign="milvus_homepage_center"]');
       await expect(managed).toHaveAttribute('href', signup);
       await expect(docs).toBeVisible();
       await expect(managed).toBeVisible();
       await expect(page.locator('main a[href="' + signup + '"]')).toHaveCount(4);
-      await expect(page.locator('#playground a[href$="/install_standalone-docker.md"]')).toBeVisible();
       await expect(managed).toHaveAttribute('target', '_blank');
       await expect(managed).toHaveAttribute('rel', /noopener/);
       await page.mouse.move(0, 0);
       for (const control of [
-        docs,
-        page.locator('#playground [aria-label="Top K"] button[aria-pressed="true"]'),
+        managed,
         page.locator('#inkeep-chat-button'),
       ]) {
         await expect(control).toHaveCSS('background-color', 'rgb(0, 124, 187)');
@@ -239,9 +218,9 @@ test('Milvus site interactions', async t => {
       await chat.hover();
       await expect(chat).toHaveCSS('color', 'rgb(255, 255, 255)');
       await expect(hero.locator('h1 span')).toHaveCSS('color', 'rgb(0, 156, 229)');
-      await docs.hover();
-      await expect(docs).toHaveCSS('background-color', 'rgb(0, 109, 171)');
-      await expect(docs).toHaveCSS('color', 'rgb(255, 255, 255)');
+      await managed.hover();
+      await expect(managed).toHaveCSS('background-color', 'rgb(0, 109, 171)');
+      await expect(managed).toHaveCSS('color', 'rgb(255, 255, 255)');
     }
   });
 
@@ -276,7 +255,7 @@ test('Milvus site interactions', async t => {
     await page.setViewportSize({ width: 1440, height: 900 });
   });
 
-  await t.test('Skip link enters the page and mobile Python fits without horizontal scrolling', async () => {
+  await t.test('Skip link enters the page and the architecture diagram fits on phones', async () => {
     await open('/zh');
     await page.keyboard.press('Tab');
     const skip = page.getByRole('link', { name: '跳至正文' });
@@ -285,16 +264,15 @@ test('Milvus site interactions', async t => {
     await expect(page.locator('#page-content')).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(page.locator('main a').first()).toBeFocused();
-    const lab = page.locator('#playground');
-    await lab.getByRole('slider', { name: 'x' }).press('End');
-    await lab.getByRole('slider', { name: 'y' }).press('End');
+    const diagram = page.locator('#architecture');
     for (const width of [320, 375, 390, 430, 560]) {
       await page.setViewportSize({ width, height: 844 });
-      assert.ok(await lab.locator('pre').evaluate(el => el.scrollWidth <= el.clientWidth), String(width));
-      const controls = lab.locator('[aria-label="Top K"]');
-      const top = await controls.locator('button').first().boundingBox();
-      const reset = await lab.locator('[aria-label="Top K"] + button').boundingBox();
-      assert.ok(top.height >= 40 && reset.height >= 40 && Math.abs(top.y - reset.y) <= 1, String(width));
+      assert.ok(await diagram.evaluate(el => el.scrollWidth <= el.clientWidth), String(width));
+      const control = diagram.locator('button').first();
+      await control.click();
+      await expect(diagram.getByText('QN', { exact: true })).toHaveCount(4);
+      await control.click();
+      await expect(diagram.getByText('QN', { exact: true })).toHaveCount(3);
     }
     await page.setViewportSize({ width: 1440, height: 900 });
   });
@@ -340,6 +318,23 @@ test('Milvus site interactions', async t => {
         assert.equal(params.get('utm_campaign'), 'paid_brand');
         assert.equal(params.get('gclid'), 'test123');
         assert.equal(params.get('entry_button'), entry);
+      }
+      for (const [path, host] of [['/', 'zilliz.com'], ['/zh', 'zilliz.com.cn']]) {
+        await tagged.goto(path + '?utm_source=google&gclid=test123');
+        const link = tagged.locator('#managed a[data-entry-button="milvus_homepage_managed_why"]');
+        await expect(link).toHaveAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        await link.dispatchEvent('contextmenu');
+        const url = new URL(await link.getAttribute('href'));
+        assert.equal(url.origin + url.pathname, 'https://' + host + '/cloud');
+        const params = url.searchParams;
+        assert.equal(params.get('entry_site'), 'milvus.io');
+        assert.equal(params.get('entry_page'), path === '/' ? 'homepage' : 'zh');
+        assert.equal(params.get('entry_button'), 'milvus_homepage_managed_why');
+        assert.equal(params.get('gclid'), 'test123');
+        assert.equal(params.get('utm_source'), 'google');
+        assert.equal(params.has('analytics_consent'), path === '/');
+        if (path === '/zh') assert.deepEqual([...params.keys()].sort(),
+          ['entry_button', 'entry_page', 'entry_site', 'gclid', 'utm_source']);
       }
     } finally {
       await tagged.close();
@@ -411,29 +406,27 @@ test('Milvus site interactions', async t => {
     await page.setViewportSize({ width: 1440, height: 900 });
   });
 
-  await t.test('Local nearest neighbors, code and architecture agree with controls', async () => {
-    await open('/#playground');
-    const lab = page.locator('#playground');
-    const matches = lab.locator('[aria-live=polite] button');
-    await expect(matches).toHaveCount(3);
-    assert.deepEqual(await matches.allInnerTexts(), ['14\n20', '29\n37', '72\n41']);
-    await lab.getByRole('button', { name: '5', exact: true }).click();
-    await lab.getByRole('slider', { name: 'x' }).press('ArrowRight');
-    await expect(matches).toHaveCount(5);
-    await expect(lab.locator('pre')).toContainText('q = [57, 35]');
-    await expect(lab.locator('pre')).toContainText('limit=5');
-    await lab.locator('button').last().click();
-    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await lab.locator('pre').textContent());
-    await lab.getByRole('button', { name: 'Reset search' }).click();
-    await expect(lab.locator('pre')).toContainText('q = [56, 35]');
-    const steps = page.locator('#architecture button');
-    await page.locator('#architecture').evaluate(el => el.getAnimations({ subtree: true }).forEach(a => a.finish()));
-    await steps.last().click();
-    await expect(page.locator('#architecture')).toContainText('top_k');
-    assert.ok(await page.locator('#architecture').evaluate(el => el.getAnimations({ subtree: true })
-      .some(a => a.animationName?.includes('route') && a.playState === 'running')));
-    await steps.nth(1).click();
-    await expect(page.locator('#architecture')).not.toContainText(/top_k|search\(\)/);
+  await t.test('Each node pool scales independently above shared storage', async () => {
+    await open('/#architecture');
+    const diagram = page.locator('#architecture');
+    const controls = diagram.getByRole('button');
+    await expect(controls).toHaveCount(3);
+    for (const [i, code] of ['QN', 'SN', 'DN'].entries()) {
+      const nodes = diagram.getByText(code, { exact: true });
+      await expect(nodes).toHaveCount(3 - i);
+      for (let step = 0; step <= i; step++) await controls.nth(i).press('Enter');
+      await expect(nodes).toHaveCount(4);
+      await expect(diagram.getByRole('status').nth(i)).toContainText('Node count 4');
+      await expect(controls.nth(i)).toHaveAccessibleName(/Reset node count/);
+      await controls.nth(i).press('Space');
+      await expect(diagram.getByRole('status').nth(i)).toContainText('Node count ' + (3 - i));
+      await expect(nodes).toHaveCount(3 - i);
+    }
+    for (const format of ['Lance', 'Iceberg', 'Parquet', 'Vortex']) await expect(diagram).toContainText(format);
+    await expect(page.locator('#demos')).toHaveAccessibleName('Search demos');
+    await open('/zh');
+    await expect(controls.first()).toHaveAccessibleName('查询 · 添加节点');
+    await expect(page.locator('#demos')).toHaveAccessibleName('检索演示');
   });
 
   await t.test('Featured and recent articles are distinct and search can be shared', async () => {

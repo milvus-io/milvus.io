@@ -1,132 +1,126 @@
-import Head from 'next/head';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { LocalizedAnchor } from '@/components/localizedLinks';
 import { CLOUD_SIGNUP_LINK } from '@/consts';
-import small from '../../public/images/field/480.webp';
-import medium from '../../public/images/field/800.webp';
-import large from '../../public/images/field/1440.webp';
+import compact from '../../public/images/field/compact.webp';
+import tablet from '../../public/images/field/tablet.webp';
+import wide from '../../public/images/field/wide.webp';
+import retina from '../../public/images/field/retina.webp';
+import { nearest, stars } from './fieldPoints.mjs';
+import { lightField } from './fieldLight';
 import css from './home.module.css';
 
-const mobilePosters = `${small.src} 480w, ${medium.src} 800w`;
-
-const mobile = { media: '(max-width: 800px)', sizes: '(max-width: 540px) min(74vw, 310px), min(80vw, 420px)', srcSet: mobilePosters };
-const desktop = { sizes: '(max-height: 820px) min(44vw, 560px), min(48vw, 670px)', srcSet: `${mobilePosters}, ${large.src} 1440w` };
+const narrow = '(max-width: 540px)';
 
 export default function VectorField({ cloudOffer }: { cloudOffer: string }) {
-  const particle = useRef<HTMLSpanElement>(null);
-  const query = useRef({ x: 0, y: 0, hovering: false });
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [visible, setVisible] = useState(false);
-  const renderer = useRef<ReturnType<typeof import('./fieldMotion').createField>>(null);
+  const ambient = useRef<HTMLSpanElement>(null);
+  const overlay = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
-    const el = canvas.current;
-    const managed = el.closest('section')?.querySelector<HTMLAnchorElement>('.' + css.secondary);
-    const previewQuery = () => renderer.current?.previewQuery();
-    const onFocus = () => {
-      if (managed.matches(':focus-visible')) previewQuery();
-    };
-    const onEnter = (event: PointerEvent) => {
-      if (event.pointerType !== 'touch') previewQuery();
-    };
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    const preference = () => setPlaying(!motion.matches && !connection?.saveData);
-    let onscreen = false;
-    const update = () => setVisible(onscreen && !document.hidden);
-    const observer = new IntersectionObserver(([entry]) => {
-      onscreen = entry.isIntersecting;
-      update();
+    const svg = overlay.current;
+    const field = svg.parentElement;
+    const lights = ambient.current;
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    let visible = false;
+    const dots = svg.querySelectorAll('g');
+    const radius = svg.querySelector('circle');
+    const small = matchMedia(narrow);
+    let points = stars(small.matches);
+    let frame = 0;
+    let pointerX = 0, pointerY = 0;
+
+    function update() {
+      frame = 0;
+      const rect = field.getBoundingClientRect();
+      const x = pointerX - rect.left;
+      const y = pointerY - rect.top;
+      const results = nearest(points, x, y, rect.width, rect.height);
+      // Keep all distances in CSS pixels. No rerenders or canvas work on pointer move.
+      svg.style.transform = `translate(${x}px, ${y}px)`;
+      radius.setAttribute('r', String(Math.sqrt(results[4].distance) + 6));
+      dots.forEach((dot, i) => {
+        const dx = results[i].x - x;
+        const dy = results[i].y - y;
+        dot.setAttribute('transform', `translate(${dx} ${dy})`);
+        dot.firstElementChild.setAttribute('d', `M0 0L${-dx} ${-dy}`);
+      });
+      svg.dataset.active = 'true';
+    }
+
+    function move(event: PointerEvent) {
+      if (event.pointerType === 'touch') return;
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    function hide() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      svg.dataset.active = 'false';
+    }
+    function clearLights() {
+      lights.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
+      lights.replaceChildren();
+    }
+    function refreshLights() {
+      clearLights();
+      if (visible && motion.matches && !document.hidden) lightField(lights, small.matches, points);
+    }
+    function resize() {
+      hide();
+      points = stars(small.matches);
+      refreshLights();
+    }
+
+    const viewport = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      refreshLights();
     });
-    function release() {
-      renderer.current?.dispose();
-      renderer.current = null;
-    }
-    function lost(event: Event) {
-      event.preventDefault();
-      release();
-      setReady(false);
-      setPlaying(false);
-    }
-    observer.observe(el);
-    managed?.addEventListener('pointerenter', onEnter);
-    managed?.addEventListener('focus', onFocus);
-    preference();
-    motion.addEventListener('change', preference);
-    document.addEventListener('visibilitychange', update);
-    el.addEventListener('webglcontextlost', lost);
-    el.addEventListener('webglcontextrestored', preference);
+    viewport.observe(field);
+    motion.addEventListener('change', refreshLights);
+    document.addEventListener('visibilitychange', refreshLights);
+    const observer = new ResizeObserver(resize);
+    observer.observe(field);
+    small.addEventListener('change', resize);
+    field.addEventListener('pointerenter', move);
+    field.addEventListener('pointermove', move);
+    field.addEventListener('pointerleave', hide);
+    field.addEventListener('pointercancel', hide);
+    window.addEventListener('blur', hide);
     return () => {
+      cancelAnimationFrame(frame);
       observer.disconnect();
-      managed?.removeEventListener('pointerenter', onEnter);
-      managed?.removeEventListener('focus', onFocus);
-      motion.removeEventListener('change', preference);
-      document.removeEventListener('visibilitychange', update);
-      el.removeEventListener('webglcontextlost', lost);
-      el.removeEventListener('webglcontextrestored', preference);
-      release();
+      viewport.disconnect();
+      motion.removeEventListener('change', refreshLights);
+      document.removeEventListener('visibilitychange', refreshLights);
+      clearLights();
+      small.removeEventListener('change', resize);
+      field.removeEventListener('pointerenter', move);
+      field.removeEventListener('pointermove', move);
+      field.removeEventListener('pointerleave', hide);
+      field.removeEventListener('pointercancel', hide);
+      window.removeEventListener('blur', hide);
     };
   }, []);
 
-  useEffect(() => {
-    if (!visible || !playing) return;
-    let cancelled = false;
-    import('./fieldMotion').then(({ createField }) => {
-      if (cancelled) return;
-      renderer.current ??= createField(canvas.current, query.current);
-      if (!renderer.current) {
-        setPlaying(false);
-        return;
-      }
-      renderer.current.start();
-      setReady(true);
-    }).catch(() => {
-      if (!cancelled) setPlaying(false);
-    });
-    return () => {
-      cancelled = true;
-      renderer.current?.stop();
-    };
-  }, [playing, visible]);
-
-  const active = playing && ready;
-
-  function followPointer(event: React.PointerEvent<HTMLAnchorElement>) {
-    if (event.pointerType === 'touch') return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    // Both the CSS particle and WebGL use offsets from the poster center.
-    const x = (event.clientX - rect.left) / rect.width - .5;
-    const y = (event.clientY - rect.top) / rect.height - .5;
-    particle.current.style.transform = `translate(${x * 100}%, ${y * 100}%)`;
-    if (!query.current.hovering) particle.current.hidden = false;
-    Object.assign(query.current, { x, y, hovering: true });
-  }
-
-  function hideParticle() {
-    query.current.hovering = false;
-    particle.current.hidden = true;
-  }
-
-  return <div className={css.field}>
-    <Head>
-      <link rel="preload" as="image" media={mobile.media} imageSrcSet={mobile.srcSet} imageSizes={mobile.sizes} fetchPriority="high" />
-      <link rel="preload" as="image" media="(min-width: 801px)" imageSrcSet={desktop.srcSet} imageSizes={desktop.sizes} fetchPriority="high" />
-    </Head>
-    <LocalizedAnchor className={css.fieldSurface} href={CLOUD_SIGNUP_LINK} target="_blank" rel="noopener"
-      data-utm-campaign="milvus_homepage_vector" data-utm-content="homepage" aria-label={cloudOffer}
-      onPointerEnter={followPointer} onPointerMove={followPointer}
-      onPointerLeave={hideParticle} onPointerCancel={hideParticle}>
-      <picture>
-        <source {...mobile} />
-        <img data-field-poster="" alt="" width={large.width} height={large.height} fetchPriority="high"
-          draggable={false} src={medium.src} {...desktop} />
-      </picture>
-      <canvas ref={canvas} width={1} height={1} aria-hidden="true" data-active={active} />
-      <span ref={particle} className={css.particle} aria-hidden="true" hidden>
-        <span className={css.queryDot} />
-      </span>
-    </LocalizedAnchor>
-  </div>;
+  return <LocalizedAnchor className={css.field} href={CLOUD_SIGNUP_LINK} target="_blank" rel="noopener"
+    data-utm-campaign="milvus_homepage_vector" data-utm-content="homepage" aria-label={cloudOffer}>
+    <picture>
+      <source media={narrow} srcSet={compact.src} />
+      <source media="(max-width: 1024px)" srcSet={tablet.src} />
+      <img data-field-poster="" fetchPriority="high" alt="" width={wide.width} height={wide.height} draggable={false}
+        src={wide.src} srcSet={`${wide.src} 1440w, ${retina.src} 2880w`} sizes="100vw" />
+    </picture>
+    <svg ref={overlay} className={css.query} aria-hidden="true" data-active="false" width="1" height="1">
+      <circle className={css.radius} />
+      {[0, 1, 2, 3, 4].map(i => <g key={i}>
+        <path />
+        {i === 0 && <circle className={css.halo} r="7" />}
+        <circle r={i === 0 ? 4 : 3.3} />
+      </g>)}
+      <circle className={css.halo} r="11" />
+      <circle className={css.core} r="5" />
+      <circle r="1.6" fill="white" stroke="none" />
+    </svg>
+    <span ref={ambient} className={css.ambient} aria-hidden="true" />
+  </LocalizedAnchor>;
 }

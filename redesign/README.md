@@ -29,7 +29,7 @@ Build in a separate checkout for each deployment. Keep that checkout, its depend
 Run `node redesign/nginx/render.mjs` to generate the port 80 server configuration for a local Next server on port 3000. Install all three files from `redesign/nginx/rendered` in the target Nginx instance's `/etc/nginx/conf.d` in place of the old site config. Run `nginx -t` before reloading. Use an upstream TLS terminator. To test on loopback, pass the two unprivileged ports as arguments, for example `node redesign/nginx/render.mjs 8080 3000`.
 
 ```sh
-SITE_URL=http://127.0.0.1:8080 TEST_NGINX=1 node --test redesign/test.mjs redesign/fieldPacing.test.mjs
+SITE_URL=http://127.0.0.1:8080 TEST_NGINX=1 node --test redesign/test.mjs redesign/fieldPoints.test.mjs
 ```
 
 Omit TEST_NGINX for a direct Next server. The tests check pre-rendered metadata, heading hierarchy, translations, Markdown responses, search results and legacy redirects.
@@ -38,9 +38,11 @@ For local preview updates, set `MILVUS_BUILD_SLOT=blue` or `green` on both the b
 
 ## Browser checks and artwork
 
-Run `SITE_URL=http://127.0.0.1:3000 node --test redesign/browser.test.mjs` against a running local server. Set `CHROMIUM_PATH` to use an existing Chromium binary. The tests exercise keyboard input, copied code, blog filters and mobile navigation.
+Run `SITE_URL=http://127.0.0.1:3000 node --test redesign/browser.test.mjs` against a running local server. Set `CHROMIUM_PATH` to use an existing Chromium binary. The tests exercise keyboard input, architecture controls, blog filters and mobile navigation.
 
-The home page reuses the original site's localized headline, quickstart link (server section) and managed Milvus signup button. The introduction in `src/site/homeCopy.ts` describes fast vector search for generative AI applications. The page title and summary in `src/site/releaseCopy.ts` describe the product and the current release for search results, social previews and structured data.
+The homepage uses the 13 translations in `src/site/homeCopy.ts`. The hero links to Cloud signup, the installation overview and three search guides. The page title combines the Milvus brand with the localized H1. Search metadata, social previews and the WebPage schema share this title. Keep the release version in the summary and SoftwareApplication schema. The three capabilities shown next to customer stories also supply the software feature list.
+
+The managed Cloud offer must match the signup destination. Simplified Chinese links to the [China site](https://docs.zilliz.com.cn/docs/free-trials). Other locales link to the [international site](https://docs.zilliz.com/docs/register-with-zilliz-cloud). Check each site’s work email requirements, currency and trial period when updating the offer.
 
 The homepage announcement bar reads `headlines` from `src/blogs/homepage/index.json` at build time. Matching links in `src/blogs/localization/homepage/{lang}/index.json` supply translated labels and tags. Removing an event from the main feed retires it in all languages on the next build. The Zilliz Cloud offer always appears first, followed by active events in feed order and the release link. Items rotate every eight seconds unless the visitor prefers reduced motion, hovers over the bar or focuses a link or control.
 
@@ -50,17 +52,11 @@ The API reference language selector uses a cached index of the published SDK and
 
 The three links in `#demos` open the hosted Milvus demos. Their illustrations are static, and the external apps only load on click.
 
-The interactive demo in `#playground` uses a deterministic 96-point example. The browser calculates squared L2 distances locally. The equivalent Python example connects to a running Milvus Standalone server on port 19530 and upserts into the dedicated `milvus_search_lab` collection. Equal-distance neighbors can appear in a different order.
+The architecture diagram illustrates how each node pool can scale independently. Adding nodes changes the illustration locally. At four nodes, the control resets its pool to the initial size. The diagram shows shared object storage and external lake data. The customer stories link to the corresponding Zilliz case studies. The performance table sits directly before the managed Milvus offer.
 
-The Milvus 3.0 section uses the 13 translations in `src/site/releaseCopy.ts`. The six cards and the structured feature list share the order defined in `src/site/Inside.tsx`. The first five illustrations are schematic. The sparse search card shows the throughput range from the linked release article for SINDI versus MaxScore on four SPLADE datasets.
+The centered hero uses a WebP star field with a separate layer of moving lights. A few stars pulse while small lights travel along the same curves used to render the image. The Web Animations API interpolates transform and opacity without a per-frame script. The layer disappears during a query and is removed when the hero leaves the viewport, the document is hidden or reduced motion is enabled. The browser selects portrait artwork through 540 CSS pixels, tablet artwork through 1024 pixels and one of two landscape resolutions on larger screens. The SVG overlay connects the pointer to the five closest indexed stars in screen pixels. It updates only on pointer input, disappears over the copy and on exit, and stays hidden on touch. Reduced motion disables the fade and radius transitions. The exposed background links to localized Cloud signup and has its own campaign name.
 
-The examples describe separate workflows. External collections require Storage V3 and a refresh when the source changes. Search aggregation summarizes retained candidates. Adding BM25 to existing data requires Storage V3, an analyzer-enabled VARCHAR field and both schema and storage version compaction. Snapshots restore to a new collection in the same cluster. SINDI is the default for sparse inner product search. Check these claims and the version-specific copy when changing the docs series.
-
-The hero uses a grayscale WebGL point cloud with 9,296 surface points. The shader fades the back face and areas where the projected points crowd together. A blue query particle follows the pointer to highlight nearby vectors while hovering over the illustration. It disappears when the pointer leaves and stays hidden on touchscreens. Click or tap anywhere on the illustration, or focus the link and press Enter, to open the localized Cloud signup page. The managed Milvus button previews a query on hover or keyboard focus. Each Cloud entry has a separate campaign name. The GPU fades links to a sample of 168 moving points by projected distance and orientation. This is a visual illustration. The interactive demo below the hero performs the actual nearest-neighbor search. The animation runs continuously while visible. Rendering stops when the tab or the illustration is out of view. Reduced motion, data saving and browsers without WebGL default to the static poster.
-
-At viewport widths up to 800 CSS pixels, the poster uses only the 480 and 800 pixel sources. Playback targets 30 fps at rest and 60 fps during pointer movement or a tap wave. If the last 30 frames exceed their time budget by over 30%, the renderer samples alternate points and reduces each canvas dimension to 75%. It retries full detail after ten smooth windows, increasing the delay on repeated drops. Run `node --test redesign/fieldPacing.test.mjs` to check the timing logic without a browser.
-
-Each WebP poster is rendered at its own resolution from the first WebGL frame. Static imports give each image a content hash so the browser fetches updated artwork. After changing the shape, particle size or colors in `src/site/fieldMotion.ts`, run `node redesign/scripts/render-field.mjs` before restarting development or building the site. This offline step requires Chromium with WebGL and uses the same `CHROMIUM_PATH` setting as the browser tests.
+The image generator and overlay share the deterministic coordinates in `src/site/fieldPoints.mjs`. Run `node --test redesign/fieldPoints.test.mjs` from the repository root to check the nearest-neighbor search. After changing the star layout or palette, run `node redesign/scripts/render-field.mjs` and include the regenerated WebP files. This offline step uses the same Chromium and `CHROMIUM_PATH` setting as the browser tests.
 
 ## Content and languages
 

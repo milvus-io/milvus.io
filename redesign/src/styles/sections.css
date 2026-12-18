@@ -76,8 +76,8 @@
 }
 
 :where([data-section="community"], [data-section="milvus-demos"], [data-section="404"]) :is(a, button)[class*="contained"] {
-  background-color: var(--section-ink);
-  border-color: var(--section-ink);
+  background-color: var(--mv-action);
+  border-color: var(--mv-action);
 }
 
 [dir="rtl"] .section-heading,

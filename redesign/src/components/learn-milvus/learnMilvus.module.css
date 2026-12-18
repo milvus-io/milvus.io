@@ -1,5 +1,3 @@
-/* ===== Learn Milvus — Light Theme ===== */
-
 /* Keep plot coordinates consistent when the surrounding text is right-to-left. */
 .playground svg,
 .ivfLab svg,
@@ -37,7 +35,7 @@
   padding-inline-end: 46px;
   border: 1px solid var(--section-line);
   border-radius: var(--section-radius);
-  background: #fff;
+  background: var(--mv-panel);
   color: var(--section-ink);
   text-decoration: none;
   transition: background .18s ease, border-color .18s ease;
@@ -157,7 +155,7 @@
 .metricBtn {
   flex: 1;
   padding: 12px 16px;
-  background: #ffffff;
+  background: var(--mv-panel);
   border: 1px solid var(--section-line);
   border-radius: var(--section-radius);
   color: var(--section-text);
@@ -194,7 +192,7 @@
 
 /* ===== Stats Panel ===== */
 .statsPanel {
-  background: #ffffff;
+  background: var(--mv-panel);
   border: 1px solid var(--section-line);
   border-radius: var(--section-radius);
   padding: 20px;
@@ -279,7 +277,7 @@
 
 /* ===== Metric Info ===== */
 .metricInfo {
-  background: #ffffff;
+  background: var(--mv-panel);
   border: 1px solid var(--section-line);
   border-radius: var(--section-radius);
   padding: 20px;
@@ -309,7 +307,7 @@
   display: flex;
   gap: 24px;
   align-items: flex-start;
-  background: #ffffff;
+  background: var(--mv-panel);
   border: 1px solid var(--section-line);
   border-radius: var(--section-radius);
   padding: 18px 20px;
@@ -432,7 +430,7 @@
 }
 
 .ivfSide {
-  background: #ffffff;
+  background: var(--mv-panel);
   border: 1px solid var(--section-line);
   border-radius: var(--section-radius);
   padding: 18px;
@@ -495,7 +493,7 @@
 }
 
 .explainer {
-  background: #ffffff;
+  background: var(--mv-panel);
   border: 1px solid var(--section-line);
   border-radius: var(--section-radius);
   padding: 22px 24px;
@@ -597,7 +595,7 @@
 }
 
 .hnswCanvasWrap {
-  background: #ffffff;
+  background: var(--mv-panel);
   border: 1px solid var(--section-line);
   border-radius: var(--section-radius);
   padding: 14px;
@@ -617,7 +615,7 @@
 }
 
 .hnswStepCard {
-  background: #ffffff;
+  background: var(--mv-panel);
   border: 1px solid var(--section-line);
   border-radius: var(--section-radius);
   padding: 16px 18px;
@@ -668,7 +666,7 @@
 .hnswLayerBarTrack {
   flex: 1;
   height: 8px;
-  background: #eaeef2;
+  background: var(--mv-track);
   border-radius: 4px;
   overflow: hidden;
 }
@@ -695,7 +693,7 @@
 }
 
 .diskannMemoryCard {
-  background: #ffffff;
+  background: var(--mv-panel);
   border: 1px solid var(--section-line);
   border-radius: var(--section-radius);
   padding: 18px 22px;
@@ -754,13 +752,13 @@
 
 .memoryTagRam {
   background: rgba(34, 139, 34, 0.1);
-  color: #228b22;
+  color: var(--mv-success, #228b22);
   border: 1px solid rgba(34, 139, 34, 0.25);
 }
 
 .memoryTagDisk {
   background: rgba(220, 53, 69, 0.1);
-  color: #dc3545;
+  color: var(--color-warning);
   border: 1px solid rgba(220, 53, 69, 0.25);
 }
 
@@ -777,7 +775,7 @@
 
 .memoryBarTrack {
   height: 14px;
-  background: #eaeef2;
+  background: var(--mv-track);
   border-radius: 7px;
   overflow: hidden;
 }
@@ -863,11 +861,11 @@
 }
 
 .diskannCostLabelRam {
-  color: #228b22;
+  color: var(--mv-success, #228b22);
 }
 
 .diskannCostLabelDisk {
-  color: #dc3545;
+  color: var(--color-warning);
 }
 
 .diskannCostValue {
@@ -911,7 +909,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  background: #ffffff;
+  background: var(--mv-panel);
   border: 1px solid var(--section-line);
   border-radius: var(--section-radius);
   padding: 14px 18px;
@@ -963,7 +961,7 @@
 }
 
 .tradeoffChartWrap {
-  background: #ffffff;
+  background: var(--mv-panel);
   border: 1px solid var(--section-line);
   border-radius: var(--section-radius);
   padding: 18px 22px;
@@ -1044,7 +1042,7 @@
 }
 
 .tradeoffCard {
-  background: #ffffff;
+  background: var(--mv-panel);
   border: 1px solid var(--section-line);
   border-top: 3px solid var(--section-line);
   border-radius: var(--section-radius);
@@ -1143,11 +1141,11 @@
 }
 
 .rowLabelGood {
-  color: #228b22;
+  color: var(--mv-success, #228b22);
 }
 
 .rowLabelBad {
-  color: #dc3545;
+  color: var(--color-warning);
 }
 
 /* ===== Responsive ===== */
@@ -1253,4 +1251,20 @@
 .takeaway a {
   color: var(--section-link);
   text-decoration: underline;
+}
+
+/* Recolor the D3 presentation attributes without redrawing the graph. */
+@media screen {
+  :global(html[data-theme="dark"]) :is(.playground, .ivfLab, .hnswExplorer, .diskannPage, .tradeoffChartWrap) svg {
+    & rect[fill="#f8fafc"] { fill: var(--mv-surface); }
+    & rect[fill="#ffffff"] { fill: var(--mv-panel); }
+    & rect[fill="#f0f9ff"] { fill: var(--mv-blue-soft); }
+    & [stroke="#e2e8f0"], & [stroke="#e9e9ed"] { stroke: var(--mv-border); }
+    & [stroke="#cbd5e1"], & [stroke="#d1d5db"] { stroke: #475d73; }
+    & [stroke="#191919"] { stroke: var(--mv-ink); }
+    & [fill="#cbd5e1"] { fill: #7188a1; }
+    & text[fill="#191919"] { fill: var(--mv-ink); }
+    & text[fill="#667176"], & text[fill="#4c5a67"] { fill: var(--mv-body); }
+    & text[fill="#00a1ea"] { fill: var(--mv-blue); }
+  }
 }

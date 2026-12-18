@@ -40,7 +40,7 @@
 
 a.row:hover,
 button.row:hover {
-  background: #edf3f7;
+  background: var(--mv-code-bg);
   color: var(--docs-ink);
 }
 

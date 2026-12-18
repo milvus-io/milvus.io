@@ -1,6 +1,7 @@
 .outerContainer {
+  --color-primary: var(--mv-button);
   min-height: 70vh;
-  background: linear-gradient(var(--section-wash) 0 305px, #fff 305px);
+  background: linear-gradient(var(--section-wash) 0 305px, var(--mv-bg) 305px);
 }
 
 .pageContainer {
@@ -52,4 +53,14 @@
   color: var(--section-text);
   font-size: .9375rem;
   line-height: 1.5;
+}
+
+@media screen {
+  :global(html[data-theme="dark"]) .outerContainer [class*="floatBordContainer"] {
+    background-color: var(--mv-header-bg);
+    border-color: var(--mv-border);
+  }
+  :global(html[data-theme="dark"]) .outerContainer [class*="whiteBtn"] img {
+    filter: invert(1);
+  }
 }

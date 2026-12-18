@@ -5,7 +5,7 @@
   inset-inline-start: 12px;
   padding: 10px 16px;
   border-radius: 6px;
-  background: var(--mv-ink);
+  background: var(--mv-action);
   color: white;
   font-size: 15px;
 }

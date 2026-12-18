@@ -1,7 +1,7 @@
 .docLayoutContainer {
   --docs-ink: var(--mv-ink);
   --docs-body: var(--mv-body);
-  --docs-muted: #5e7588;
+  --docs-muted: var(--mv-muted);
   --docs-link: var(--mv-blue);
   --docs-accent: var(--mv-accent);
   --docs-line: var(--mv-border);
@@ -44,7 +44,7 @@
 
 .docLayoutContainer p:has(> img[alt="DeepL"]) {
   opacity: 1;
-  color: #51697b;
+  color: var(--mv-muted);
   font-size: 12px;
 }
 
@@ -73,7 +73,7 @@
 .openSidebar:hover,
 .mobileToggle:hover {
   border-color: var(--docs-line);
-  background: #fff;
+  background: var(--mv-panel);
   color: var(--docs-link);
 }
 
@@ -105,7 +105,7 @@
     min-height: var(--docs-mobile-bar);
     padding-inline: 15px 22px;
     border-bottom: 1px solid var(--docs-line);
-    background: #fff;
+    background: var(--mv-panel);
   }
 
   .mobileToggle {
@@ -125,7 +125,7 @@
     inset-inline: 0;
     padding: 10px 20px 20px;
     max-height: min(65dvh, calc(100dvh - var(--docs-header) - var(--docs-mobile-bar)));
-    background: white;
+    background: var(--mv-panel);
     overflow: auto;
     overscroll-behavior: contain;
     border-top: 1px solid var(--docs-line);

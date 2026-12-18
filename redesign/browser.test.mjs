@@ -22,6 +22,71 @@ test('Milvus site interactions', async t => {
     await page.evaluate(() => document.fonts.ready);
   };
 
+  await t.test('Theme follows the system until overridden, persists and syncs between tabs', async () => {
+    const themed = await browser.newContext({ baseURL, colorScheme: 'dark' });
+    try {
+      await themed.addCookies([{ url: baseURL, name: 'CookieConsent', value: 'false' }]);
+      const home = await themed.newPage();
+      const docs = await themed.newPage();
+      const select = async name => {
+        await home.getByRole('button', { name: 'Theme', exact: true }).click();
+        await home.locator('#theme-options').getByRole('button', { name, exact: true }).click();
+      };
+      const background = (tab, dark) => expect(tab.locator('body')).toHaveCSS('background-color',
+        dark ? 'rgb(11, 17, 26)' : 'rgb(255, 255, 255)');
+      const demoSchemes = () => home.locator('#demos img').evaluateAll(images =>
+        images.map(image => getComputedStyle(image).colorScheme));
+      await home.goto('/');
+      await background(home, true);
+      await home.emulateMedia({ colorScheme: 'light' });
+      await background(home, false);
+      await docs.goto('/docs/zh/quickstart.md');
+      await select('Light');
+      await background(docs, false);
+      await home.emulateMedia({ colorScheme: 'dark' });
+      assert.deepEqual(await demoSchemes(), ['light', 'light', 'light']);
+      await home.emulateMedia({ colorScheme: 'light' });
+      await select('Dark');
+      await background(home, true);
+      assert.deepEqual(await demoSchemes(), ['dark', 'dark', 'dark']);
+      await home.reload();
+      await background(home, true);
+      await docs.emulateMedia({ colorScheme: 'light' });
+      await background(docs, true);
+      await docs.reload();
+      await background(docs, true);
+      await expect(docs.locator('.mv-theme > button')).toHaveAccessibleName('主题');
+      await select('System');
+      await background(home, false);
+      await background(docs, false);
+      await expect.poll(() => home.evaluate(() => localStorage.getItem('milvus-theme'))).toBeNull();
+      await home.emulateMedia({ colorScheme: 'dark' });
+      await background(home, true);
+    } finally {
+      await themed.close();
+    }
+  });
+
+  await t.test('The theme is set before hydration, including when browser storage is blocked', async () => {
+    const tab = await browser.newPage({ baseURL, colorScheme: 'dark', viewport: { width: 320, height: 760 } });
+    try {
+      await tab.addInitScript(() => Object.defineProperty(window, 'localStorage', {
+        get() { throw new DOMException('Blocked', 'SecurityError'); },
+      }));
+      await tab.route('**/*.js*', route => route.abort());
+      await tab.goto('/blog', { waitUntil: 'domcontentloaded' });
+      await expect(tab.locator('html')).toHaveAttribute('data-theme', 'dark');
+      await tab.unroute('**/*.js*');
+      await tab.reload();
+      await tab.locator('.mv-theme > button').press('Enter');
+      await tab.locator('#theme-options').getByRole('button', { name: 'Light' }).click();
+      await expect(tab.locator('html')).toHaveAttribute('data-theme', 'light');
+      await expect(tab.locator('.mv-theme > button')).toBeFocused();
+    } finally {
+      await tab.close();
+    }
+  });
+
   await t.test('The hero keeps the copy centered in both motion modes', async () => {
     for (const reducedMotion of ['reduce', 'no-preference']) {
       await page.emulateMedia({ reducedMotion });
@@ -40,33 +105,46 @@ test('Milvus site interactions', async t => {
     }
   });
 
-  await t.test('Ambient lights move on their own and stop offscreen or on reduced motion', async () => {
+  await t.test('Idle search follows fixed nodes, yields to hover and stops offscreen or with reduced motion', async () => {
     await page.mouse.move(0, 0);
     await open('/');
     const field = page.locator('[data-utm-campaign="milvus_homepage_vector"]');
-    const lights = field.locator('i');
-    const first = lights.first();
-    await expect(first).toBeAttached();
-    const position = () => first.evaluate(el => getComputedStyle(el).transform);
-    const start = await position();
-    await expect.poll(position).not.toBe(start);
-    const desktop = await lights.count();
-    await field.hover({ position: { x: 120, y: 250 } });
     const layer = field.locator('span[aria-hidden="true"]');
-    await expect(layer).toHaveCSS('opacity', '0');
+    const marker = field.locator('svg[data-active]');
+    const trail = field.locator('svg').first();
+    const positions = () => trail.locator('g').evaluateAll(nodes => nodes.map(node => node.getAttribute('transform')));
+    await expect(layer).toHaveAttribute('data-idle', 'true', { timeout: 6500 });
+    const start = await positions();
+    assert.ok(start.filter(Boolean).length > 1);
+    await expect.poll(() => trail.locator('circle').evaluateAll(nodes =>
+      nodes.some(node => Number(getComputedStyle(node).opacity) > .25))).toBe(true);
+    assert.deepEqual(await positions(), start);
+    await field.hover({ position: { x: 120, y: 250 } });
+    await expect(layer).not.toHaveAttribute('data-idle', 'true');
+    await expect(marker).toHaveAttribute('data-active', 'true');
+    await field.hover({ position: { x: 163, y: 250 } });
+    await expect(marker).toHaveAttribute('data-active', 'true');
+    const markerBox = await marker.boundingBox();
+    assert.ok(Math.abs(markerBox.x - (await field.boundingBox()).x - 163) < 1);
+    await expect(marker.locator('g').last()).toHaveCSS('opacity', '1');
+    await expect(trail.locator('circle').first()).toHaveCSS('opacity', '0');
     await page.locator('h1').hover();
-    await expect(layer).toHaveCSS('opacity', '1');
+    await expect(marker).toBeHidden();
     await page.evaluate(() => window.scrollTo({ top: 1600, behavior: 'instant' }));
-    await expect(lights).toHaveCount(0);
+    await expect.poll(() => layer.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await expect(lights).toHaveCount(desktop);
     try {
       await page.setViewportSize({ width: 390, height: 844 });
-      await expect.poll(() => lights.count()).toBeLessThan(desktop);
-      await expect(first).toBeAttached();
+      // Stay on the hero for longer than the desktop idle delay.
+      await page.waitForTimeout(3000);
+      await expect(layer).not.toHaveAttribute('data-idle', 'true');
+      await expect(marker).toBeHidden();
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      await expect(lights).toHaveCount(0);
-      await expect(field.locator('img')).toBeVisible();
+      await expect(marker).toBeHidden();
+      await field.hover({ position: { x: 9, y: 210 } });
+      await expect(marker).toHaveAttribute('data-active', 'true');
+      await expect(marker.locator('g')).toHaveCount(5);
+      assert.equal(await layer.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
     } finally {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -134,7 +212,7 @@ test('Milvus site interactions', async t => {
     }
   });
 
-  await t.test('Hero highlights five neighbors only on hover and one click, tap or Enter opens localized Cloud', async () => {
+  await t.test('Hero follows the pointer and one click, tap or Enter opens localized Cloud', async () => {
     for (const touch of [false, true]) {
       const tab = await browser.newPage({
         baseURL, hasTouch: touch, isMobile: touch, reducedMotion: touch ? 'reduce' : 'no-preference',
@@ -628,7 +706,7 @@ test('Milvus site interactions', async t => {
     const menu = page.locator('.mv-burger');
     await menu.click();
     await expect(panel).toBeHidden();
-    await page.locator('.mv-actions .mv-dropdown button').click();
+    await page.locator('.mv-actions .mv-dropdown:has(.mv-langs) > button').click();
     await expect(page.locator('.mv-nav')).toBeHidden();
     await expect(page.locator('.mv-langs')).toBeVisible();
     await page.keyboard.press('Escape');

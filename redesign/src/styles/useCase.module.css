@@ -45,9 +45,9 @@
   align-items: center;
   gap: 8px;
   padding: 8px 14px;
-  border: 1px solid var(--section-ink);
+  border: 1px solid var(--mv-action);
   border-radius: 6px;
-  background: var(--section-ink);
+  background: var(--mv-action);
   color: #fff;
   font-size: .875rem;
   font-weight: 550;

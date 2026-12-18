@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { stars, nearest } from './src/site/fieldPoints.mjs';
+import { stars, nearest, searchPath } from './src/site/fieldPoints.mjs';
 
 test('The image renderer and browser can reproduce the same indexed stars', () => {
   for (const compact of [false, true]) {
@@ -21,5 +21,23 @@ test('The five results match a full sort in display pixels, including at the fie
         .sort((a, b) => a.distance - b.distance).slice(0, 5);
       assert.deepEqual(nearest(points, x, y, width, height), expected);
     }
+  }
+});
+
+test('The search trace follows fixed local edges and gets closer at every hop', () => {
+  for (const [width, height] of [[1440, 648], [1366, 550], [768, 530], [390, 460]]) {
+    const points = stars(width <= 540);
+    const original = structuredClone(points);
+    for (const [x, y] of [[width * .11, height * .61], [width * .89, height * .39], [1, 1]]) {
+      const path = searchPath(points, x, y, width, height);
+      assert.ok(path.length >= 2 && path.length <= 6);
+      for (const [i, node] of path.slice(1).entries()) {
+        const prev = path[i];
+        const neighbors = nearest(points, prev.x, prev.y, width, height, 6);
+        assert.ok(neighbors.some(p => p.x === node.x && p.y === node.y));
+        assert.ok(Math.hypot(node.x - x, node.y - y) < Math.hypot(prev.x - x, prev.y - y));
+      }
+    }
+    assert.deepEqual(points, original);
   }
 });

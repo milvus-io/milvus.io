@@ -32,7 +32,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: #cad9e3 transparent;
+  scrollbar-color: var(--mv-border) transparent;
   padding-inline-end: 5px;
 }
 
@@ -56,13 +56,13 @@
     min-height: 120px;
     overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: #cad9e3 transparent;
+    scrollbar-color: var(--mv-border) transparent;
   }
 }
 
 .contentSection :global(.doc-style) {
   --block-margin: 1.3em;
-  --code-bg-color: #edf3f7;
+  --code-bg-color: var(--mv-code-bg);
   --note-bg-color: #eff8fb;
   --color-black1: var(--docs-ink);
 
@@ -167,7 +167,7 @@
 .contentSection :global(.doc-style) :not(pre) > code {
   max-width: 100%;
   padding-inline: 0.32em;
-  color: #125471;
+  color: var(--mv-code);
   font-weight: 500;
 }
 

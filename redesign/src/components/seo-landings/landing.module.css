@@ -61,7 +61,7 @@
   padding: 8px 12px;
   border: 1px solid var(--section-line);
   border-radius: var(--section-radius);
-  background: #fff;
+  background: var(--mv-panel);
   transform: translateY(-150%);
 }
 
@@ -144,9 +144,9 @@
   justify-content: center;
   min-height: 42px;
   padding: 9px 14px;
-  border: 1px solid var(--section-ink);
+  border: 1px solid var(--mv-action);
   border-radius: 6px;
-  background: var(--section-ink);
+  background: var(--mv-action);
   color: #fff;
   font-size: .875rem;
   font-weight: 550;
@@ -160,7 +160,7 @@
 
 .page :global(.button.secondary) {
   border-color: var(--section-line);
-  background: #fff;
+  background: var(--mv-panel);
   color: var(--section-link);
 }
 
@@ -173,7 +173,7 @@
   padding: 12px;
   border: 1px solid var(--section-line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--mv-panel);
 }
 
 .page :global(.hero-art img) {
@@ -206,7 +206,7 @@
   padding: 4px 8px;
   border: 1px solid var(--section-line);
   border-radius: 5px;
-  background: #fff;
+  background: var(--mv-panel);
   color: var(--section-text);
   font-size: .75rem;
   line-height: 1.4;
@@ -237,7 +237,7 @@
   inset-block-start: var(--site-header, 72px);
   z-index: 10;
   border-bottom: 1px solid var(--section-line);
-  background: #fff;
+  background: var(--mv-panel);
 }
 
 .page :global(.section-nav .wrap) {
@@ -319,7 +319,7 @@
   padding: clamp(18px, 3vw, 25px);
   border: 1px solid var(--section-line);
   border-radius: var(--section-radius);
-  background: #fff;
+  background: var(--mv-panel);
 }
 
 .page :global(.feature p),
@@ -391,7 +391,7 @@
   padding: clamp(16px, 3vw, 25px);
   border: 1px solid var(--section-line);
   border-radius: var(--section-radius);
-  background: #fff;
+  background: var(--mv-panel);
 }
 
 .page :global(.bench figcaption),
@@ -470,7 +470,7 @@
   margin-top: 22px;
   border: 1px solid var(--section-line);
   border-radius: var(--section-radius);
-  background: #fff;
+  background: var(--mv-panel);
 }
 
 .page :global(table) {
@@ -518,7 +518,7 @@
   margin-top: 20px;
   border: 1px solid #17364f;
   border-radius: var(--section-radius);
-  background: var(--section-ink);
+  background: var(--mv-action);
   color: #e5f0f9;
   font: .875rem/1.65 "Geist Mono", ui-monospace, monospace;
 }
@@ -616,7 +616,7 @@
   gap: 14px;
   padding: clamp(18px, 3vw, 28px);
   border-radius: var(--section-radius);
-  background: var(--section-ink);
+  background: var(--mv-action);
   color: #e5f0f9;
 }
 

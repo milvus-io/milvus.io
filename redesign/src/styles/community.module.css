@@ -14,7 +14,7 @@
   min-width: 0;
   border: 1px solid #15354e;
   border-radius: 10px;
-  background: var(--section-ink);
+  background: var(--mv-action);
   color: #fff;
 }
 
@@ -80,7 +80,7 @@
   padding: 15px 18px;
   border: 1px solid var(--section-line);
   border-radius: var(--section-radius);
-  background: #fff;
+  background: var(--mv-panel);
 }
 
 .mediaWrapper li > img {

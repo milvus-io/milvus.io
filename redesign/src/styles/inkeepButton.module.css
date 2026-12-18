@@ -41,7 +41,7 @@
     border-radius: 999px;
     background: var(--mv-blue-soft);
     color: var(--mv-blue);
-    border: 1px solid #b9dff2;
+    border: 1px solid var(--mv-blue-line);
     box-shadow: none;
     margin-inline-end: 2px;
     font-size: 12px;
@@ -50,7 +50,7 @@
     flex-shrink: 0;
   }
   :global(.mv-header .mv-actions) .inkeepChatButton:hover {
-    background: #daf1ff;
+    background: var(--mv-blue-soft);
     color: var(--mv-blue-hover);
     border-color: #93cce9;
   }

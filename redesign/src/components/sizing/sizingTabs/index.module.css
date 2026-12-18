@@ -5,7 +5,7 @@
   padding: 4px;
   border: 1px solid var(--section-line);
   border-radius: var(--section-radius);
-  background: #fff;
+  background: var(--mv-panel);
 }
 
 .tab {
@@ -26,7 +26,7 @@
 }
 
 .tabActive {
-  border-color: #bfdeec;
+  border-color: var(--mv-blue-line);
   background: var(--section-blue-wash);
   color: var(--section-link);
 }
@@ -35,8 +35,8 @@
   margin-inline-start: 6px;
   padding: 2px 5px;
   border-radius: 4px;
-  background: #d9f2fc;
-  color: #005c80;
+  background: var(--mv-blue-soft);
+  color: var(--mv-blue-hover);
   font-size: .68rem;
 }
 

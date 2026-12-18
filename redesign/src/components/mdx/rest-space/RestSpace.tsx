@@ -1399,7 +1399,7 @@ export const RestSpecs = props => {
                       ) && (
                         <span
                           style={{
-                            color: 'rgb(74, 83, 104)',
+                            color: 'var(--mv-body)',
                             fontSize: '0.8rem',
                             fontFamily: 'Geist Mono, monospace',
                           }}

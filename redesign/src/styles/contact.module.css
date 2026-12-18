@@ -19,7 +19,7 @@
   padding: clamp(18px, 4vw, 40px);
   border: 1px solid var(--section-line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--mv-panel);
   box-shadow: 0 18px 48px #102f4810;
 }
 

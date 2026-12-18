@@ -50,7 +50,7 @@
         padding: 18px;
         border-radius: var(--section-radius);
         border: 1px solid var(--section-line);
-        background: #fff;
+        background: var(--mv-panel);
 
         .logoWrapper {
           display: block;
@@ -88,7 +88,7 @@
       padding: 10px;
       border: 1px solid var(--section-line);
       border-radius: 50%;
-      background-color: #fff;
+      background-color: var(--mv-panel);
 
       &:not(:disabled):hover {
         svg {
@@ -121,7 +121,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 30px;
-    background-color: #fff;
+    background-color: var(--mv-panel);
     border-radius: var(--section-radius);
 
     @media (--phone) {

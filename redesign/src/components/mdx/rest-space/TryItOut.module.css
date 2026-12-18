@@ -1,6 +1,6 @@
 .container {
   margin-top: 1.5rem;
-  border: 2px solid rgba(223, 225, 236, 0.7);
+  border: 2px solid var(--mv-border);
   border-radius: 10px;
   padding: 1.5rem;
 }
@@ -23,7 +23,7 @@
   font-family: 'Geist Mono', monospace;
   font-size: 0.85rem;
   font-weight: 600;
-  color: rgb(74, 83, 104);
+  color: var(--mv-body);
   min-width: 80px;
 }
 
@@ -33,11 +33,11 @@
   font-family: 'Geist Mono', monospace;
   font-size: 0.85rem;
   padding: 0.4rem 0.6rem;
-  border: 1px solid rgba(223, 225, 236, 0.9);
+  border: 1px solid var(--mv-border);
   border-radius: 6px;
   outline: none;
   transition: border-color 0.2s;
-  background: #fff;
+  background: var(--mv-panel);
   color: var(--color-text-primary);
 }
 
@@ -46,11 +46,11 @@
 }
 
 .editorWrapper {
-  border: 1px solid rgba(223, 225, 236, 0.9);
+  border: 1px solid var(--mv-border);
   border-radius: 6px;
   overflow: auto;
   max-height: 400px;
-  background: #fafafa;
+  background: var(--mv-surface);
 }
 
 .editorWrapper textarea,
@@ -95,16 +95,16 @@
   font-size: 0.85rem;
   font-weight: 600;
   padding: 0.5rem 1.25rem;
-  border: 1px solid rgba(223, 225, 236, 0.9);
+  border: 1px solid var(--mv-border);
   border-radius: 6px;
   cursor: pointer;
-  background: #fff;
-  color: rgb(74, 83, 104);
+  background: var(--mv-panel);
+  color: var(--mv-body);
   transition: background 0.2s;
 }
 
 .resetButton:hover {
-  background: rgb(240, 244, 249);
+  background: var(--mv-blue-soft);
 }
 
 .responseSection {
@@ -139,13 +139,13 @@
 .timeBadge {
   font-family: 'Geist Mono', monospace;
   font-size: 0.8rem;
-  color: rgb(74, 83, 104);
+  color: var(--mv-body);
 }
 
 .corsHint {
   margin-top: 1rem;
   font-size: 0.82rem;
-  color: rgb(74, 83, 104);
+  color: var(--mv-body);
   background: rgb(255, 251, 235);
   border: 1px solid rgb(253, 230, 138);
   border-radius: 6px;
@@ -165,7 +165,7 @@
 
 .divider {
   border: none;
-  border-top: 1px solid rgba(223, 225, 236, 0.7);
+  border-top: 1px solid var(--mv-border);
   margin: 1rem 0;
 }
 
@@ -177,8 +177,8 @@
   border: 2px solid #026aca;
   border-radius: 6px;
   cursor: pointer;
-  background: #fff;
-  color: #026aca;
+  background: var(--mv-panel);
+  color: var(--mv-blue);
   transition: all 0.2s;
 }
 
@@ -202,4 +202,10 @@
     align-items: stretch;
     gap: 6px;
   }
+}
+
+@media screen {
+  :global(html[data-theme="dark"]) .statusSuccess { color: var(--mv-success); }
+  :global(html[data-theme="dark"]) :is(.statusError, .errorMessage) { color: var(--color-warning); }
+  :global(html[data-theme="dark"]) .corsHint { background: #342a19; border-color: #78562e; }
 }

@@ -5,7 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 const geometry = await readFile(new URL('../src/site/fieldPoints.mjs', import.meta.url), 'base64');
 
 async function render({ file, width, height, density, geometry }) {
-  const { stars, orbit } = await import('data:text/javascript;base64,' + geometry);
+  const { stars, nearest } = await import('data:text/javascript;base64,' + geometry);
   const canvas = document.createElement('canvas');
   const compact = file === 'compact';
   const tablet = file === 'tablet';
@@ -16,7 +16,6 @@ async function render({ file, width, height, density, geometry }) {
   const tau = 2 * Math.PI;
   let seed = 408;
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const normal = () => (random() + random() + random() + random() - 2) * 1.73;
   const clamp = v => Math.max(0, Math.min(1, v));
   function glow(x, y, rx, ry, color) {
     ctx.save();
@@ -47,35 +46,67 @@ async function render({ file, width, height, density, geometry }) {
   const ink = '#204e73';
   const scale = compact ? .72 : tablet ? .84 : 1;
   // Distant, unclustered stars.
-  for (let i = 0; i < (compact ? 1000 : 2750); i++) {
+  for (let i = 0; i < (compact ? 740 : 2000); i++) {
     dot(random() * width, random() * height, (.36 + .68 * random()) * scale,
       random() < .3 ? blue : ink, .15 + .34 * random());
   }
 
-  // Two inclined, slightly warped arms. Sample across each arm, then along
-  // a handful of its orbits to bring out the geometry of the point field.
+  // A lightly jittered sample of a folded surface. Mirror the projection,
+  // not the samples, so the two sides balance without repeating the dots.
+  const rows = compact ? 96 : 138;
+  const columns = compact ? 21 : 34;
   for (const side of [0, 1]) {
-    const position = (t, offset) => orbit(t, offset, side, compact, width, height);
-    for (let i = 0; i < (compact ? 1300 : 3600); i++) {
-      const t = random();
-      const [x, y] = position(t, normal() * (.012 + .095 * random() ** 2));
-      const weight = random() ** 3;
-      dot(x, y, scale * (.39 + 1.13 * weight), random() < .56 ? blue : ink,
-        (.19 + .44 * weight) * Math.sin(Math.PI * t));
-    }
-    for (const offset of [-.135, -.063, -.012, .009, .033, .098, .18]) {
-      ctx.strokeStyle = '#399eda30';
-      ctx.lineWidth = .7;
-      ctx.beginPath();
-      for (let j = 0; j <= 160; j++) ctx.lineTo(...position(j / 160, offset));
-      ctx.stroke();
-      for (let j = 0; j < 115; j++) {
-        const t = j / 115;
-        dot(...position(t, offset), scale * (.55 + random() * .45), blue, .5 * Math.sin(Math.PI * t));
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < columns; col++) {
+        const t = (row + random() * .45) / rows;
+        const s = 2 * (col + random() * .38) / columns - 1;
+        const phase = tau * (t - .047);
+        const depth = Math.sin(phase + 2.5 * s);
+        const u = .085 + .32 * (1 - t) ** 3.4 + .16 * t ** 6
+          + .084 * s + .017 * depth + .014 * Math.sin(5 * s + phase);
+        const scatter = .0007 + .046 * random() ** 5;
+        const noise = () => (random() + random() + random() - 1.5) * scatter;
+        const v = .06 + .95 * t + .05 * s * Math.cos(phase) + .048 * side + noise();
+        const x = (compact ? u * 1.03 - .033 : u) + noise();
+        const weight = random() ** 3;
+        const fade = Math.sin(Math.PI * t) * (1 - s ** 4);
+        dot((side ? 1 - x : x) * width, (side ? 1 - v : v) * height,
+          scale * (.56 + .83 * weight + .07 * depth), random() < .72 ? blue : ink,
+          (.32 + .4 * weight) * fade);
       }
     }
   }
-  for (const { x, y, weight } of stars(compact)) {
+
+  // Only draw short edges around a few neighborhoods of the searchable
+  // points. The same distance calculation drives the interactive overlay.
+  const points = stars(compact);
+  const limit = compact ? 54 : tablet ? 58 : 72;
+  for (const side of [0, 1]) {
+    const centers = compact ? [[.055, .32], [.045, .74]]
+      : [[.16, .24], [.064, .54], [.145, .77]];
+    for (const [u, v] of centers) {
+      const x = (side ? 1 - u : u) * width;
+      const y = (side ? 1 - v : v) * height;
+      const group = nearest(points, x, y, width, height);
+      for (const [i, a] of group.entries()) {
+        for (const b of group.slice(i + 1)) {
+          const distance = Math.hypot(a.x - b.x, a.y - b.y);
+          // Skip diagonals that bypass an intermediate point.
+          if (distance > limit || group.some(p =>
+            (p.x - a.x) * (p.x - b.x) + (p.y - a.y) * (p.y - b.y) < 0)) continue;
+          ctx.strokeStyle = '#008ed9';
+          ctx.lineWidth = .85;
+          ctx.globalAlpha = .39 - .2 * distance / limit;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+      }
+    }
+  }
+  for (const { x, y, weight } of points) {
     const px = x * width, py = y * height;
     const bright = weight > .9;
     if (bright) glow(px, py, 11, 12, '#3ebaff46');

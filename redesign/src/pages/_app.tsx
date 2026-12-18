@@ -17,6 +17,8 @@ import '../styles/common.css';
 import '../styles/site.css';
 import skipLink from '../styles/skipLink.module.css';
 import '../styles/sections.css';
+import '../styles/theme.css';
+import { themeScript } from '../site/ThemeMenu';
 import { SiteHeader, SiteFooter } from '../site/Navigation';
 import { splitRoute } from '../i18n/routes';
 import { getTextDirection } from '@/types/localization';
@@ -70,6 +72,7 @@ function MyApp({ Component, pageProps }) {
     >
       <StoreProvider key={locale}>
         <>
+          <script dangerouslySetInnerHTML={{ __html: themeScript }} />
           <Head>
             <link rel="describedby" href="https://milvus.io/llms.txt" type="text/plain" key="llms-txt" />
             <link rel="shortcut icon" href="/favicon.ico" />

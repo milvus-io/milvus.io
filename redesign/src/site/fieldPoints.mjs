@@ -11,28 +11,37 @@ export function stars(compact) {
   }));
 }
 
-export function nearest(points, x, y, width, height) {
+export function nearest(points, x, y, width, height, count = 5) {
   // Measure in CSS pixels so the search stays circular on every aspect ratio.
   const matches = [];
   for (const point of points) {
     const px = point.x * width;
     const py = point.y * height;
     const distance = (px - x) ** 2 + (py - y) ** 2;
-    if (matches.length === 5 && distance >= matches[4].distance) continue;
+    if (matches.length === count && distance >= matches[count - 1].distance) continue;
     let i = matches.length;
     while (i > 0 && distance < matches[i - 1].distance) i--;
     matches.splice(i, 0, { x: px, y: py, distance });
-    if (matches.length > 5) matches.pop();
+    if (matches.length > count) matches.pop();
   }
   return matches;
 }
 
-// Shared by the offline star field and the browser’s orbiting lights.
-export function orbit(t, offset, side, compact, width, height) {
-  const a = t * 2.35 - 1.15;
-  const u = .425 - (.308 + offset) * Math.cos(a) - .11 * a;
-  const v = .55 + .39 * Math.sin(a) + .08 * a - offset * Math.sin(a) * 1.3 + .048 * side;
-  const x = (compact ? u * 1.52 - .18 : u) * width;
-  const y = v * height;
-  return side ? [width - x, height - y] : [x, y];
+// Greedy walk on a fixed five-neighbor graph. Look up edges only for visited
+// nodes. The final top five are ranked exactly, even if the walk hits a local minimum.
+export function searchPath(points, x, y, width, height) {
+  const step = Math.min(height / 4, 175);
+  const entryY = y + (y < height / 2 ? step : -step);
+  let [current] = nearest(points, x, entryY, width, height);
+  const path = [current];
+  const score = p => (p.x - x) ** 2 + (p.y - y) ** 2;
+  while (path.length < 6) {
+    // The first result is the node itself.
+    const neighbors = nearest(points, current.x, current.y, width, height, 6);
+    const next = neighbors.reduce((best, p) => score(p) < score(best) ? p : best);
+    if (score(next) >= score(current)) break;
+    path.push(next);
+    current = next;
+  }
+  return path;
 }

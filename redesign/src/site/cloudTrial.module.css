@@ -18,7 +18,7 @@
 @media (max-width: 540px) {
   .hero .button { min-height: 44px; padding-inline: 12px; font-size: 13px; }
 }
-@media (max-width: 480px) {
+@media (max-width: 540px) {
   .header { display: none; }
   .menu { display: block; margin-top: 6px; }
 }
@@ -30,7 +30,7 @@
 }
 .header .speed {
   left: auto; inset-inline-end: 0; translate: none;
-  padding: 5px 10px; background: white; border: 1px solid var(--mv-border);
+  padding: 5px 10px; background: var(--mv-panel); border: 1px solid var(--mv-border);
   border-radius: 7px; box-shadow: 0 4px 12px #0c1b3010;
 }
 .speed > strong { color: var(--mv-blue-hover); font-weight: 700; font-size: 13px; }

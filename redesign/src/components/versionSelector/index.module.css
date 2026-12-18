@@ -47,7 +47,7 @@
   padding: 3px 8px;
   border: 1px solid var(--docs-line);
   border-radius: 6px;
-  background: #fff;
+  background: var(--mv-panel);
   color: var(--docs-ink);
   font: 500 12px/1.4 'Geist Mono', monospace;
   cursor: pointer;
@@ -88,7 +88,7 @@
   list-style: none;
   border: 1px solid var(--docs-line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--mv-panel);
   box-shadow: 0 8px 24px rgb(9 28 49 / 12%);
 }
 

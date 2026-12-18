@@ -30,7 +30,7 @@
   color: var(--mv-body);
   font-size: 14px;
 }
-.datasets { border-radius: 9px; padding: 4px; gap: 3px; background: #e9eef4; }
+.datasets { border-radius: 9px; padding: 4px; gap: 3px; background: var(--mv-track); }
 .datasets button {
   padding: 7px 15px;
   font-weight: 530;
@@ -40,7 +40,7 @@
 .datasets button:hover { color: var(--mv-ink); }
 .datasets button[aria-pressed=true] {
   color: var(--mv-blue-hover);
-  background: white;
+  background: var(--mv-panel);
   box-shadow: 0 1px 4px #17345118;
 }
 .status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
@@ -65,7 +65,7 @@
 .results .signup { width: fit-content; min-height: 40px; font-size: 13px; gap: 2px; }
 .signup bdi { color: var(--mv-ink); font-size: 16px; font-weight: 580; margin-inline-end: 6px; }
 .throughput { justify-content: flex-end; font-weight: 580; }
-.throughput span { flex: 1; margin-inline: 12px; border-radius: 2px; background: #e6ecf2; }
+.throughput span { flex: 1; margin-inline: 12px; border-radius: 2px; background: var(--mv-track); }
 .throughput i { display: block; height: 8px; background: #98acbf; border-radius: inherit; }
 .throughput bdi { min-width: 7ch; }
 .results tbody tr:first-child i { background: var(--mv-brand); }

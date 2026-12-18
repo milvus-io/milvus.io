@@ -241,7 +241,7 @@ export default function LLMActions(props: LLMActionsProps) {
   }
 
   return (
-    <div className={clsx(classes.container, root)} ref={containerRef}
+    <div className={clsx(classes.container, 'mv-llm-actions', root)} ref={containerRef}
       onKeyDown={event => {
         if (isOpen && event.key === 'Escape') {
           setIsOpen(false);

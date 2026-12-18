@@ -3,7 +3,7 @@
   padding: 22px;
   border: 1px solid var(--section-line);
   border-radius: var(--section-radius);
-  background: #fff;
+  background: var(--mv-panel);
   transition: border-color .18s ease;
 }
 

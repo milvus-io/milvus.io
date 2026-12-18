@@ -40,7 +40,7 @@
   align-content: center;
   min-height: 236px;
   padding: clamp(24px, 4.4vw, 53px);
-  border: 1px solid #d3e7ef;
+  border: 1px solid var(--mv-border);
   border-radius: 10px;
   background: linear-gradient(120deg, #f5fafc, #eaf6fa);
 }
@@ -86,7 +86,7 @@
   padding: 16px 19px;
   border: 1px solid var(--docs-line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--mv-panel);
 }
 
 .docHomeHtmlWrapper :global(.promotion-content) :global(.promotion-title) {
@@ -152,12 +152,12 @@
   padding: 16px;
   border: 1px solid var(--docs-line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--mv-panel);
 }
 
 .docHomeHtmlWrapper :global(.card-wrapper) :global(.start_card_container):is(:hover, :focus-within) {
   border-color: #92cddd;
-  background: #f9fcfd;
+  background: var(--mv-surface);
 }
 
 .docHomeHtmlWrapper :global(.start_card_container) > a {
@@ -191,7 +191,7 @@
   margin: 0;
   padding: 6px;
   border-radius: 6px;
-  background: #edf8fb;
+  background: var(--mv-blue-soft);
   object-fit: contain;
 }
 
@@ -214,7 +214,7 @@
   padding: 17px;
   border: 1px solid var(--docs-line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--mv-panel);
 }
 
 .docHomeHtmlWrapper :global(.recomment-item) > p {
@@ -313,5 +313,11 @@
 
   .docHomeHtmlWrapper :is(:global(.card-wrapper), :global(.doc-home-recommend-section)) {
     grid-template-columns: 1fr;
+  }
+}
+
+@media screen {
+  :global(html[data-theme="dark"]) .docHomeHtmlWrapper :global(.doc-h1-wrapper) {
+    background: linear-gradient(120deg, var(--mv-panel), var(--mv-blue-soft));
   }
 }

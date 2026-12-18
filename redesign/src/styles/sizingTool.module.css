@@ -7,7 +7,7 @@
   --color-blue1: var(--section-link);
   --color-blue2: var(--section-link);
   --color-white1: var(--section-wash);
-  background: linear-gradient(var(--section-wash) 0 280px, #fff 280px);
+  background: linear-gradient(var(--section-wash) 0 280px, var(--mv-bg) 280px);
 }
 
 main.sizingToolContainer {
@@ -50,7 +50,7 @@ main.sizingToolContainer {
   min-height: 40px;
   padding-inline: 12px;
   border-color: var(--section-line);
-  background: #fff;
+  background: var(--mv-panel);
   color: var(--section-ink);
 }
 
@@ -123,7 +123,7 @@ main.sizingToolContainer {
   padding: clamp(14px, 2vw, 24px);
   border: 1px solid var(--section-line);
   border-radius: var(--section-radius);
-  background: #fff;
+  background: var(--mv-panel);
 }
 
 .zillizAdv {

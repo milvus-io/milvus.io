@@ -14,7 +14,7 @@
   padding-inline: 10px 7px;
   border: 1px solid var(--docs-line);
   border-radius: 7px;
-  background: #fff;
+  background: var(--mv-panel);
   color: var(--docs-muted);
   box-shadow: none;
 }

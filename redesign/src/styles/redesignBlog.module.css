@@ -1,13 +1,13 @@
 .root {
   --ink: var(--mv-ink);
   --body: var(--mv-body);
-  --muted: #586b81;
+  --muted: var(--mv-muted);
   --blue: var(--mv-blue);
   --blue-dark: var(--mv-blue-hover);
   --line: var(--mv-border);
   --surface: var(--mv-surface);
   color: var(--ink);
-  background: #fff;
+  background: var(--mv-bg);
 }
 
 .width {
@@ -56,7 +56,7 @@
 }
 
 .views {
-  background: #f2f5f8;
+  background: var(--mv-track);
   border-radius: 9px;
   padding: 3px;
   gap: 2px;
@@ -77,7 +77,7 @@
 .views button:hover { color: var(--ink); }
 .views [aria-pressed='true'] {
   color: var(--blue);
-  background: white;
+  background: var(--mv-panel);
   border-color: var(--line);
   box-shadow: 0 1px 3px #0c1b3010;
 }
@@ -204,7 +204,7 @@
   font-size: 14px;
   line-height: 1.55;
 }
-.storyCopy mark { background: #d7f2ff; color: inherit; }
+.storyCopy mark { background: var(--mv-blue-soft); color: inherit; }
 .author {
   margin-top: 10px;
   font-size: 14px;
@@ -251,7 +251,7 @@
     padding-inline: 12px 32px;
     height: 42px;
     width: 100%;
-    background: #fff;
+    background: var(--mv-panel);
     border: 1px solid var(--line);
     border-radius: 7px;
     font: inherit;
@@ -276,7 +276,7 @@
 
 .card:hover,
 .card:focus-within {
-  border-color: #9ac6d7;
+  border-color: var(--mv-blue-line);
   box-shadow: 0 8px 24px #143c650b;
 }
 
@@ -320,7 +320,7 @@
   padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: 7px;
-  background: #fff;
+  background: var(--mv-panel);
   color: var(--muted);
 }
 
@@ -384,7 +384,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 9px;
-  background: #fff;
+  background: var(--mv-panel);
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
@@ -484,7 +484,7 @@
 
 .pagination a:hover,
 .pagination a[aria-current] {
-  border-color: #c4e0eb;
+  border-color: var(--mv-blue-line);
   background: var(--mv-blue-soft);
   color: var(--blue-dark);
 }
@@ -596,7 +596,7 @@
 
 .articleTags a {
   padding: 5px 9px;
-  border: 1px solid #cce6ef;
+  border: 1px solid var(--mv-blue-line);
   border-radius: 5px;
   background: var(--mv-blue-soft);
   color: var(--blue-dark);
@@ -607,7 +607,7 @@
 }
 
 .articleTags a:hover {
-  background: #dcecff;
+  border-color: var(--mv-blue);
 }
 
 .articleHeader h1 {
@@ -735,7 +735,7 @@
 
 .shareLinks a:hover {
   background: var(--surface);
-  border-color: #b4d9e6;
+  border-color: var(--mv-blue-line);
 }
 
 .shareLinks img {
@@ -882,4 +882,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .card { transition: none; }
+}
+
+@media screen {
+  :global(html[data-theme="dark"]) .root img[src^="/blogs/pc-blog"] {
+    filter: invert(1) hue-rotate(180deg) contrast(.85);
+  }
 }

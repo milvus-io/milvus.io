@@ -9,6 +9,7 @@ import SubscribeNewsletter from '@/components/subscribe';
 import { useGlobalLocale } from '@/hooks/use-global-locale';
 import * as links from '@/consts/links';
 import { availableLocales, localize, names, splitRoute } from '../i18n/routes';
+import { ThemeMenu } from './ThemeMenu';
 import Search from './Search';
 import { menuLabels } from './menuLabels';
 
@@ -119,6 +120,7 @@ export function SiteHeader({ children }: { children?: React.ReactNode }) {
       }}>
         {children}
         <Search />
+        <ThemeMenu open={panel === 'theme'} toggle={() => { setMobile(false); toggle('theme'); }} />
         {choices.length > 1 && <div className="mv-dropdown">
           <button className="mv-icon" aria-label={names[locale]} aria-expanded={panel === 'locale'}
             onClick={() => { setMobile(false); toggle('locale'); }}><Globe size={19} /></button>

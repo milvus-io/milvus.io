@@ -75,8 +75,8 @@
 .restfulContainer :not(pre) > code {
   padding-inline: 0.34em;
   border-radius: 4px;
-  background: #edf3f7;
-  color: #125471;
+  background: var(--mv-code-bg);
+  color: var(--mv-code);
   font: 500 0.88em/1.55 'Geist Mono', monospace;
 }
 

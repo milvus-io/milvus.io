@@ -29,7 +29,7 @@
   justify-content: center;
   min-height: 42px;
   padding: 10px 15px;
-  background: #fff;
+  background: var(--mv-panel);
 }
 
 .exploreContainer {
@@ -78,3 +78,5 @@
 .learnMoreButton svg path {
   stroke: currentColor;
 }
+
+:global(html[data-theme="dark"]) .exploreContainer .blogList li h6 a { color: var(--mv-ink); }

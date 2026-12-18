@@ -1,0 +1,73 @@
+.hero, .header, .menu { position: relative; max-width: 100%; }
+.button {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  min-height: 40px; padding-inline: 16px; border-radius: 7px;
+  font-size: 14px; font-weight: 600; white-space: nowrap;
+  background: var(--mv-button); color: white; box-shadow: 0 2px 4px #00577415;
+  transition: background-color .2s, box-shadow .25s;
+}
+.button:is(:hover, :focus-visible) {
+  background-color: var(--mv-button-hover); color: white; box-shadow: 0 4px 18px #009ce52b;
+}
+.hero .button { min-height: 48px; padding-inline: 23px; font-size: 15px; }
+.menu { display: none; }
+@media (max-width: 720px) {
+  .header .button { min-height: 36px; padding-inline: 11px; font-size: 12px; }
+}
+@media (max-width: 540px) {
+  .hero .button { min-height: 44px; padding-inline: 12px; font-size: 13px; }
+}
+@media (max-width: 480px) {
+  .header { display: none; }
+  .menu { display: block; margin-top: 6px; }
+}
+
+.speed {
+  position: absolute; top: calc(100% + 10px); left: 50%; translate: -50% 0;
+  color: var(--mv-body); font-size: 12px; line-height: 18px; font-weight: 500;
+  white-space: nowrap; pointer-events: none; visibility: hidden; opacity: 0;
+}
+.header .speed {
+  left: auto; inset-inline-end: 0; translate: none;
+  padding: 5px 10px; background: white; border: 1px solid var(--mv-border);
+  border-radius: 7px; box-shadow: 0 4px 12px #0c1b3010;
+}
+.speed > strong { color: var(--mv-blue-hover); font-weight: 700; font-size: 13px; }
+.speed::before {
+  content: ''; display: inline-block; width: 3px; height: 10px; margin-inline: 8px 7px;
+  transform: skewX(-24deg); background: var(--mv-brand); box-shadow: -4px 0 #00abff88, -8px 0 #00abff40;
+}
+.speed:dir(rtl)::before { transform: scaleX(-1) skewX(-24deg); }
+.button:focus-visible + .speed { visibility: visible; opacity: 1; }
+@media (hover: hover) {
+  .button:hover + .speed { visibility: visible; opacity: 1; }
+}
+/* Anchor the caption below both links when the actions can wrap. */
+@container (max-width: 580px) {
+  .hero { position: static; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .speed {
+    transform: translateY(-5px);
+    transition: opacity .18s, transform .28s cubic-bezier(.2,.8,.25,1), visibility .18s;
+  }
+  .button:is(:hover, :focus-visible) + .speed { transform: translateY(0); }
+  .button:is(:hover, :focus-visible)::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    --trail: linear-gradient(90deg, transparent, #86efff 90%, white);
+    background:
+      var(--trail) 20% 14% / 32% 1px, var(--trail) 90% 24% / 20% 1px,
+      var(--trail) 0 69% / 25% 1px, var(--trail) 80% 81% / 52% 1px,
+      var(--trail) 45% 89% / 15% 1px,
+      radial-gradient(ellipse closest-side, #00ceff80, transparent);
+    background-repeat: no-repeat;
+    animation: accelerate .62s cubic-bezier(.42,0,.28,1) both;
+  }
+  .button:dir(rtl)::before { scale: -1 1; }
+}
+@keyframes accelerate {
+  from { transform: translateX(-100%); opacity: 0; }
+  35% { opacity: .85; }
+  to { transform: translateX(100%); opacity: 0; }
+}

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, Check, ChevronDown, Globe, Menu, X } from 'lucide-react';
 import brand from '../../public/images/milvus_logo.svg';
 import { GitHubIcon } from './GitHubIcon';
-import { LocalizedAnchor } from '@/components/localizedLinks';
+import CloudTrial from './CloudTrial';
 import SubscribeNewsletter from '@/components/subscribe';
 import { useGlobalLocale } from '@/hooks/use-global-locale';
 import * as links from '@/consts/links';
@@ -111,9 +111,7 @@ export function SiteHeader({ children }: { children?: React.ReactNode }) {
         {menu(1)}
         {menu(2)}
         {menu(3)}
-        <LocalizedAnchor className="mv-mobile-cloud" href={links.CLOUD_SIGNUP_LINK} target="_blank" rel="noopener">
-          Zilliz Cloud <ArrowUpRight size={16} />
-        </LocalizedAnchor>
+        <CloudTrial lang={locale} placement="menu" />
       </nav>
       <div className="mv-actions" onFocus={event => {
         if (!burger.current?.contains(event.target)) setMobile(false);
@@ -137,9 +135,7 @@ export function SiteHeader({ children }: { children?: React.ReactNode }) {
         <a className="mv-github" href={links.GITHUB_MILVUS_LINK} target="_blank" rel="noopener" aria-label="Milvus GitHub">
           <GitHubIcon />{stars ? (stars / 1000).toFixed(1) + 'k' : 'GitHub'}
         </a>
-        <LocalizedAnchor className="mv-cloud" href={links.CLOUD_SIGNUP_LINK} target="_blank" rel="noopener">
-          {locale === 'en' ? 'Try Cloud' : 'Zilliz Cloud'} <ArrowUpRight size={15} />
-        </LocalizedAnchor>
+        <CloudTrial lang={locale} placement="header" />
         <button className="mv-icon mv-burger" ref={burger} aria-expanded={mobile} aria-controls={navId} aria-label={menuLabels[locale]}
           onClick={event => {
             setMobile(!mobile);

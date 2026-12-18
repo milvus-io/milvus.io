@@ -207,20 +207,30 @@ test('Milvus site interactions', async t => {
       await expect(managed).toHaveAttribute('target', '_blank');
       await expect(managed).toHaveAttribute('rel', /noopener/);
       await page.mouse.move(0, 0);
-      for (const control of [
-        managed,
-        page.locator('#inkeep-chat-button'),
-      ]) {
-        await expect(control).toHaveCSS('background-color', 'rgb(0, 124, 187)');
-        await expect(control).toHaveCSS('color', 'rgb(255, 255, 255)');
-      }
       const chat = page.locator('#inkeep-chat-button');
+      await expect(chat).toHaveCSS('background-color', 'rgb(0, 124, 187)');
+      await expect(chat).toHaveCSS('color', 'rgb(255, 255, 255)');
       await chat.hover();
       await expect(chat).toHaveCSS('color', 'rgb(255, 255, 255)');
       await expect(hero.locator('h1 span')).toHaveCSS('color', 'rgb(0, 156, 229)');
-      await managed.hover();
-      await expect(managed).toHaveCSS('background-color', 'rgb(0, 109, 171)');
-      await expect(managed).toHaveCSS('color', 'rgb(255, 255, 255)');
+      const header = page.locator('.mv-actions a[data-utm-campaign="milvus_nav_right"]');
+      await expect(header).toHaveText(await managed.innerText());
+      await expect(header).toHaveAttribute('href', signup);
+      for (const control of [header, managed]) {
+        const speed = page.locator('#' + await control.getAttribute('aria-describedby'));
+        await expect(control).toHaveCSS('background-color', 'rgb(0, 124, 187)');
+        await expect(control).toHaveCSS('color', 'rgb(255, 255, 255)');
+        const bounds = await control.boundingBox();
+        await expect(speed).toBeHidden();
+        await control.hover();
+        await expect(speed).toBeVisible();
+        await expect(control).toHaveAccessibleDescription(route === '/' ? 'Up to 10× faster queries' : '查询速度最高达 10 倍');
+        assert.deepEqual(await control.boundingBox(), bounds);
+        await expect(control).toHaveCSS('background-color', 'rgb(0, 109, 171)');
+        await expect(control).toHaveCSS('color', 'rgb(255, 255, 255)');
+        await page.mouse.move(0, 0);
+        await expect(speed).toBeHidden();
+      }
     }
   });
 
@@ -297,7 +307,7 @@ test('Milvus site interactions', async t => {
     await page.setViewportSize({ width: 1440, height: 900 });
   });
 
-  await t.test('Campaign visits keep acquisition tags and separate all five Cloud placements', async () => {
+  await t.test('Campaign visits keep acquisition tags and separate header and homepage Cloud placements', async () => {
     const tagged = await browser.newPage({ baseURL, viewport: { width: 1366, height: 768 } });
     try {
       await tagged.context().addCookies([{ url: baseURL, name: 'CookieConsent', value: 'false' }]);
@@ -306,13 +316,14 @@ test('Milvus site interactions', async t => {
       await option.click();
       await expect(option).toHaveAttribute('aria-pressed', 'true');
       for (const [selector, entry] of [
+        ['.mv-actions [data-utm-campaign="milvus_nav_right"]', 'milvus_nav_right'],
         ['[data-utm-campaign="milvus_homepage_vector"]', 'milvus_homepage_vector'],
         ['[data-utm-campaign="milvus_homepage_announcement"]', 'milvus_homepage_announcement'],
         ['[data-utm-campaign="milvus_homepage_center"]', 'milvus_homepage_center'],
         ['#benchmarks a[href*="/signup"]', 'milvus_homepage_benchmark_cohere_10m'],
         ['[data-utm-campaign="milvus_homepage_deploy"]', 'milvus_homepage_deploy'],
       ]) {
-        const link = tagged.locator('main ' + selector);
+        const link = tagged.locator(selector);
         await link.dispatchEvent('contextmenu');
         const params = new URL(await link.getAttribute('href')).searchParams;
         assert.equal(params.get('utm_campaign'), 'paid_brand');
@@ -642,6 +653,10 @@ test('Milvus site interactions', async t => {
     const first = page.locator('.mv-nav button').first();
     await menu.press('Enter');
     await expect(first).toBeFocused();
+    const trial = page.locator('.mv-nav [data-utm-campaign="milvus_nav_right"]');
+    await expect(trial).toBeVisible();
+    await expect(trial).toHaveAccessibleName('Free Cloud Trial');
+    await expect(trial).toHaveCSS('background-color', 'rgb(0, 124, 187)');
     await page.keyboard.press('Enter');
     await page.keyboard.press('Tab');
     await expect(page.locator('.mv-nav .mv-panel a').first()).toBeFocused();
@@ -710,10 +725,10 @@ test('Milvus site interactions', async t => {
     assert.equal(routes.length, 13);
     for (const route of routes) {
       await open(route);
-      for (const width of [320, 412, 481, 721, 1141, 1161, 1280, 1341]) {
+      for (const width of [320, 412, 481, 721, 1141, 1211, 1280, 1341, 1440]) {
         await page.setViewportSize({ width, height: 840 });
         const fits = await page.evaluate(() => {
-          const controls = document.querySelectorAll('.mv-nav > a, .mv-nav > .mv-dropdown > button, .mv-actions > a');
+          const controls = document.querySelectorAll('.mv-nav > a, .mv-nav > .mv-dropdown > button, .mv-actions > a, .mv-actions a[data-utm-campaign]');
           return document.documentElement.scrollWidth <= innerWidth && [...controls].every(control => {
             const { height, left, right } = control.getBoundingClientRect();
             return left >= 0 && right <= innerWidth && height <= 45;

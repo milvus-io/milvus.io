@@ -8,6 +8,7 @@ import { ABSOLUTE_BASE_URL, CLOUD_SIGNUP_LINK, GITHUB_MILVUS_LINK } from '@/cons
 import { getHreflang } from '@/types/localization';
 import { BrandLogo, capabilities, customerGrid } from './customers';
 import Announcements from './Announcements';
+import CloudTrial from './CloudTrial';
 import Benchmark from './Benchmark';
 import Demos from './Demos';
 import Architecture from './Architecture';
@@ -61,8 +62,7 @@ export default function Home({ lang, copy, headlines, benchmark, version }: Retu
             ? <a key={i} href={go('/docs/' + searchGuides[(i - 1) / 2] + '.md')}>{part}</a>
             : part)}</p>
           <div className={css.actions}>
-            <LocalizedAnchor className={css.primary} href={CLOUD_SIGNUP_LINK} target="_blank" rel="noopener"
-              data-utm-campaign="milvus_homepage_center" data-utm-content="homepage">{copy.trial}</LocalizedAnchor>
+            <CloudTrial lang={lang} placement="hero" />
             <a className={css.link} href={go('/docs/install-overview.md')}>{copy.install}<ArrowRight size={17} /></a>
           </div>
         </div>

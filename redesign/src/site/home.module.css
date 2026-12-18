@@ -17,8 +17,8 @@
   width: min(780px, 88%); padding-block: 64px 84px;
 }
 .intro .actions, .announcements, .intro > p, .intro h1 { margin-inline: auto; }
-.intro .actions { justify-content: center; }
-.actions, .actions a { display: flex; align-items: center; }
+.intro .actions { position: relative; justify-content: center; }
+.actions, .actions > a { display: flex; align-items: center; }
 .announcements { display: flex; align-items: center; gap: 12px; width: fit-content; max-width: 100%; margin-bottom: 26px; }
 /* Reserve the tallest slide so auto-rotation never moves the heading. */
 .notices { display: grid; min-width: 0; justify-items: center; }
@@ -58,27 +58,9 @@
 .home:lang(ru) h1 { font-size: min(7.8cqi, 50px); }
 .intro > p { margin-top: 25px; max-width: 755px; font-size: clamp(18px, 1.38vw, 20px); letter-spacing: -.012em; line-height: 1.55; text-wrap: balance; }
 .actions { width: fit-content; max-width: 100%; gap: 10px 24px; margin-top: 32px; flex-wrap: wrap; }
-.actions a { justify-content: center; max-width: 100%; text-align: center; min-height: 48px; border-radius: 7px; font-size: 15px; font-weight: 540; transition: background .2s, border-color .2s; }
-.actions .primary { background: var(--mv-button); color: #fff; font-weight: 600; }
-.actions .primary:hover { background: var(--mv-button-hover); }
-.primary {
-  position: relative; isolation: isolate; overflow: hidden; padding: 0 23px;
-  box-shadow: 0 2px 4px #00577415;
-}
-.primary:hover { box-shadow: 0 4px 18px #009ce52b; }
+.actions > a { justify-content: center; max-width: 100%; text-align: center; min-height: 48px; border-radius: 7px; font-size: 15px; font-weight: 540; transition: background .2s, border-color .2s; }
 @media (prefers-reduced-motion: no-preference) {
   .notices a[aria-hidden="false"] { animation: noticeIn .26s ease-out; }
-  .primary:is(:hover, :focus-visible)::before {
-    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: radial-gradient(circle, #fff 1px, transparent 1.2px) 0 0 / 7px 7px;
-    mask-image: linear-gradient(110deg, transparent 30%, black 50%, transparent 70%);
-    animation: sweep .68s ease-out both;
-  }
-}
-@keyframes sweep {
-  from { transform: translateX(-75%); opacity: 0; }
-  40% { opacity: .28; }
-  to { transform: translateX(75%); opacity: 0; }
 }
 @keyframes noticeIn { from { opacity: 0; transform: translateY(3px); } }
 .field { position: absolute; inset: 0; touch-action: manipulation; }
@@ -154,7 +136,7 @@
   .intro { padding-block: 36px 60px; }
   .intro > p { font-size: 15.5px; line-height: 1.55; }
   .actions { margin-top: 24px; }
-  .actions a { padding-inline: 8px; font-size: 14px; min-height: 44px; }
+  .actions > a { padding-inline: 8px; font-size: 14px; min-height: 44px; }
 }
 @media (max-width: 359px) {
   .noticeControls button { width: 30px; }
@@ -306,8 +288,7 @@
   .caseRow > a { padding: 16px 18px; }
   .caseRow img { height: 20px; margin-bottom: 8px; }
   .cloud { padding: 26px 20px; }
-  .actions .primary { padding-inline: 12px; }
-  .intro .actions a { font-size: 13px; gap: 5px; }
+  .intro .actions > a { font-size: 13px; gap: 5px; }
   .actions .link { padding-inline: 0; }
   .actions { gap: 4px 12px; }
 }

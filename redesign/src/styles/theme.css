@@ -112,10 +112,10 @@ html:not([data-theme="dark"]) .mv-theme > button .lucide-moon { display: none; }
   html[data-theme="dark"] :is([data-section="blog"], [data-section="tools"]) [class*="zillizAdv_zilliz-adv"] {
     background-color: var(--mv-surface); border-color: var(--mv-border);
   }
-  html[data-theme="dark"] .mv-news :is(input, [class*="customInputContainer"]) {
-    background: var(--mv-panel); color: var(--mv-ink);
+  html[data-theme="dark"] .mv-news .mv-news-submit { background-color: var(--mv-button); }
+  html[data-theme="dark"] .mv-news .mv-news-submit:hover {
+    background-color: var(--mv-button-hover); opacity: 1;
   }
-  html[data-theme="dark"] .mv-news button { background-color: var(--mv-button); }
   html[data-theme="dark"] [aria-labelledby="cookie-consent-heading"] {
     background: var(--mv-panel);
   }

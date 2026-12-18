@@ -215,9 +215,16 @@
 .demos article + article { border-top: 1px solid var(--mv-border); }
 .demos article:nth-child(even) { grid-template-columns: 49% 1fr; }
 .demos article:nth-child(even) img { order: -1; }
-.demos img { display: block; width: 100%; height: auto; border-radius: 10px; background: var(--mv-surface); }
-/* Embedded SVGs inherit the page's chosen scheme, including a light override on a dark OS. */
-:global(html[data-theme="light"]) .demos img { color-scheme: light; }
+/* Each SVG reuses the same drawing in two stacked palettes. WebKit can ignore
+   the page's chosen color scheme inside an external SVG. */
+.demos img {
+  display: block; width: 100%; height: auto; aspect-ratio: 3 / 2;
+  object-fit: cover; object-position: center top;
+  border-radius: 10px; background: var(--mv-surface);
+}
+@media screen {
+  :global(html[data-theme="dark"]) .demos img { object-position: center bottom; }
+}
 .demos small { display: block; color: var(--mv-blue); margin-bottom: 24px; }
 .demos h2, .cloud h2 { font-size: clamp(30px, 3.1vw, 41px); line-height: 1.15; }
 .demos p { line-height: 1.7; font-size: 17px; margin: 24px 0; max-width: 44ch; }

@@ -34,8 +34,26 @@ test('Milvus site interactions', async t => {
       };
       const background = (tab, dark) => expect(tab.locator('body')).toHaveCSS('background-color',
         dark ? 'rgb(11, 17, 26)' : 'rgb(255, 255, 255)');
-      const demoSchemes = () => home.locator('#demos img').evaluateAll(images =>
-        images.map(image => getComputedStyle(image).colorScheme));
+      // A dark computed color-scheme doesn't guarantee a dark external SVG in WebKit.
+      // Sample the painted background above each illustration's search bar.
+      const checkDemos = async dark => {
+        const illustrations = home.locator('#demos img');
+        await expect(illustrations).toHaveCount(3);
+        for (const image of await illustrations.all()) {
+          await image.scrollIntoViewIfNeeded();
+          await expect.poll(() => image.evaluate(el => el.complete && el.naturalWidth > 0)).toBe(true);
+          const png = await image.screenshot({ scale: 'css' });
+          const red = await home.evaluate(async data => {
+            const shot = new Image();
+            shot.src = 'data:image/png;base64,' + data;
+            await shot.decode();
+            const ctx = document.createElement('canvas').getContext('2d');
+            ctx.drawImage(shot, 0, 0, 150, 100);
+            return ctx.getImageData(75, 2, 1, 1).data[0];
+          }, png.toString('base64'));
+          assert.ok(dark ? red < 60 : red > 200, await image.getAttribute('src'));
+        }
+      };
       await home.goto('/');
       await background(home, true);
       await home.emulateMedia({ colorScheme: 'light' });
@@ -44,11 +62,12 @@ test('Milvus site interactions', async t => {
       await select('Light');
       await background(docs, false);
       await home.emulateMedia({ colorScheme: 'dark' });
-      assert.deepEqual(await demoSchemes(), ['light', 'light', 'light']);
+      await home.setViewportSize({ width: 390, height: 844 });
+      await checkDemos(false);
       await home.emulateMedia({ colorScheme: 'light' });
       await select('Dark');
       await background(home, true);
-      assert.deepEqual(await demoSchemes(), ['dark', 'dark', 'dark']);
+      await checkDemos(true);
       await home.reload();
       await background(home, true);
       await docs.emulateMedia({ colorScheme: 'light' });
@@ -336,6 +355,8 @@ test('Milvus site interactions', async t => {
       const demos = page.locator('#demos');
       await expect(demos.locator('img')).toHaveCount(3);
       await demos.locator('img').evaluateAll(items => Promise.all(items.map(img => img.decode())));
+      assert.ok(await demos.locator('img').evaluateAll(items =>
+        items.every(img => Math.abs(img.width - 1.5 * img.height) <= 1.5)));
       await expect(demos.locator('a[target="_blank"]')).toHaveCount(3);
       assert.ok(await demos.evaluate(el => [el, ...el.querySelectorAll('a, h3, p')]
         .every(item => item.scrollWidth <= item.clientWidth + 1)));
@@ -577,6 +598,7 @@ test('Milvus site interactions', async t => {
   await t.test('Footer subscription handles HTTP failure and retry without sending email', async () => {
     const testPage = await context.newPage();
     try {
+      await testPage.emulateMedia({ colorScheme: 'dark' });
       const attempts = [];
       await testPage.route('https://**/*', route => {
         const request = route.request();
@@ -590,9 +612,17 @@ test('Milvus site interactions', async t => {
       });
       await testPage.goto('/zh/blog');
       const form = testPage.locator('.mv-news');
+      const submit = form.locator('button');
+      const field = form.locator('.mv-news-field');
+      await expect(submit).toHaveCSS('border-top-width', '0px');
+      await expect(field).toHaveCSS('background-color', 'rgb(21, 33, 47)');
+      assert.equal((await field.boundingBox()).height, (await submit.boundingBox()).height);
       const email = 'newsletter@example.invalid';
       await form.locator('input').fill(email);
-      const submit = form.locator('button');
+      await expect(field).toHaveCSS('outline-style', 'solid');
+      await testPage.keyboard.press('Tab');
+      await expect(submit).toBeFocused();
+      await expect(submit).toHaveCSS('outline-style', 'solid');
       await submit.click();
       const event = name => testPage.waitForFunction(value =>
         window.dataLayer?.some(item => item.event === value), name, { timeout: 5000 });

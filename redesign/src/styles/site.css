@@ -83,9 +83,19 @@ body { color: var(--mv-ink); }
 .mv-news { max-width: 320px; }
 .mv-news > div { background: transparent; }
 .mv-news .mv-logo { margin-bottom: 26px; }
-.mv-news :is(h3,h4,h5) { font-size: 16px; line-height: 1.4; }
+.mv-footer .mv-news h3 { font-size: 16px; line-height: 1.4; margin-bottom: 12px; }
 .mv-news p { font-size: 13px; line-height: 1.6; }
-.mv-news button { color: white; }
+.mv-footer .mv-news :is(.mv-news-field, .mv-news-submit) {
+  min-height: 40px; padding: 0 14px; border-radius: 7px;
+  display: flex; align-items: center; font-family: inherit;
+}
+.mv-footer .mv-news .mv-news-field { background: var(--mv-panel); }
+.mv-footer .mv-news-field input { background: transparent; color: var(--mv-ink); font-family: inherit; }
+.mv-footer .mv-news .mv-news-field:focus-within { border-color: var(--mv-blue); }
+.mv-footer .mv-news .mv-news-submit { border: 0; color: white; font-weight: 600; padding-inline: 18px; }
+.mv-footer .mv-news :is(.mv-news-field:focus-within, .mv-news-submit:focus-visible) {
+  outline: 2px solid var(--mv-blue); outline-offset: 2px;
+}
 .mv-legal { border-top: 1px solid var(--mv-border); padding-top: 24px; flex-wrap: wrap; gap: 12px 24px; color: var(--mv-body); font-size: 13px; }
 .mv-legal a { display: inline-flex; align-items: center; gap: 3px; color: inherit; }
 .mv-legal a svg { flex: none; opacity: .75; }

@@ -156,7 +156,10 @@ export function SiteFooter() {
   return <footer className="mv-footer">
     <div className="mv-limit">
       <div className="mv-columns">
-        <div className="mv-news"><Brand /><SubscribeNewsletter /></div>
+        <div className="mv-news">
+          <Brand />
+          <SubscribeNewsletter classes={{ inputContainer: 'mv-news-field', button: 'mv-news-submit' }} />
+        </div>
         {groups.map(group => <div key={group.label}>
           <h2>{group.label}</h2>
           {group.items.map(([name, href]) => {

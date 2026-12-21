@@ -29,7 +29,7 @@ Build in a separate checkout for each deployment. Keep that checkout, its depend
 Run `node redesign/nginx/render.mjs` to generate the port 80 server configuration for a local Next server on port 3000. Install all three files from `redesign/nginx/rendered` in the target Nginx instance's `/etc/nginx/conf.d` in place of the old site config. Run `nginx -t` before reloading. Use an upstream TLS terminator. To test on loopback, pass the two unprivileged ports as arguments, for example `node redesign/nginx/render.mjs 8080 3000`.
 
 ```sh
-SITE_URL=http://127.0.0.1:8080 TEST_NGINX=1 node --test redesign/test.mjs redesign/fieldPoints.test.mjs
+SITE_URL=http://127.0.0.1:8080 TEST_NGINX=1 node --test redesign/test.mjs
 ```
 
 Omit TEST_NGINX for a direct Next server. The tests check pre-rendered metadata, heading hierarchy, translations, Markdown responses, search results and legacy redirects.
@@ -54,9 +54,7 @@ The three links in `#demos` open the hosted Milvus demos. Their illustrations ar
 
 The architecture diagram illustrates how each node pool can scale independently. Adding nodes changes the illustration locally. At four nodes, the control resets its pool to the initial size. The diagram shows shared object storage and external lake data. The customer stories link to the corresponding Zilliz case studies. The performance table sits directly before the managed Milvus offer.
 
-The centered hero uses a static WebP point cloud with short edges between neighboring nodes. The browser selects portrait artwork through 540 CSS pixels, tablet artwork through 1024 pixels and one of two landscape resolutions on larger screens. An SVG overlay traces a greedy walk on a five-neighbor graph, then highlights the five closest indexed points by exact screen distance. This is an illustration of graph search. It runs entirely in the browser. Idle queries alternate sides on screens at least 741 pixels wide with a fine, hover-capable pointer. Moving the pointer clears stale paths and starts a fresh query once it settles. Touch input never starts a pointer query. Leaving the hero or hiding the tab cancels the demo. Reduced motion skips the demo and shows results immediately on hover. The exposed background links to localized Cloud signup and has its own campaign name.
-
-The image generator and overlay share the deterministic coordinates in `src/site/fieldPoints.mjs`. Run `node --test redesign/fieldPoints.test.mjs` from the repository root to check the nearest-neighbor search. After changing the star layout or palette, run `node redesign/scripts/render-field.mjs` and include the regenerated WebP files. This offline step uses the same Chromium and `CHROMIUM_PATH` setting as the browser tests.
+The centered hero sits on three soft radial glows (blue top left, violet top right, teal low centre) over the page background. Night mode swaps the glow colours in `home.module.css`; there is no image or script behind the hero.
 
 ## Content and languages
 

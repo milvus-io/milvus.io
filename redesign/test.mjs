@@ -48,12 +48,10 @@ test('Localized home pages describe distributed search, customer deployments and
     assert.ok(html.includes('href="' + release + '"'), locale);
     assert.deepEqual(links.map(link => link[1]), [
       docs + 'single-vector-search.md', docs + 'full-text-search.md', docs + 'filtered-search.md',
-      signup, docs + 'install-overview.md', signup,
+      signup, docs + 'install-overview.md',
     ], locale);
     assert.match(links[3][0], /data-utm-campaign="milvus_homepage_center"/);
     assert.match(links[3][0], /data-utm-content="homepage"/);
-    assert.match(links[5][0], /data-utm-campaign="milvus_homepage_vector"/);
-    assert.equal(links[5][2], '', locale);
     const announcement = html.match(/<a [^>]*data-utm-campaign="milvus_homepage_announcement"[^>]*>/g);
     assert.equal(announcement?.length, 1, locale);
     assert.ok(announcement[0].includes('aria-hidden="false"'), locale);

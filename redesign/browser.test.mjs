@@ -111,96 +111,13 @@ test('Milvus site interactions', async t => {
       await page.emulateMedia({ reducedMotion });
       await open(reducedMotion === 'reduce' ? '/zh' : '/');
       const hero = page.locator('main section').first();
-      const poster = hero.locator('img[data-field-poster]');
-      await poster.evaluate(img => img.decode());
-      await expect(hero.locator('canvas')).toHaveCount(0);
-      await expect(hero.locator('svg[data-active]')).toBeHidden();
-      const field = await poster.boundingBox();
-      assert.deepEqual(field, await hero.boundingBox());
+      await expect(hero.locator('canvas, img')).toHaveCount(0);
+      assert.match(await hero.evaluate(el => getComputedStyle(el).backgroundImage), /radial-gradient/);
+      const box = await hero.boundingBox();
       for (const selector of ['h1', 'p', '#announcements']) {
         const item = await hero.locator(selector).boundingBox();
-        assert.ok(Math.abs(item.x + item.width / 2 - field.width / 2) <= 1, selector);
+        assert.ok(Math.abs(item.x + item.width / 2 - (box.x + box.width / 2)) <= 1, selector);
       }
-    }
-  });
-
-  await t.test('Idle search follows fixed nodes, yields to hover and stops offscreen or with reduced motion', async () => {
-    await page.mouse.move(0, 0);
-    await open('/');
-    const field = page.locator('[data-utm-campaign="milvus_homepage_vector"]');
-    const layer = field.locator('span[aria-hidden="true"]');
-    const marker = field.locator('svg[data-active]');
-    const trail = field.locator('svg').first();
-    const positions = () => trail.locator('g').evaluateAll(nodes => nodes.map(node => node.getAttribute('transform')));
-    await expect(layer).toHaveAttribute('data-idle', 'true', { timeout: 6500 });
-    const start = await positions();
-    assert.ok(start.filter(Boolean).length > 1);
-    await expect.poll(() => trail.locator('circle').evaluateAll(nodes =>
-      nodes.some(node => Number(getComputedStyle(node).opacity) > .25))).toBe(true);
-    assert.deepEqual(await positions(), start);
-    await field.hover({ position: { x: 120, y: 250 } });
-    await expect(layer).not.toHaveAttribute('data-idle', 'true');
-    await expect(marker).toHaveAttribute('data-active', 'true');
-    await field.hover({ position: { x: 163, y: 250 } });
-    await expect(marker).toHaveAttribute('data-active', 'true');
-    const markerBox = await marker.boundingBox();
-    assert.ok(Math.abs(markerBox.x - (await field.boundingBox()).x - 163) < 1);
-    await expect(marker.locator('g').last()).toHaveCSS('opacity', '1');
-    await expect(trail.locator('circle').first()).toHaveCSS('opacity', '0');
-    await page.locator('h1').hover();
-    await expect(marker).toBeHidden();
-    await page.evaluate(() => window.scrollTo({ top: 1600, behavior: 'instant' }));
-    await expect.poll(() => layer.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    try {
-      await page.setViewportSize({ width: 390, height: 844 });
-      // Stay on the hero for longer than the desktop idle delay.
-      await page.waitForTimeout(3000);
-      await expect(layer).not.toHaveAttribute('data-idle', 'true');
-      await expect(marker).toBeHidden();
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await expect(marker).toBeHidden();
-      await field.hover({ position: { x: 9, y: 210 } });
-      await expect(marker).toHaveAttribute('data-active', 'true');
-      await expect(marker.locator('g')).toHaveCount(5);
-      assert.equal(await layer.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
-    } finally {
-      await page.setViewportSize({ width: 1440, height: 900 });
-      await page.emulateMedia({ reducedMotion: 'no-preference' });
-    }
-  });
-
-  await t.test('High-density phones load one small hero poster', async () => {
-    const phone = await browser.newPage({
-      baseURL, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3,
-      isMobile: true, hasTouch: true, reducedMotion: 'reduce',
-    });
-    try {
-      await phone.goto('/zh', { waitUntil: 'domcontentloaded' });
-      const poster = phone.locator('img[data-field-poster]');
-      await poster.evaluate(img => img.decode());
-      const urls = await poster.evaluate(img => {
-        const sources = img.srcset.split(',').map(item => new URL(item.trim().split(' ')[0], location.href).href);
-        for (const source of img.parentElement.querySelectorAll('source')) {
-          sources.push(new URL(source.srcset, location.href).href);
-        }
-        return performance.getEntriesByType('resource').filter(entry => sources.includes(entry.name))
-          .map(entry => new URL(entry.name).pathname);
-      });
-      assert.equal(urls.length, 1);
-      assert.match(urls[0], /\/compact\.[a-f0-9]+\.webp$/);
-      await expect(poster).toHaveAttribute('fetchpriority', 'high');
-      await expect(phone.locator('main section').first().locator('canvas')).toHaveCount(0);
-      const title = await phone.locator('h1').boundingBox();
-      assert.ok(Math.abs(title.x + title.width / 2 - 195) <= 1);
-      for (const width of [740, 741]) {
-        await phone.setViewportSize({ width, height: 900 });
-        await expect.poll(() => poster.evaluate(img => img.currentSrc)).toMatch(/\/tablet\.[a-f0-9]+\.webp$/);
-        const ratio = await poster.evaluate(img => (img.width / img.height) / (img.naturalWidth / img.naturalHeight));
-        assert.ok(ratio > .8 && ratio < 1.2);
-      }
-    } finally {
-      await phone.close();
     }
   });
 
@@ -228,63 +145,6 @@ test('Milvus site interactions', async t => {
       }
     } finally {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
-    }
-  });
-
-  await t.test('Hero follows the pointer and one click, tap or Enter opens localized Cloud', async () => {
-    for (const touch of [false, true]) {
-      const tab = await browser.newPage({
-        baseURL, hasTouch: touch, isMobile: touch, reducedMotion: touch ? 'reduce' : 'no-preference',
-        viewport: touch ? { width: 390, height: 844 } : { width: 1366, height: 768 },
-      });
-      try {
-        await tab.context().addCookies([{ url: baseURL, name: 'CookieConsent', value: 'false' }]);
-        await tab.context().route(/^https:\/\/cloud\.zilliz\.com(\.cn)?\//, route =>
-          route.fulfill({ contentType: 'text/plain', body: 'offline' }));
-        await tab.goto(touch ? '/zh' : '/');
-        const target = tab.locator('[data-utm-campaign="milvus_homepage_vector"]');
-        await tab.evaluate(() => document.fonts.ready);
-        const marker = target.locator('svg[data-active]');
-        await expect(marker).toBeHidden();
-        await expect(target).toHaveAccessibleName(touch ? '免费试用全托管 Milvus' : 'Try fully managed Milvus for free');
-        await expect(target).toHaveText('');
-        assert.equal(await target.getAttribute('title'), null);
-        const box = await target.boundingBox();
-        const position = { x: touch ? 10 : 100, y: Math.round(box.height * .5) };
-        if (!touch) {
-          for (const ratio of [.12, .86]) {
-            const x = Math.round(box.x + box.width * ratio);
-            const y = Math.round(box.y + box.height * .5);
-            await tab.mouse.move(x, y);
-            await expect(marker).toBeVisible();
-            await expect(marker.locator('g')).toHaveCount(5);
-            const point = await marker.boundingBox();
-            assert.ok(Math.abs(point.x - x) < 2 && Math.abs(point.y - y) < 2);
-            // Moving onto the copy must clear the overlay and leave the text selectable.
-            await tab.locator('h1').hover();
-            await expect(marker).toBeHidden();
-          }
-          await target.hover({ position });
-          await expect(marker).toBeVisible();
-          await tab.mouse.move(1, 1);
-          await expect(marker).toBeHidden();
-        }
-        const activate = async action => {
-          const [popup] = await Promise.all([tab.waitForEvent('popup', { timeout: 5000 }), action()]);
-          await popup.waitForLoadState('domcontentloaded');
-          const url = new URL(popup.url());
-          await popup.close();
-          assert.equal(url.host, touch ? 'cloud.zilliz.com.cn' : 'cloud.zilliz.com');
-          assert.equal(url.pathname, '/signup');
-          assert.equal(url.searchParams.get('utm_campaign'), 'milvus_homepage_vector');
-          assert.equal(url.searchParams.get('entry_button'), 'milvus_homepage_vector');
-        };
-        await activate(() => touch ? target.tap({ position }) : target.click({ position }));
-        if (touch) await expect(marker).toBeHidden();
-        else await activate(() => target.press('Enter'));
-      } finally {
-        await tab.close();
-      }
     }
   });
 
@@ -416,7 +276,6 @@ test('Milvus site interactions', async t => {
       await expect(option).toHaveAttribute('aria-pressed', 'true');
       for (const [selector, entry] of [
         ['.mv-actions [data-utm-campaign="milvus_nav_right"]', 'milvus_nav_right'],
-        ['[data-utm-campaign="milvus_homepage_vector"]', 'milvus_homepage_vector'],
         ['[data-utm-campaign="milvus_homepage_announcement"]', 'milvus_homepage_announcement'],
         ['[data-utm-campaign="milvus_homepage_center"]', 'milvus_homepage_center'],
         ['#benchmarks a[href*="/signup"]', 'milvus_homepage_benchmark_cohere_10m'],

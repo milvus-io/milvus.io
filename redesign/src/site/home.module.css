@@ -52,7 +52,7 @@
   /* Shine: a blue gradient with a soft halo; a band of light sweeps across it.
      The first and last thirds are the same resting gradient, so the loop restarts on an identical frame. */
   .home h1 .accent {
-    --shine-edge: #0078d2; --shine-base: #00aff6; --shine-soft: #8fdcff; --shine-hi: #fff;
+    --shine-edge: #0064d2; --shine-base: #00b3ff; --shine-soft: #8fdcff; --shine-hi: #fff;
     background: linear-gradient(100deg,
       var(--shine-edge) 0%, var(--shine-base) 33.333%,
       var(--shine-soft) 44%, var(--shine-hi) 50%, var(--shine-soft) 56%,
@@ -300,7 +300,7 @@
 @media screen {
   :global(html[data-theme="dark"]) .hero { --hero-blue: #06324a; --hero-violet: #231a46; --hero-teal: #08332a; }
   :global(html[data-theme="dark"]) .home h1 .accent {
-    --shine-edge: #30b5ff; --shine-base: #76ddff; --shine-soft: #b5ecff; --shine-hi: #e9fbff;
+    --shine-edge: #7fe0ff; --shine-base: #00b3ff; --shine-soft: #b5ecff; --shine-hi: #e9fbff;
   }
   :global(html[data-theme="dark"]) .home :is(.logos, .caseRow) img { filter: grayscale(1) invert(1) brightness(1.22); }
   :global(html[data-theme="dark"]) .logos img { opacity: .66; }

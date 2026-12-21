@@ -32,9 +32,7 @@ jobs:
       - name: Typecheck
         run: pnpm exec tsc --noEmit --incremental false
       - name: Check the composed preview site
-        run: |
-          node redesign/site.mjs check
-          node --test redesign/fieldPoints.test.mjs
+        run: node redesign/site.mjs check
       - name: Validate i18n locale JSON
         run: node scripts/validate-i18n-json.js
       - name: Unit tests

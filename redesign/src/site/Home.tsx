@@ -14,7 +14,6 @@ import Demos from './Demos';
 import Architecture from './Architecture';
 import { localize } from '../i18n/routes';
 import type { homeProps } from './homeProps';
-import VectorField from './VectorField';
 import css from './home.module.css';
 
 const releaseBlog = '/blog/announcing-milvus-3-lake-native-vector-search-and-a-more-powerful-retrieval-engine.md';
@@ -66,7 +65,6 @@ export default function Home({ lang, copy, headlines, benchmark, version }: Retu
             <a className={css.link} href={go('/docs/install-overview.md')}>{copy.install}<ArrowRight size={17} /></a>
           </div>
         </div>
-        <VectorField key={lang} cloudOffer={copy.cloudOffer} />
       </section>
       <section className={css.trust} aria-labelledby="teams-title">
         <h2 id="teams-title" className={css.sr}>{copy.trust}</h2>

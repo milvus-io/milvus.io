@@ -49,10 +49,24 @@
 .home h1 { font-size: min(10.6cqi, clamp(58px, 4.85vw, 76px)); hyphens: auto; font-weight: 570; line-height: 1.045; letter-spacing: -.052em; }
 .home h1 .accent { color: var(--mv-accent); }
 @supports (background-clip: text) {
+  /* Shine: a blue gradient with a soft halo; a band of light sweeps across it.
+     The first and last thirds are the same resting gradient, so the loop restarts on an identical frame. */
   .home h1 .accent {
-    background: linear-gradient(105deg, #0078d2 15%, #00aff6 88%);
+    --shine-edge: #0078d2; --shine-base: #00aff6; --shine-soft: #8fdcff; --shine-hi: #fff;
+    background: linear-gradient(100deg,
+      var(--shine-edge) 0%, var(--shine-base) 33.333%,
+      var(--shine-soft) 44%, var(--shine-hi) 50%, var(--shine-soft) 56%,
+      var(--shine-edge) 66.667%, var(--shine-base) 100%) 100% 0 / 300% 100%;
     background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 22px #00b3ff73);
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .home h1 .accent { animation: shine 5.5s cubic-bezier(.45, 0, .25, 1) .6s infinite; }
+  }
+}
+@keyframes shine {
+  0% { background-position: 100% 0; }
+  40%, 100% { background-position: 0 0; }
 }
 @media (forced-colors: active) { .home h1 .accent { -webkit-text-fill-color: currentColor; } }
 .home:lang(en) h1 .accent { display: block; width: fit-content; margin-inline: auto; }
@@ -286,7 +300,7 @@
 @media screen {
   :global(html[data-theme="dark"]) .hero { --hero-blue: #06324a; --hero-violet: #231a46; --hero-teal: #08332a; }
   :global(html[data-theme="dark"]) .home h1 .accent {
-    background-image: linear-gradient(105deg, #30b5ff, #76ddff);
+    --shine-edge: #30b5ff; --shine-base: #76ddff; --shine-soft: #b5ecff; --shine-hi: #e9fbff;
   }
   :global(html[data-theme="dark"]) .home :is(.logos, .caseRow) img { filter: grayscale(1) invert(1) brightness(1.22); }
   :global(html[data-theme="dark"]) .logos img { opacity: .66; }

@@ -86,7 +86,7 @@ function MyApp({ Component, pageProps }) {
             <meta
               name="image"
               property="og:image"
-              content="https://assets.zilliz.com/meta_image_milvus_d6510e10e0.png"
+              content="https://milvus.io/images/share/milvus.png"
               key="og-image"
             />
             <meta name="baidu-site-verification" content="codeva-bAvzh4ipX4" />

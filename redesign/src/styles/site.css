@@ -60,12 +60,18 @@ body { color: var(--mv-ink); }
 }
 .mv-panel a { padding: 10px 12px; justify-content: space-between; border-radius: 5px; white-space: nowrap; }
 .mv-header .mv-langs { inset-inline: auto -8px; min-width: 176px; }
-.mv-nav > a:hover, .mv-header button:hover, .mv-github:hover, .mv-header [aria-current], .mv-header [aria-expanded=true], .mv-footer a:hover, .mv-legal button:hover { color: var(--mv-blue); }
+.mv-nav > a:hover, .mv-header button:hover, .mv-header [aria-current], .mv-header [aria-expanded=true], .mv-footer a:hover, .mv-legal button:hover { color: var(--mv-blue); }
 .mv-panel a:hover, .mv-results a:hover, .mv-results a[data-selected=true] { background: var(--mv-blue-soft); color: var(--mv-blue-hover); }
 .mv-actions { margin-inline-start: auto; gap: 9px; }
 .mv-icon { justify-content: center; width: 34px; height: 38px; }
-.mv-github { padding-inline: 19px 10px; margin-inline-start: 5px; border-inline-start: 1px solid var(--mv-border); gap: 9px; font-size: 14px; }
-.mv-github svg { width: 19px; height: 19px; }
+.mv-github {
+  gap: 6px; padding-block: 5px; padding-inline: 8px 11px; margin-inline: 5px; white-space: nowrap;
+  border: 1px solid var(--mv-border); border-radius: 999px; font-size: 13px; font-weight: 500; line-height: 20px;
+  transition: border-color .15s;
+}
+.mv-github:hover { border-color: var(--mv-muted); }
+.mv-github svg { width: 18px; height: 18px; }
+.mv-github .mv-star { width: 12px; height: 12px; color: #e3b341; }
 .mv-header .mv-burger { display: none; }
 .mv-search { background: var(--mv-panel); color: var(--mv-ink); margin: 12vh auto auto; width: min(610px, 92vw); padding: 0; border: 0; border-radius: 14px; box-shadow: 0 24px 88px #00112b28; }
 .mv-search::backdrop { background: #06193159; backdrop-filter: blur(3px); }
@@ -108,12 +114,13 @@ body { color: var(--mv-ink); }
   .mv-bar { padding-inline: 3%; gap: 26px; }
   .mv-nav { gap: 16px; }
   .mv-actions { gap: 4px; }
-  .mv-github { padding-inline: 10px 4px; margin-inline-start: 2px; }
+  .mv-github { margin-inline: 3px; }
 }
 @media (width > 1140px) and (width <= 1210px) {
   .mv-bar { gap: 12px; }
   .mv-nav { gap: 11px; font-size: 13px; }
-  .mv-github { font-size: 0; gap: 0; }
+  .mv-github { padding: 7px; }
+  .mv-github :is(.mv-star, span) { display: none; }
 }
 @media (max-width: 1160px) {
   .mv-columns { grid-template-columns: repeat(4, 1fr); }

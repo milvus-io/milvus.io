@@ -30,7 +30,8 @@ test('Localized home pages describe distributed search, customer deployments and
     const descriptions = [...html.matchAll(/<meta name="description" content="([^"]+)"/g)];
     assert.equal(descriptions.length, 1, locale);
     const description = descriptions[0][1];
-    assert.ok(description.includes('RAG'), locale);
+    assert.ok(description.includes('Milvus') && description.includes('RAG'), locale);
+    assert.match(html, /property="og:image" content="https:\/\/milvus\.io\/images\/share\/milvus\.png"/, locale);
     assert.ok(html.includes('property="og:description" content="' + description + '"'), locale);
     const hero = html.split(/<h1\b[^>]*>/)[1].split('</section>')[0];
     const [heading, content] = hero.split('</h1>');
@@ -107,12 +108,12 @@ test('Localized home pages describe distributed search, customer deployments and
       assert.deepEqual(links.slice(3, 5).map(link => link[2]), ['Free Cloud Trial', 'Run Milvus on K8s or Docker']);
       assert.ok(cloud.includes('Run Milvus in production without running it yourself.'));
       assert.match(cloud, /work email.*\$100.*30 days/);
-      assert.match(description, /vector database for semantic search/i);
+      assert.match(description, /^Milvus is a vector database for RAG, AI agents and semantic search\./);
     } else if (locale === 'zh') {
-      assert.equal(headline, '开源分布式向量数据库');
+      assert.equal(headline, '为 AI 而生的分布式开源向量数据库');
       assert.doesNotMatch(cloud, /100 美元/);
       assert.deepEqual(links.slice(3, 5).map(link => link[2]), ['免费试用云服务', '在 K8s 或 Docker 上部署 Milvus']);
-      assert.match(description, /开源向量数据库/);
+      assert.match(description, /AI 搜索的向量数据库/);
     }
     const schemas = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>(.+?)<\/script>/gs)]
       .map(match => JSON.parse(match[1]));
@@ -120,7 +121,6 @@ test('Localized home pages describe distributed search, customer deployments and
     assert.ok(product, locale);
     assert.equal(product.softwareVersion, '3.0');
     assert.deepEqual(product.featureList, headings, locale);
-    assert.ok(product.description.includes('Milvus 3.0'));
     assert.equal(product.description, description, locale);
     const webPage = schemas.find(item => item['@type'] === 'WebPage');
     assert.equal(webPage.name, title, locale);

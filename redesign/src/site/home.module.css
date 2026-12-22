@@ -69,15 +69,17 @@
   40%, 100% { background-position: 0 0; }
 }
 @media (forced-colors: active) { .home h1 .accent { -webkit-text-fill-color: currentColor; } }
-.home:lang(en) h1 .accent { display: block; width: fit-content; margin-inline: auto; }
-.home:lang(zh) h1 { font-size: min(11cqi, 74px); line-height: 1.18; font-weight: 640; letter-spacing: -.04em; }
-.home:lang(zh) .accent { white-space: nowrap; }
-.home:lang(zh) .accent::after { content: ""; display: block; }
-.home:is(:lang(ja),:lang(ko),:lang(ar)) h1 { font-size: min(8.6cqi, 56px); line-height: 1.25; }
+/* The accent word stands on its own line in every language, between the two halves of the heading.
+   The padding keeps descenders inside the clipped gradient. */
+.home h1 .accent { display: block; width: fit-content; margin: 0 auto -.14em; padding-bottom: .14em; white-space: nowrap; }
+.home:lang(zh) h1 { font-size: min(11cqi, 68px); line-height: 1.14; font-weight: 640; letter-spacing: -.04em; }
+.home:is(:lang(ja),:lang(ko),:lang(ar)) h1 { font-size: min(9.4cqi, 62px); line-height: 1.2; }
 .home:lang(ko) h1 { word-break: keep-all; }
 .home:lang(ar) :is(h1, h2) { letter-spacing: normal; }
-.home:lang(ru) h1 { font-size: min(7.8cqi, 50px); }
+.home:lang(ru) h1 { font-size: min(9cqi, 62px); }
+.home:is(:lang(es),:lang(pt)) h1 { font-size: min(8.3cqi, 65px); }
 .intro > p { margin-top: 25px; max-width: 755px; font-size: clamp(18px, 1.38vw, 20px); letter-spacing: -.012em; line-height: 1.55; text-wrap: balance; }
+.home:lang(zh) .intro > p a { white-space: nowrap; }
 .actions { width: fit-content; max-width: 100%; gap: 10px 24px; margin-top: 32px; flex-wrap: wrap; }
 .actions > a { justify-content: center; max-width: 100%; text-align: center; min-height: 48px; border-radius: 7px; font-size: 15px; font-weight: 540; transition: background .2s, border-color .2s; }
 @media (prefers-reduced-motion: no-preference) {
@@ -122,7 +124,6 @@
   .notices svg { display: none; }
   .noticeControls::before { display: none; }
   .noticeControls button { width: 36px; height: 40px; }
-  .home:lang(zh) .intro > p a { white-space: nowrap; }
   .intro > p { max-width: 530px; margin-top: 20px; }
   .home:lang(en) h1 { font-size: min(11.6cqi, 58px); }
 }

@@ -41,7 +41,7 @@ export type HomeCopy = {
 // Asterisks mark the emphasized words in the story and Cloud summaries.
 export const homeCopy: Record<LanguageEnum, HomeCopy> = {
   en: {
-    summary: "Milvus 3.0 is an open-source vector database for semantic search, RAG and image search. Index vectors in your data lake without copying the source data.",
+    summary: "Milvus is a vector database for RAG, AI agents and semantic search. Full-spectrum search for mission-critical workloads at billion scale.",
     announcements: ["Previous announcement", "Next announcement"],
     cloudOffer: "Try fully managed Milvus for free",
     release: "Lake-native retrieval is here",
@@ -87,12 +87,12 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     ],
   },
   zh: {
-    summary: "Milvus 3.0 是开源向量数据库，支持语义搜索、全文搜索和混合检索。可用于检索增强生成（RAG）和以图搜图，也能直接为数据湖中的向量建索引，无需复制源数据。",
+    summary: "Milvus 是面向 RAG、Agent 和 AI 搜索的向量数据库。基于湖原生架构，集向量搜索、全文搜索和条件过滤于一体，为关键业务提供十亿级规模的检索能力。",
     announcements: ["上一条公告", "下一条公告"],
     cloudOffer: "免费试用全托管 Milvus",
     release: "湖原生检索现已推出",
-    heading: ["开源", "分布式", "向量数据库"],
-    intro: ["面向智能体和用户的全方位检索。在湖原生架构上，结合", "向量检索", "、", "全文检索", "和", "标量及 JSON 字段过滤", "。"],
+    heading: ["为 AI 而生的", "分布式", "开源向量数据库"],
+    intro: ["为 Agent 提供完整的检索能力：", "向量检索", "、", "全文检索", "、", "标量及 JSON 字段过滤", "，全部基于湖原生架构。"],
     install: "在 K8s 或 Docker 上部署 Milvus",
     trust: "使用 Milvus 和 Zilliz Cloud 的团队",
     distributed: "原生分布式架构",
@@ -118,7 +118,7 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     production: ["为生产环境而生，", "经得起实战检验"],
     allStories: "查看全部客户案例",
     cases: [
-      ["全方位检索", "一次混合查询即可结合全文与向量检索，内置过滤和重排。", "为数百万租户提供带过滤的检索，在*数十亿条记录*中查询仅需 20–50 毫秒。", "在*一次查询*中通过 RRF 融合带过滤条件的语义和全文检索结果。"],
+      ["混合检索", "一次混合查询即可结合全文与向量检索，内置过滤和重排。", "为数百万租户提供带过滤的检索，在*数十亿条记录*中查询仅需 20–50 毫秒。", "在*一次查询*中通过 RRF 融合带过滤条件的语义和全文检索结果。"],
       ["独立扩缩容", "流量增长时增加查询节点，索引任务增加时扩充数据节点，其他组件无需调整。", "为*数百万个 Airtable 数据库*独立扩展数据写入、索引构建与查询能力。", "写入和检索运行在不同节点上，支持*超过 100 亿条向量*和每秒逾 1 万次查询。"],
       ["高可用", "副本在多个节点间分担查询，并在节点故障时接管请求。", "跨区域持续为*数亿条房源信息*提供检索服务。", "通过七个副本为*数千万用户*持续提供推荐服务。"],
     ],
@@ -133,12 +133,12 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     ],
   },
   'zh-hant': {
-    summary: "Milvus 3.0 是開源向量資料庫，支援語意搜尋、全文搜尋與混合搜尋。可用於檢索增強生成（RAG）和以圖搜圖，也能直接為資料湖中的向量建立索引，無需複製來源資料。",
+    summary: "Milvus 是面向 RAG、Agent 和 AI 搜尋的向量資料庫。基於湖原生架構，集向量搜尋、全文搜尋和條件過濾於一體，為關鍵業務提供十億級規模的檢索能力。",
     announcements: ["上一則公告", "下一則公告"],
     cloudOffer: "免費試用全託管 Milvus",
     release: "湖原生檢索現已推出",
-    heading: ["開源", "分散式", "向量資料庫"],
-    intro: ["面向智慧體和使用者的全方位檢索。在湖原生架構上，結合", "向量檢索", "、", "全文檢索", "和", "標量及 JSON 欄位過濾", "。"],
+    heading: ["為 AI 而生的", "分散式", "開源向量資料庫"],
+    intro: ["為 Agent 提供完整的檢索能力：", "向量檢索", "、", "全文檢索", "、", "標量及 JSON 欄位過濾", "，全部基於湖原生架構。"],
     install: "在 K8s 或 Docker 上部署 Milvus",
     trust: "使用 Milvus 和 Zilliz Cloud 的團隊",
     distributed: "原生分散式架構",
@@ -164,7 +164,7 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     production: ["為生產環境而生，", "經得起實戰檢驗"],
     allStories: "查看所有客戶案例",
     cases: [
-      ["全方位檢索", "一次混合查詢即可結合全文與向量檢索，內建過濾和重排。", "為數百萬租戶提供帶過濾的檢索，在*數十億條記錄*中查詢僅需 20–50 毫秒。", "在*一次查詢*中通過 RRF 融合帶過濾條件的語義和全文檢索結果。"],
+      ["混合檢索", "一次混合查詢即可結合全文與向量檢索，內建過濾和重排。", "為數百萬租戶提供帶過濾的檢索，在*數十億條記錄*中查詢僅需 20–50 毫秒。", "在*一次查詢*中通過 RRF 融合帶過濾條件的語義和全文檢索結果。"],
       ["獨立擴縮容", "流量增長時增加查詢節點，索引任務增加時擴充資料節點，其他元件無需調整。", "為*數百萬個 Airtable 資料庫*分別擴充資料寫入、索引建立與查詢能力。", "寫入和檢索執行在不同節點上，支援*超過 100 億條向量*和每秒逾 1 萬次查詢。"],
       ["高可用", "副本在多個節點間分擔查詢，並在節點故障時接管請求。", "跨區域持續為*數億條房源資訊*提供檢索服務。", "通過七個副本為*數千萬使用者*持續提供推薦服務。"],
     ],
@@ -179,7 +179,7 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     ],
   },
   ja: {
-    summary: "Milvus 3.0 はセマンティック検索、RAG、画像検索に使えるオープンソースのベクトルデータベースです。元データをコピーせずにデータレイク内のベクトルにインデックスを作成できます。",
+    summary: "Milvus は、RAG、AI エージェント、セマンティック検索のためのベクトルデータベースです。ミッションクリティカルな用途に、10 億ベクトル規模の総合検索を提供します。",
     announcements: ["前のお知らせ", "次のお知らせ"],
     cloudOffer: "フルマネージドの Milvus を無料で試す",
     release: "レイクネイティブ検索が登場",
@@ -225,7 +225,7 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     ],
   },
   ko: {
-    summary: "Milvus 3.0은 의미 검색, RAG 및 이미지 검색을 위한 오픈 소스 벡터 데이터베이스입니다. 원본을 복사하지 않고 데이터 레이크의 벡터를 인덱싱할 수 있습니다.",
+    summary: "Milvus는 RAG, AI 에이전트, 의미 검색을 위한 벡터 데이터베이스입니다. 미션 크리티컬 워크로드를 위한 통합 검색을 10억 벡터 규모로 제공합니다.",
     announcements: ["이전 공지", "다음 공지"],
     cloudOffer: "완전 관리형 Milvus 무료 체험",
     release: "레이크 네이티브 검색 출시",
@@ -271,11 +271,11 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     ],
   },
   de: {
-    summary: "Milvus 3.0 ist eine Open-Source-Vektordatenbank für semantische Suche, RAG und Bildsuche. Indexieren Sie Vektoren direkt im Data Lake, ohne die Daten zu kopieren.",
+    summary: "Milvus ist eine Vektordatenbank für RAG, KI-Agenten und semantische Suche. Umfassende Suche für geschäftskritische Workloads mit Milliarden von Vektoren.",
     announcements: ["Vorherige Meldung", "Nächste Meldung"],
     cloudOffer: "Vollständig verwaltetes Milvus kostenlos testen",
     release: "Lake-native Suche ist da",
-    heading: ["Die ", "verteilte", " Open-Source-Vektordatenbank"],
+    heading: ["Die quelloffene, ", "verteilte", " Vektordatenbank"],
     intro: ["Umfassende Suche für Agenten und Menschen. Kombinieren Sie ", "Vektorsuche", ", ", "Volltextsuche", " und ", "Filter auf Skalar- und JSON-Feldern", " in einer Lake-nativen Architektur."],
     install: "Milvus mit K8s oder Docker starten",
     trust: "Teams, die mit Milvus und Zilliz Cloud entwickeln",
@@ -317,7 +317,7 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     ],
   },
   es: {
-    summary: "Milvus 3.0 es una base de datos vectorial de código abierto para búsqueda semántica, RAG e imágenes. Indexa vectores en tu lago de datos sin copiar los datos originales.",
+    summary: "Milvus es una base de datos vectorial para RAG, agentes de IA y búsqueda semántica. Búsqueda integral para cargas críticas con miles de millones de vectores.",
     announcements: ["Anuncio anterior", "Anuncio siguiente"],
     cloudOffer: "Prueba gratis Milvus totalmente gestionado",
     release: "Ya puedes buscar en tu lago de datos",
@@ -363,7 +363,7 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     ],
   },
   fr: {
-    summary: "Milvus 3.0 est une base de données vectorielle open source pour la recherche sémantique, le RAG et la recherche d’images. Indexez les vecteurs du lac de données sans recopier la source.",
+    summary: "Milvus est une base de données vectorielle pour le RAG, les agents IA et la recherche sémantique. Une recherche complète pour les charges critiques, à l’échelle du milliard.",
     announcements: ["Annonce précédente", "Annonce suivante"],
     cloudOffer: "Essayez gratuitement Milvus entièrement géré",
     release: "La recherche native sur lac de données est là",
@@ -409,7 +409,7 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     ],
   },
   it: {
-    summary: "Milvus 3.0 è un database vettoriale open source per ricerca semantica, RAG e ricerca per immagini. Indicizza i vettori nel data lake senza copiare i dati.",
+    summary: "Milvus è un database vettoriale per RAG, agenti AI e ricerca semantica. Ricerca completa per carichi mission-critical su miliardi di vettori.",
     announcements: ["Annuncio precedente", "Annuncio successivo"],
     cloudOffer: "Prova gratis Milvus completamente gestito",
     release: "Arriva la ricerca nativa su data lake",
@@ -455,7 +455,7 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     ],
   },
   pt: {
-    summary: "O Milvus 3.0 é um banco de dados vetorial de código aberto para busca semântica, RAG e busca por imagem. Indexe vetores no data lake sem copiar os dados.",
+    summary: "O Milvus é um banco de dados vetorial para RAG, agentes de IA e busca semântica. Busca completa para cargas críticas com bilhões de vetores.",
     announcements: ["Anúncio anterior", "Próximo anúncio"],
     cloudOffer: "Experimente grátis o Milvus totalmente gerenciado",
     release: "Chegou a busca nativa no data lake",
@@ -501,7 +501,7 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     ],
   },
   ru: {
-    summary: "Milvus 3.0 — векторная база данных с открытым кодом для семантического поиска, RAG и поиска по изображениям. Индексируйте векторы в озере данных без копирования исходных данных.",
+    summary: "Milvus — векторная база данных для RAG, ИИ-агентов и семантического поиска. Универсальный поиск для критически важных задач на миллиардах векторов.",
     announcements: ["Предыдущее объявление", "Следующее объявление"],
     cloudOffer: "Попробуйте управляемый Milvus бесплатно",
     release: "Поиск прямо в озере данных",
@@ -547,7 +547,7 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     ],
   },
   id: {
-    summary: "Milvus 3.0 adalah basis data vektor sumber terbuka untuk pencarian semantik, RAG, dan pencarian gambar. Indeks vektor di data lake tanpa menyalin data sumber.",
+    summary: "Milvus adalah basis data vektor untuk RAG, agen AI, dan pencarian semantik. Pencarian lengkap untuk beban kerja kritis pada skala miliaran vektor.",
     announcements: ["Pengumuman sebelumnya", "Pengumuman berikutnya"],
     cloudOffer: "Coba Milvus terkelola secara gratis",
     release: "Pencarian lake-native telah hadir",
@@ -593,7 +593,7 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     ],
   },
   ar: {
-    summary: "Milvus 3.0 قاعدة بيانات متجهية مفتوحة المصدر للبحث الدلالي وتطبيقات RAG والبحث بالصور. يمكنك فهرسة المتجهات في بحيرة البيانات من دون نسخ البيانات الأصلية.",
+    summary: "Milvus قاعدة بيانات متجهية لتطبيقات RAG ووكلاء الذكاء الاصطناعي والبحث الدلالي. بحث شامل للأعمال بالغة الأهمية على نطاق مليارات المتجهات.",
     announcements: ["الإعلان السابق", "الإعلان التالي"],
     cloudOffer: "جرّب Milvus المُدار بالكامل مجانًا",
     release: "البحث المباشر في بحيرة البيانات متاح الآن",

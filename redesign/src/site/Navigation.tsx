@@ -3,7 +3,7 @@ import { useSitePath } from '@/hooks/use-site-path';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, Check, ChevronDown, Globe, Menu, X } from 'lucide-react';
 import brand from '../../public/images/milvus_logo.svg';
-import { GitHubIcon } from './GitHubIcon';
+import { GitHubIcon, StarIcon } from './GitHubIcon';
 import CloudTrial from './CloudTrial';
 import SubscribeNewsletter from '@/components/subscribe';
 import { useGlobalLocale } from '@/hooks/use-global-locale';
@@ -13,7 +13,8 @@ import { ThemeMenu } from './ThemeMenu';
 import Search from './Search';
 import { menuLabels } from './menuLabels';
 
-const stars = Number(process.env.NEXT_PUBLIC_MILVUS_STARS);
+const starCount = Number(process.env.NEXT_PUBLIC_MILVUS_STARS);
+const stars = starCount ? (starCount / 1000).toFixed(1) + 'K' : '';
 const isExternal = (href: string) => href.startsWith('http');
 
 function useNavigation() {
@@ -134,8 +135,8 @@ export function SiteHeader({ children }: { children?: React.ReactNode }) {
             </a>)}
           </div>
         </div>}
-        <a className="mv-github" href={links.GITHUB_MILVUS_LINK} target="_blank" rel="noopener" aria-label="Milvus GitHub">
-          <GitHubIcon />{stars ? (stars / 1000).toFixed(1) + 'k' : 'GitHub'}
+        <a className="mv-github" href={links.GITHUB_MILVUS_LINK} target="_blank" rel="noopener" aria-label={stars ? `Milvus GitHub, ${stars} stars` : 'Milvus GitHub'}>
+          <GitHubIcon />{stars && <StarIcon />}<span>{stars || 'GitHub'}</span>
         </a>
         <CloudTrial lang={locale} placement="header" />
         <button className="mv-icon mv-burger" ref={burger} aria-expanded={mobile} aria-controls={navId} aria-label={menuLabels[locale]}

@@ -40,7 +40,7 @@ For local preview updates, set `MILVUS_BUILD_SLOT=blue` or `green` on both the b
 
 Run `SITE_URL=http://127.0.0.1:3000 node --test redesign/browser.test.mjs` against a running local server. Set `CHROMIUM_PATH` to use an existing Chromium binary. The tests exercise keyboard input, architecture controls, blog filters and mobile navigation.
 
-The homepage uses the 13 translations in `src/site/homeCopy.ts`. The hero links to Cloud signup, the installation overview and three search guides. The page title combines the Milvus brand with the localized H1. Search metadata, social previews and the WebPage schema share this title. Keep the release version in the summary and SoftwareApplication schema. The three capabilities shown next to customer stories also supply the software feature list.
+The homepage uses the 13 translations in `src/site/homeCopy.ts`. The hero links to Cloud signup, the installation overview and three search guides. The page title combines the Milvus brand with the localized H1. Search metadata, social previews and the WebPage schema share this title. The summary in `homeCopy.ts` is the search and social description. Keep the release version in the SoftwareApplication schema. The default share image is `public/images/share/milvus.png` (2400 × 1260). Pages with their own cover image override it. The three capabilities shown next to customer stories also supply the software feature list.
 
 The managed Cloud offer must match the signup destination. Simplified Chinese links to the [China site](https://docs.zilliz.com.cn/docs/free-trials). Other locales link to the [international site](https://docs.zilliz.com/docs/register-with-zilliz-cloud). Check each site’s work email requirements, currency and trial period when updating the offer.
 

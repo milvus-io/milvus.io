@@ -36,6 +36,8 @@ export default function Home({ lang, copy, headlines, benchmark, version }: Retu
       <title>{title}</title>
       <meta name="description" content={description} />
       <meta property="og:title" content={title} />
+      <meta property="og:image:width" content="2400" />
+      <meta property="og:image:height" content="1260" />
       <meta property="og:image:alt" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={url} />

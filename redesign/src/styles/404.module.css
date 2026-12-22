@@ -1,0 +1,82 @@
+.navContainer {
+  text-align: start;
+}
+
+.pageTitle {
+  margin-bottom: 14px;
+}
+
+.abstract,
+.subtitle {
+  color: var(--section-text);
+  font-size: clamp(1rem, 2vw, 1.125rem);
+  line-height: 1.65;
+}
+
+.subtitle {
+  margin-top: 18px;
+}
+
+.navList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+  list-style: none;
+}
+
+.navList .navButton {
+  justify-content: center;
+  min-height: 42px;
+  padding: 10px 15px;
+  background: var(--mv-panel);
+}
+
+.exploreContainer {
+  padding-block: clamp(32px, 6vw, 72px);
+}
+
+.exploreContainer > h2,
+.whatIsMilvusWrapper > h2 {
+  margin-bottom: 10px;
+  color: var(--section-ink);
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 620;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+
+.exploreContainer > p,
+.whatIsMilvusWrapper > p {
+  margin-bottom: 18px;
+  color: var(--section-text);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.blogList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+  gap: 16px;
+  margin-bottom: 30px;
+  list-style: none;
+}
+
+.whatIsMilvusWrapper {
+  padding: clamp(24px, 5vw, 45px);
+  border: 1px solid var(--section-line);
+  border-radius: var(--section-radius);
+  background: var(--section-grid);
+  background-size: var(--section-grid-size);
+}
+
+.learnMoreButton {
+  min-height: 42px;
+  width: fit-content;
+}
+
+.learnMoreButton svg path {
+  stroke: currentColor;
+}
+
+:global(html[data-theme="dark"]) .exploreContainer .blogList li h6 a { color: var(--mv-ink); }

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 804" font-family="Arial,sans-serif">
+  <style>
+    #dark {
+      --canvas: #101c29;
+      --border: #334a61;
+      --text: #e1effb;
+      --panel: #192b3e;
+      --link: #35bcff;
+      --point: #39c4ff;
+      --grid: url(#gridDark);
+      --dots: url(#pointsDark);
+      --cluster: #6eb5d5;
+      --neighbors: #6598b7;
+      --outline: #557a98;
+      --lines: #7396b2;
+      --query: #dbf5ff;
+      --selection: #35698c;
+      --divider: #31475e;
+      --rank: #69d2ff;
+    }
+  </style>
+  <defs>
+    <path id="cell" d="M42 0H0V42" fill="none"/>
+    <path id="dots" d="M5 38h.1M45 60h.1M31 77h.1M46 21h.1M75 58h.1M100 50h.1M102 85h.1M117 8h.1M12 11h.1M10 73h.1M28 28h.1" stroke-width="2.8" stroke-linecap="round"/>
+    <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><use href="#cell" stroke="#dceef6"/></pattern>
+    <pattern id="gridDark" href="#grid"><use href="#cell" stroke="#1f3348"/></pattern>
+    <pattern id="points" width="123" height="99" patternUnits="userSpaceOnUse"><use href="#dots" stroke="#b5d6e5"/></pattern>
+    <pattern id="pointsDark" href="#points"><use href="#dots" stroke="#3c617e"/></pattern>
+    <g id="cluster" fill="var(--cluster, #73acc6)">
+      <path d="M-48 9h.1M-35 2h.1M-13 3h.1M-23 9h.1M-3 0h.1M-10 14h.1M-21-13h.1M-6-17h.1M18-18h.1M19 11h.1M4-8h.1M36-6h.1M32 12h.1M-7 28h.1M18 26h.1M-38-16h.1M50 9h.1" stroke="var(--neighbors, #83b5d0)" stroke-linecap="round" stroke-width="4"/>
+      <circle r="3" cx="5" cy="10"/><circle r="3" cx="25" cy="-5"/><circle r="3" cx="-18" cy="-5"/>
+    </g>
+    <g id="sheet">
+      <rect width="42" height="50" rx="2" stroke="var(--outline, #b5d2e3)" fill="var(--panel, white)"/>
+      <path d="M6 7h23M6 12h30M6 38h30M6 42h18" stroke="var(--lines, #9abfda)"/>
+    </g>
+  </defs>
+  <g id="illustration" fill="var(--text, #133a56)">
+    <rect width="600" height="400" fill="var(--canvas, #f0f8fc)"/>
+    <rect x="20" y="18" width="560" height="42" rx="6" fill="var(--panel, white)" stroke="var(--border, #ccdfeb)"/>
+    <g stroke="var(--link, #009ee7)" stroke-width="1.7" fill="none"><circle cx="40" cy="38" r="6"/><path d="m44 42 6 6"/></g>
+    <text x="60" y="44" font-size="15">Which reports cover battery performance in cold weather?</text>
+    <rect x="20" y="80" width="560" height="300" fill="var(--grid, url(#grid))"/>
+    <rect x="20" y="80" width="560" height="300" fill="var(--dots, url(#points))"/>
+    <g opacity=".68">
+      <use href="#cluster" transform="translate(91 143) rotate(19)"/>
+      <use href="#cluster" transform="translate(308 125) rotate(-23) scale(.85)"/>
+      <use href="#cluster" transform="translate(126 312) rotate(-21) scale(1.3)"/>
+      <use href="#cluster" transform="translate(278 340) rotate(13)"/>
+      <use href="#cluster" transform="translate(459 324) scale(.7)"/>
+    </g>
+    <g stroke="var(--link, #009ee7)" fill="none"><path d="M230 225 257 205C311 205 308 164 363 164M230 225 277 235Q318 226 363 230M230 225 211 265C279 265 284 295 363 295"/></g>
+    <g fill="var(--point, #00aff8)" stroke="var(--panel, white)" stroke-width="2"><circle cx="257" cy="205" r="5"/><circle cx="277" cy="235" r="5"/><circle cx="211" cy="265" r="5"/><path d="m230 215 10 10-10 10-10-10Z" fill="var(--query, #183f55)"/></g>
+    <text x="185" y="219" font-size="11">Query</text>
+    <g transform="translate(363 130)">
+      <rect x="-4" y="6" width="224" height="205" rx="7" fill="#1a6991" opacity=".05"/>
+      <rect width="218" height="198" rx="6" fill="var(--panel, white)" stroke="var(--selection, #aedbfa)"/>
+      <path d="M12 66h194M12 132h194" stroke="var(--divider, #e3edf3)"/>
+      <g font-size="11" fill="var(--rank, #0387cc)"><text x="12" y="37">1</text><text x="12" y="103">2</text><text x="12" y="169">3</text></g>
+      <use href="#sheet" x="29" y="8"/><use href="#sheet" x="29" y="74"/><use href="#sheet" x="29" y="140"/>
+      <path d="M35 42 42 35 50 37 56 31 65 27" fill="none" stroke="var(--link, #009ee7)" stroke-width="2"/>
+      <path d="M39 108v-9m11 9V92m11 16V97M39 174v-14m11 14v-8m11 8v-17" stroke="#73b5d4" stroke-width="7"/>
+      <g font-size="13"><text x="86" y="28">Cold-weather<tspan x="86" dy="18">battery testing</tspan></text>
+        <text x="86" y="94">Battery performance<tspan x="86" dy="18">below freezing</tspan></text>
+        <text x="86" y="160">Low-temperature<tspan x="86" dy="18">cell discharge tests</tspan></text></g>
+    </g>
+  </g>
+  <use id="dark" href="#illustration" y="404"/>
+</svg>

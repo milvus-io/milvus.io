@@ -106,7 +106,10 @@ export function parseZillizEntryUrl(href: string): URL | undefined {
   if (!/^(?:https:)?\/\//i.test(href)) return;
   try {
     const url = new URL(href, 'https://milvus.io');
-    if (['zilliz.com', 'www.zilliz.com'].includes(url.hostname) && !url.username && !url.password && !url.port && /^\/(cloud|pricing|contact-sales)?\/?$/.test(url.pathname)) return url;
+    if (url.username || url.password || url.port) return;
+    if (url.hostname === 'zilliz.com.cn' && /^\/cloud\/?$/.test(url.pathname)) return url;
+    if (['zilliz.com', 'www.zilliz.com'].includes(url.hostname) &&
+        /^\/(cloud|pricing|contact-sales)?\/?$/.test(url.pathname)) return url;
   } catch {}
 }
 

@@ -1,0 +1,43 @@
+.contact {
+  min-height: 68vh;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: clamp(28px, 6vw, 84px);
+}
+
+.intro {
+  padding-top: clamp(0px, 2.5vw, 40px);
+}
+
+.form {
+  min-width: 0;
+  min-height: 340px;
+  padding: clamp(18px, 4vw, 40px);
+  border: 1px solid var(--section-line);
+  border-radius: 10px;
+  background: var(--mv-panel);
+  box-shadow: 0 18px 48px #102f4810;
+}
+
+.status {
+  display: grid;
+  min-height: 250px;
+  align-items: center;
+  color: var(--section-text);
+  text-align: center;
+  line-height: 1.5;
+}
+
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .intro {
+    padding-top: 0;
+  }
+}

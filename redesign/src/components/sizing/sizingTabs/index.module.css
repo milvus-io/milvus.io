@@ -1,0 +1,48 @@
+.tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--section-line);
+  border-radius: var(--section-radius);
+  background: var(--mv-panel);
+}
+
+.tab {
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--section-text);
+  font-family: inherit;
+  font-size: .875rem;
+  font-weight: 580;
+  line-height: 1.4;
+}
+
+.tab:hover {
+  color: var(--section-link);
+}
+
+.tabActive {
+  border-color: var(--mv-blue-line);
+  background: var(--section-blue-wash);
+  color: var(--section-link);
+}
+
+.tabBadge {
+  margin-inline-start: 6px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--mv-blue-soft);
+  color: var(--mv-blue-hover);
+  font-size: .68rem;
+}
+
+.hint {
+  margin-top: 10px;
+  color: var(--section-text);
+  font-size: .8125rem;
+  line-height: 1.55;
+}

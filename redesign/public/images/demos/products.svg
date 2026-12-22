@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 804" font-family="Arial,sans-serif">
+  <style>
+    #dark {
+      --canvas: #101c29;
+      --border: #334a61;
+      --text: #e1effb;
+      --panel: #192b3e;
+      --muted: #afc5d9;
+      --highlight: #12415d;
+      --search: #101e2c;
+      --icon: #92adc1;
+      --bag: #bbd9ee;
+      --divider: #33495e;
+      --selected: #62caff;
+      --tile: #253e53;
+      --greenTile: #263f40;
+      --slateTile: #273b4e;
+      --bluePack: #3789b6;
+      --greenPack: #549681;
+      --slatePack: #58819b;
+      --heart: #95b8cd;
+      --pipeline: #0d1d2c;
+      --row: #1b394d;
+    }
+  </style>
+  <defs>
+    <linearGradient id="light" x2=".1" y2="1"><stop stop-color="#fff" stop-opacity=".3"/><stop offset=".7" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient>
+    <g id="pack">
+      <ellipse cy="83" rx="34" ry="5" fill="#203848" opacity=".1"/>
+      <path d="M-9 14V9C-9 1 9 1 9 9V14M-24 22Q-40 19-31 65L-19 77M24 22Q40 19 31 65L19 77" stroke="currentColor" stroke-width="5" fill="none"/>
+      <path d="M-28 75Q-35 9-10 10H10Q35 9 28 75Q27 84 16 84H-16Q-27 84-28 75" fill="currentColor"/>
+      <rect x="-26" y="12" width="52" height="72" rx="16" fill="url(#light)"/>
+      <path d="M-24 70V38Q-24 16-5 16H5Q24 16 24 38V70" stroke="white" stroke-opacity=".5" fill="none"/>
+      <rect x="-20" y="48" width="40" height="30" rx="4" fill="currentColor"/>
+      <rect x="-20" y="48" width="40" height="30" rx="4" fill="url(#light)"/>
+      <path d="M-17 54H17M12 54v5" stroke="white" stroke-opacity=".7"/>
+      <rect x="-6" y="32" width="12" height="6" rx="1" fill="#eefaff" opacity=".6"/>
+    </g>
+    <g id="heart"><path d="M5 10C-8 3 3-4 5 2C8-4 18 3 5 10Z" fill="none" stroke="var(--heart, #628399)"/></g>
+  </defs>
+  <g id="illustration" fill="var(--text, #183b51)">
+    <rect width="600" height="400" fill="var(--canvas, #f0f8fc)"/>
+    <rect x="15" y="14" width="570" height="366" rx="9" fill="var(--panel, white)" stroke="var(--border, #ccdfeb)"/>
+    <text x="31" y="40" font-weight="bold" font-size="13">Shop</text>
+    <rect x="124" y="24" width="298" height="25" rx="4" fill="var(--search, #f0f6f9)"/>
+    <circle cx="138" cy="35" r="4" stroke="var(--icon, #6c899c)" fill="none"/><path d="m141 38 4 4" stroke="var(--icon, #6c899c)"/>
+    <text x="152" y="40" font-size="11">waterproof commuter backpack</text>
+    <path d="M16 58h568M128 59V263" stroke="var(--divider, #dfe9ef)"/>
+    <path d="M544 44l1-13h14l2 13zm5-13v-2q3-6 7 0v2" stroke="var(--bag, #164f6c)" fill="none"/><circle cx="563" cy="28" r="6" fill="#00a1e2"/><text x="561" y="31" fill="white" font-size="8">2</text>
+    <text x="140" y="90" font-size="20" font-weight="bold">Commuter backpacks</text>
+    <g font-size="11">
+      <text x="140" y="107" fill="var(--muted, #54738b)">Waterproof · Laptop-ready</text>
+      <rect x="466" y="77" width="98" height="26" rx="3" fill="none" stroke="var(--border, #cee2f0)"/>
+      <text x="474" y="94">Recommended</text><path d="m548 88 4 4 4-4" fill="none" stroke="var(--icon, #6c899c)"/>
+      <text x="32" y="88" font-weight="bold">Capacity</text>
+      <rect x="26" y="102" width="90" height="22" rx="3" fill="var(--highlight, #e5f6fe)"/>
+      <text x="32" y="117" fill="var(--selected, #0084c7)">16–25 L</text><text x="32" y="139">Under 16 L</text><text x="32" y="161">26–35 L</text><text x="32" y="183">Over 35 L</text>
+      <text x="32" y="219" font-weight="bold">Availability</text><path d="M32 232h10v10H32Z" fill="var(--selected, #0084c7)"/><path d="m34 237 2 2 4-5" stroke="white" fill="none"/><text x="48" y="241">In stock</text>
+      <rect x="140" y="119" width="136" height="107" rx="5" fill="var(--tile, #ebf2f6)"/><rect x="286" y="119" width="136" height="107" rx="5" fill="var(--greenTile, #edf4ef)"/><rect x="432" y="119" width="136" height="107" rx="5" fill="var(--slateTile, #ebf1f5)"/>
+      <use href="#pack" x="208" y="128" color="var(--bluePack, #235e80)"/><use href="#pack" x="354" y="128" color="var(--greenPack, #417362)"/><use href="#pack" x="500" y="128" color="var(--slatePack, #36566c)"/>
+      <path d="M327 140h54l-4 16h-46Z" fill="#699182" stroke="#416559"/><path d="M354 155v11" stroke="#38584d" stroke-width="6"/>
+      <use href="#heart" x="254" y="130"/><use href="#heart" x="400" y="130"/><use href="#heart" x="546" y="130"/>
+      <rect x="146" y="205" width="43" height="16" rx="8" fill="#008dcc"/><text x="154" y="217" fill="white">3 → 1</text>
+      <rect x="292" y="205" width="43" height="16" rx="8" fill="var(--panel, white)"/><text x="300" y="217">1 → 2</text>
+      <rect x="438" y="205" width="43" height="16" rx="8" fill="var(--panel, white)"/><text x="446" y="217">2 → 3</text>
+      <text x="140" y="245">Metro 18L<tspan x="253">$68</tspan><tspan x="286">Rolltop 22L</tspan><tspan x="399">$92</tspan><tspan x="432">Transit 20L</tspan><tspan x="545">$84</tspan></text>
+    </g>
+    <rect x="25" y="266" width="550" height="104" rx="6" fill="var(--pipeline, #103549)"/>
+    <g fill="#b7daed" font-size="10">
+      <text x="41" y="282">Candidates<tspan x="181">Features</tspan><tspan x="343">Rerank</tspan><tspan x="462">Top 3</tspan></text>
+      <path d="M41 300h95m-95 24h95m-95 24h95M460 300h95m-95 24h95m-95 24h95M181 300h91m-91 24h91m-91 24h91" stroke="var(--row, #204e66)" stroke-width="19"/>
+      <g fill="#effaff">
+        <text x="51" y="304">1  Rolltop<tspan x="51" dy="24">2  Transit</tspan><tspan x="51" dy="24">3  Metro</tspan></text>
+        <text x="200" y="304">Preference<tspan x="200" dy="24">Popularity</tspan><tspan x="200" dy="24">Price fit</tspan></text>
+        <text x="472" y="304">1  Metro<tspan x="472" dy="24">2  Rolltop</tspan><tspan x="472" dy="24">3  Transit</tspan></text>
+        <rect x="326" y="307" width="96" height="34" rx="4" fill="#205978" stroke="#49aed3"/>
+        <text x="351" y="328" font-size="12">XGBoost</text>
+      </g>
+      <path d="M142 324h30m-5-5 5 5-5 5M272 300h19v48h-19m0-24h46m-5-5 5 5-5 5M430 324h22m-5-5 5 5-5 5" stroke="#89c9e6" fill="none"/>
+    </g>
+  </g>
+  <use id="dark" href="#illustration" y="404"/>
+</svg>

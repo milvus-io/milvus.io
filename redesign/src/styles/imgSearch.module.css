@@ -1,0 +1,66 @@
+.outerContainer {
+  --color-primary: var(--mv-button);
+  min-height: 70vh;
+  background: linear-gradient(var(--section-wash) 0 305px, var(--mv-bg) 305px);
+}
+
+.pageContainer {
+  padding-block: clamp(32px, 6vw, 72px);
+}
+
+.headerSection {
+  margin-bottom: 24px;
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 18px;
+  color: var(--section-link);
+  font-size: .875rem;
+  font-weight: 550;
+  line-height: 1.5;
+}
+
+.backButton:hover {
+  text-decoration: underline;
+}
+
+.backButton svg {
+  width: 14px;
+  height: 14px;
+}
+
+.backButton svg path {
+  fill: currentColor;
+}
+
+.title {
+  margin-bottom: 14px;
+}
+
+.description {
+  margin-bottom: 24px;
+}
+
+.layoutSection {
+  width: 100%;
+}
+
+.noDataTip {
+  margin-block: 32px;
+  color: var(--section-text);
+  font-size: .9375rem;
+  line-height: 1.5;
+}
+
+@media screen {
+  :global(html[data-theme="dark"]) .outerContainer [class*="floatBordContainer"] {
+    background-color: var(--mv-header-bg);
+    border-color: var(--mv-border);
+  }
+  :global(html[data-theme="dark"]) .outerContainer [class*="whiteBtn"] img {
+    filter: invert(1);
+  }
+}

@@ -1,0 +1,12 @@
+.skip {
+  position: fixed;
+  z-index: 200;
+  inset-block-start: 12px;
+  inset-inline-start: 12px;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: var(--mv-action);
+  color: white;
+  font-size: 15px;
+}
+.skip:not(:focus) { transform: translateY(calc(-100% - 20px)); }

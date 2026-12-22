@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "name": "milvus-site-redesign",
+  "scripts": {
+    "dev": "node site.mjs dev",
+    "build": "node site.mjs build",
+    "start": "node site.mjs start",
+    "check": "node site.mjs check",
+    "test": "node --test test.mjs",
+    "nginx": "node nginx/render.mjs"
+  }
+}

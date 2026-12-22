@@ -1,0 +1,241 @@
+:global(html):has(.docDetailContainer) {
+  scroll-padding-top: calc(var(--site-header, 72px) + 24px);
+}
+
+.docDetailContainer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(178px, 226px);
+  align-items: start;
+  gap: clamp(24px, 4vw, 64px);
+  width: 100%;
+  max-width: 1250px;
+  min-width: 0;
+  margin-inline: auto;
+  padding: 32px clamp(24px, 4vw, 62px) 88px;
+}
+
+.docDetailContainer:not(:has(.asideSection)) {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 1140px;
+}
+
+.contentSection {
+  min-width: 0;
+  width: 100%;
+}
+
+.asideSection {
+  position: sticky;
+  top: calc(var(--docs-header) + 32px);
+  min-width: 0;
+  max-height: calc(100dvh - var(--docs-header) - 108px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--mv-border) transparent;
+  padding-inline-end: 5px;
+}
+
+.rightAnchorTreeWrapper {
+  min-width: 0;
+}
+
+@media (min-width: 1091px) {
+  .rightAnchorTreeWrapper {
+    display: flex;
+    flex-direction: column;
+    max-height: inherit;
+  }
+  .rightAnchorTreeWrapper > :not(.desktopAnchors) {
+    flex-shrink: 0;
+    margin-block: 12px 0;
+  }
+  .rightAnchorTreeWrapper > :first-child { margin-block-start: 0; }
+  .desktopAnchors:not(:first-child) { margin-block-start: 14px; }
+  .desktopAnchors {
+    min-height: 120px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--mv-border) transparent;
+  }
+}
+
+.contentSection :global(.doc-style) {
+  --block-margin: 1.3em;
+  --code-bg-color: var(--mv-code-bg);
+  --note-bg-color: #eff8fb;
+  --color-black1: var(--docs-ink);
+
+  color: var(--docs-body);
+  overflow-wrap: anywhere;
+}
+
+.contentSection :global(.doc-style) :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--docs-ink);
+  font-weight: 650;
+  text-wrap: wrap;
+}
+
+.contentSection :global(.doc-style) h1 {
+  margin: 0 0 22px;
+  font-size: clamp(31px, 3.5vw, 48px);
+  line-height: 1.1;
+  letter-spacing: -0.042em;
+}
+
+.contentSection :global(.doc-style) h2 {
+  margin: 44px 0 14px;
+  font-size: clamp(24px, 2.6vw, 30px);
+  line-height: 1.23;
+  letter-spacing: -0.025em;
+}
+
+.contentSection :global(.doc-style) h3 {
+  margin: 30px 0 10px;
+  font-size: 21px;
+  line-height: 1.3;
+  letter-spacing: -0.018em;
+}
+
+.contentSection :global(.doc-style) :is(h1, h2, h3, h4) > code {
+  font-size: 0.85em;
+  line-height: inherit;
+}
+
+.contentSection :global(.doc-style) :global(.beta-tag) {
+  letter-spacing: normal;
+  margin: 0;
+  margin-inline-start: 10px;
+}
+
+.contentSection :global(.doc-style) h1:has(> :global(.doc-version)) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.contentSection :global(.doc-version) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  vertical-align: middle;
+  margin-inline-start: 10px;
+  letter-spacing: normal;
+}
+
+.contentSection h1 > :global(.doc-version) {
+  margin-inline-start: 0;
+}
+
+.contentSection :global(.doc-style) :global(.doc-version) :global(.beta-tag) {
+  margin: 0;
+  padding: 3px 9px;
+  border-radius: 6px;
+  color: var(--mv-blue-hover);
+  background: var(--docs-selected);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  white-space: normal;
+  text-wrap: balance;
+}
+
+.contentSection :global(.doc-style) :global(.doc-version) :global(.anchor-icon) {
+  flex: none;
+  margin: 0;
+  padding: 4px;
+  transform: none;
+  transition: opacity 150ms ease;
+}
+
+.contentSection :global(.doc-style) p {
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.contentSection :global(.doc-style) a:not([class]) {
+  color: var(--docs-link);
+  text-underline-offset: 3px;
+}
+
+.contentSection :global(.doc-style) a:not([class]):hover {
+  background: var(--docs-selected);
+}
+
+.contentSection :global(.doc-style) :not(pre) > code {
+  max-width: 100%;
+  padding-inline: 0.32em;
+  color: var(--mv-code);
+  font-weight: 500;
+}
+
+.contentSection :global(.doc-style) pre {
+  max-width: 100%;
+  overflow: auto;
+  border-radius: 8px;
+  direction: ltr;
+}
+
+.contentSection :global(.doc-style) :global(.common-anchor-header) :global(.anchor-icon):focus-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (max-width: 1090px) {
+  .docDetailContainer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .asideSection {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding: 24px 0 0;
+    border-top: 1px solid var(--docs-line);
+  }
+}
+
+@media (max-width: 900px) {
+  :global(html):has(.docDetailContainer) {
+    scroll-padding-top: calc(var(--site-header, 72px) + 66px);
+  }
+
+  .docDetailContainer {
+    padding: 23px clamp(20px, 4vw, 40px) 65px;
+  }
+}
+
+.mobileAnchors {
+  display: none;
+}
+
+@media (max-width: 1090px) {
+  .desktopAnchors {
+    display: none;
+  }
+}
+
+@media (900px < width <= 1090px) {
+  .mobileAnchors {
+    display: block;
+    margin-bottom: 24px;
+    border: 1px solid var(--docs-line);
+    border-radius: 7px;
+    background: var(--docs-panel);
+    color: var(--docs-ink);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .mobileAnchors > summary {
+    padding: 10px 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .mobileAnchors nav {
+    padding: 0 13px 10px;
+  }
+}

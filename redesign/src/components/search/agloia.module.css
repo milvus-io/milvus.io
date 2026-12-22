@@ -1,0 +1,72 @@
+.DocSearchWrapper {
+  flex: 0 0 auto;
+  margin-bottom: 16px;
+}
+
+.DocSearchWrapper button:global(.DocSearch-Button) {
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  width: 100%;
+  height: 38px;
+  margin: 0;
+  padding-inline: 10px 7px;
+  border: 1px solid var(--docs-line);
+  border-radius: 7px;
+  background: var(--mv-panel);
+  color: var(--docs-muted);
+  box-shadow: none;
+}
+
+.DocSearchWrapper button:global(.DocSearch-Button):hover {
+  border-color: var(--docs-link);
+  color: var(--docs-link);
+}
+
+.DocSearchWrapper button:global(.DocSearch-Button):focus-visible {
+  outline: 2px solid var(--docs-link);
+  outline-offset: 2px;
+}
+
+.DocSearchWrapper :global(.DocSearch-Button-Container) {
+  min-width: 0;
+}
+
+.DocSearchWrapper :global(.DocSearch-Search-Icon) {
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+  color: currentColor;
+}
+
+.DocSearchWrapper :global(.DocSearch-Button-Placeholder) {
+  display: block;
+  overflow: hidden;
+  padding-inline-start: 7px;
+  color: currentColor;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.DocSearchWrapper :global(.DocSearch-Button-Keys) {
+  margin: 0;
+}
+
+.DocSearchWrapper :global(.DocSearch-Button-Key) {
+  top: 0;
+  margin: 0 0 0 2px;
+  padding: 1px 4px;
+  border: 1px solid var(--docs-line);
+  border-radius: 4px;
+  background: var(--docs-panel);
+  color: var(--docs-muted);
+  box-shadow: none;
+}
+
+@media (pointer: coarse) {
+  .DocSearchWrapper :global(.DocSearch-Button-Keys) {
+    display: none;
+  }
+}

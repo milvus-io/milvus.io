@@ -31,6 +31,8 @@ jobs:
       - run: node -e "require('fs').writeFileSync('global-stats.json', JSON.stringify({milvusStars:0,pipInstall:0}))"
       - name: Typecheck
         run: pnpm exec tsc --noEmit --incremental false
+      - name: Check the composed preview site
+        run: node redesign/site.mjs check
       - name: Validate i18n locale JSON
         run: node scripts/validate-i18n-json.js
       - name: Unit tests

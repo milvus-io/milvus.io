@@ -1,0 +1,136 @@
+.headerSection {
+  padding-block: clamp(54px, 8vw, 105px);
+}
+
+.contentSection {
+  display: grid;
+  grid-template-columns: minmax(170px, 220px) minmax(0, 760px);
+  gap: clamp(28px, 6vw, 88px);
+  align-items: start;
+  padding-block: clamp(44px, 7vw, 84px);
+}
+
+.sectionNav {
+  position: sticky;
+  top: calc(var(--site-header, 72px) + 32px);
+  display: grid;
+  gap: 12px;
+  padding-inline-start: 16px;
+  border-inline-start: 1px solid var(--section-line);
+}
+
+.sectionNav a {
+  width: fit-content;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+
+.contentSection a {
+  color: var(--section-link);
+  text-underline-offset: 3px;
+}
+
+.contentSection a:hover,
+.contentSection article a {
+  text-decoration: underline;
+}
+
+.paragraphWrapper {
+  padding-block: 28px;
+}
+
+.paragraphWrapper:first-child {
+  padding-top: 0;
+}
+
+.paragraphWrapper + .paragraphWrapper,
+.imageWrapper + .paragraphWrapper {
+  border-top: 1px solid var(--section-line);
+  padding-top: 36px;
+}
+
+.contentSection h2,
+.contentSection h3,
+.contentSection h4 {
+  color: var(--section-ink);
+  font-weight: 620;
+}
+
+.contentSection h2 {
+  margin-bottom: 16px;
+  font-size: clamp(1.55rem, 3vw, 2.2rem);
+  line-height: 1.18;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+
+.contentSection h3 {
+  margin-top: 24px;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+
+.contentSection h4 {
+  padding-block: 3px;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.contentSection p,
+.contentSection li {
+  color: var(--section-text);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.contentSection p + p,
+.contentSection ul + p {
+  margin-top: 12px;
+}
+
+.contentSection ul {
+  margin-block: 12px;
+  padding-inline-start: 22px;
+}
+
+.contentSection li {
+  padding-block: 3px;
+}
+
+.contentSection li::marker {
+  color: var(--section-link);
+}
+
+.thinText {
+  color: var(--section-text);
+  font-weight: 400;
+}
+
+.imageWrapper {
+  margin-bottom: 32px;
+  padding: clamp(12px, 3vw, 28px);
+  border: 1px solid var(--section-line);
+  border-radius: var(--section-radius);
+  background: var(--section-wash);
+  text-align: center;
+}
+
+.imageWrapper img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 800px) {
+  .contentSection {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sectionNav {
+    position: static;
+    grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+    padding: 0 0 16px;
+    border: 0;
+    border-bottom: 1px solid var(--section-line);
+  }
+}

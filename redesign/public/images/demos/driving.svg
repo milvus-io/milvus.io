@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 804" font-family="Arial,sans-serif">
+  <style>
+    #dark {
+      --canvas: #101c29;
+      --border: #334a61;
+      --text: #e1effb;
+      --panel: #192b3e;
+      --link: #35bcff;
+      --point: #39c4ff;
+      --muted: #afc5d9;
+      --highlight: #12415d;
+      --car: #8caec9;
+      --sky: url(#skyDark);
+      --skyline: #22384e;
+      --windows: #4b718c;
+      --windshield: #203d57;
+      --headlights: #c8edff;
+      --bumper: #527796;
+      --road: url(#roadDark);
+      --sidewalk: #587086;
+      --crossing: #96b3c9;
+      --hood: #152738;
+      --person: #c3e2f7;
+      --frame: #71ddff;
+      --track: #354e66;
+      --segment: #1b7ba9;
+      --selected: #82dbff;
+    }
+  </style>
+  <defs>
+    <g id="car" fill="none">
+      <path d="M6 29v8m48-8v8" stroke="#25435c" stroke-width="8" stroke-linecap="round"/>
+      <path d="M0 31V20l6-7 4-10q1-3 6-3h28q5 0 6 3l4 10 6 7v11q0 4-4 4H4q-4 0-4-4Z" fill="var(--car, white)" stroke="#527998" stroke-width="1.4"/>
+      <path d="M9 14l4-10h34l4 10Z" fill="var(--windshield, #658ba6)"/>
+      <path d="M6 20h8m32 0h8" stroke="var(--headlights, #244463)" stroke-width="4" stroke-linecap="round"/>
+      <rect x="22" y="23" width="16" height="6" rx="1.5" fill="#9cb9d0"/>
+      <path d="M6 31h48" stroke="var(--bumper, #c9dbe8)" stroke-width="3"/>
+    </g>
+    <g id="street" fill="none">
+      <path d="M0 28h25v67H0zm32 23h36v45H32zm42-12h22v54H74zm28 26h21v27h-21zm28-12h20v39h-20zm24 17h24v20h-24z" fill="var(--skyline, #dbeaf4)"/>
+      <path d="M5 34v55m9-55v55m25-33v35m11-35v35m11-35v35m20-45v43m9-43v43" stroke="var(--windows, #f4f9ff)" stroke-dasharray="6 5" stroke-width="4"/>
+      <path d="M40 113V42q0-5 5-5h25m37 60V65q0-3 3-3h15" stroke="#86a6be" stroke-width="2"/>
+      <path d="M60 37h12m47 25h7" stroke="#6789a3" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#d8eaf2"/><stop offset="1" stop-color="white"/></linearGradient>
+    <linearGradient id="skyDark" href="#sky"><stop stop-color="#102338"/><stop offset="1" stop-color="#3f607d"/></linearGradient>
+    <linearGradient id="road" x2="0" y2="1"><stop stop-color="#bdced7"/><stop offset="1" stop-color="#92adbd"/></linearGradient>
+    <linearGradient id="roadDark" href="#road"><stop stop-color="#47617a"/><stop offset="1" stop-color="#253c52"/></linearGradient>
+    <clipPath id="frame"><rect width="368" height="240" rx="5"/></clipPath>
+    <g id="scene">
+      <rect width="368" height="240" fill="var(--sky, url(#sky))"/>
+      <use href="#street" y="19"/><use href="#street" transform="translate(368 19) scale(-1 1)"/>
+      <path d="M0 144 138 106H230L368 144V240H0Z" fill="var(--sidewalk, #e4edf3)"/>
+      <path d="M0 164 139 106H229L368 164V240H0Z" fill="var(--road, url(#road))"/>
+      <path d="M82 240 163 106M286 240 205 106" stroke="#fff" stroke-width="3" stroke-dasharray="24 14" opacity=".86"/>
+      <path d="M0 204 64 174H88L30 204M62 204 110 174H134L93 204M120 204 151 174H173L151 204M182 204 185 174H207L215 204M244 204 224 174H247L276 204M303 204 265 174H289L334 204M362 204 310 174H334L368 191V204" fill="var(--crossing, #ebf4f9)" opacity=".88"/>
+      <use href="#car" transform="translate(187 95) scale(.55)"/><use href="#car" transform="translate(97 106) scale(.92)"/>
+      <path d="M0 236Q175 215 368 236V240H0" fill="var(--hood, #dfeaf1)"/>
+    </g>
+    <g id="person" stroke="var(--person, #365972)" stroke-linecap="round">
+      <circle cx="23" cy="34" r="7" fill="var(--person, #365972)"/>
+      <path d="M24 47 26 73" stroke-width="12"/>
+      <path d="M25 48 36 58 39 48M24 48 10 65M25 72 18 91 8 110M26 72 36 94 49 110" fill="none" stroke-width="6"/>
+      <path d="M38 51V4" stroke-width="2"/>
+      <path d="M8 27C8-1 68-1 68 27Q60 21 53 27Q45 21 38 27Q30 21 23 27Q15 21 8 27Z" fill="#1c9cc8" stroke="#1079a0"/>
+      <path d="M23 26Q24 7 38 6Q52 7 53 26M38 6V26" stroke="#93dcf9" fill="none"/>
+    </g>
+    <g id="thumb"><rect width="32" height="22" rx="2" fill="#cfe5f0"/><use href="#scene" transform="scale(.087)"/></g>
+  </defs>
+  <g id="illustration" fill="var(--text, #173c52)">
+    <rect width="600" height="400" fill="var(--canvas, #f0f8fc)"/>
+    <rect x="20" y="18" width="560" height="42" rx="6" fill="var(--panel, white)" stroke="var(--border, #ccdfeb)"/>
+    <g stroke="var(--link, #009ee7)" stroke-width="1.7" fill="none"><circle cx="40" cy="38" r="6"/><path d="m44 42 6 6"/></g>
+    <text x="60" y="44" font-size="15">Find people crossing the road with an umbrella.</text>
+    <g transform="translate(20 79)" clip-path="url(#frame)">
+      <use href="#scene"/><use href="#person" x="217" y="84"/>
+      <rect x="218" y="84" width="74" height="118" stroke="var(--link, #009ee7)" fill="var(--point, #00aff8)" fill-opacity=".07"/>
+      <path d="M218 98V84h14m46 0h14v14m0 90v14h-14m-46 0h-14v-14" fill="none" stroke="var(--frame, #0085d5)" stroke-width="2"/>
+    </g>
+    <rect x="20" y="328" width="368" height="52" rx="5" fill="var(--panel, white)" stroke="var(--border, #d3e6f1)"/>
+    <circle cx="42" cy="354" r="11" fill="var(--highlight, #e5f6fe)"/><path d="M40 349l7 5-7 5" fill="var(--link, #009ee7)"/>
+    <text x="61" y="349" font-size="10">00:04.2</text><text x="337" y="349" font-size="10">00:22.0</text>
+    <path d="M61 362H374" stroke="var(--track, #dfedf4)" stroke-width="4"/><rect x="124" y="357" width="84" height="10" rx="2" fill="var(--segment, #bbecff)"/><path d="M124 354V369" stroke="var(--link, #009ee7)" stroke-width="2"/>
+    <g transform="translate(401 79)">
+      <rect width="179" height="301" rx="6" fill="var(--panel, white)" stroke="var(--border, #d3e6f1)"/>
+      <text x="12" y="21" font-size="12" font-weight="bold">DRIVE_042</text>
+      <g font-size="10" fill="var(--muted, #54738b)">
+        <text x="150" y="21">22s</text><text x="12" y="38">Video segments</text>
+        <text x="48" y="59">#</text><text x="70" y="59">time</text><text x="123" y="59">object</text>
+        <rect x="9" y="109" width="161" height="36" rx="4" fill="var(--highlight, #e6f7ff)" stroke="var(--point, #00aff8)"/>
+        <use href="#thumb" x="13" y="74"/><use href="#thumb" x="13" y="116"/><use href="#thumb" x="13" y="158"/><use href="#thumb" x="13" y="200"/><use href="#thumb" x="13" y="242"/>
+        <text x="49" y="89">0<tspan x="70">00–06s</tspan><tspan x="123">car</tspan></text>
+        <text x="49" y="131" fill="var(--selected, #0087ce)">1<tspan x="70">04–10s</tspan><tspan x="123">person</tspan></text>
+        <text x="49" y="173">2<tspan x="70">08–14s</tspan><tspan x="123">person</tspan></text>
+        <text x="49" y="215">3<tspan x="70">12–18s</tspan><tspan x="123">car</tspan></text>
+        <text x="49" y="257">4<tspan x="70">16–22s</tspan><tspan x="123">car</tspan></text>
+        <text x="12" y="290">5 segments · 1 drive</text>
+      </g>
+    </g>
+    <circle cx="312" cy="206" r="4" fill="var(--point, #00aff8)" stroke="var(--panel, white)"/>
+    <path d="M315 206h95" stroke="var(--point, #00aff8)"/>
+  </g>
+  <use id="dark" href="#illustration" y="404"/>
+</svg>

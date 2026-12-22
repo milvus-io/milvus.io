@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'conf/conf.d/**'
+      - 'redesign/nginx/**'
       - 'Builder.Dockerfile'
       - 'Preview.Dockerfile'
       - 'supervisord.conf'

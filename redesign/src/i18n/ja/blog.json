@@ -1,0 +1,61 @@
+{
+  "trending": "トレンド",
+  "recent": {
+    "most": "最新",
+    "release": "リリースとイベント"
+  },
+  "subscribe": {
+    "title": "最新情報を最初に知る",
+    "desc": "ZillizからMilvusのリリースとチュートリアルの更新情報を受け取ります。Milvusの創設者であり、主要なメンテナンス担当者です。"
+  },
+  "filter": {
+    "all": "すべて",
+    "engineering": "エンジニアリング",
+    "announcements": "お知らせ",
+    "tutorials": "チュートリアル",
+    "usecases": "ユースケース",
+    "insights": "インサイト"
+  },
+  "aiService": {
+    "title": "Milvusについて何でも聞いてください！",
+    "desc": "ドキュメント、ヘルプ記事、その他のコンテンツでトレーニングされたAIアシスタントです。"
+  },
+  "zillizAdv": {
+    "title": "Milvusより10倍速く、手間がかからない",
+    "smallTitle": "Zilliz Cloud",
+    "feature1": "ワークロードに最適化されたユースケース計算ユニット",
+    "feature2": "エンタープライズ級のセキュリティ",
+    "feature3": "AWS、GCP、Azureで利用可能",
+    "btn": "完全管理されたMilvusを無料で試す"
+  },
+  "authors": {
+    "title": "最も貢献している著者"
+  },
+  "homepage": {
+    "title": "Milvusを学ぶ：VectorDB技術の洞察と革新",
+    "desc": "ベクトルデータベースの基本、Milvusの機能と能力、そして現代のAIアプリケーションのベクトル検索の管理と最適化に関する技術チュートリアルを学びます。"
+  },
+  "detail": {
+    "keepReading": "続けて読む"
+  },
+  "redesign": {
+    "title": "Milvus ブログ",
+    "featured": "注目記事",
+    "readArticle": "記事を読む",
+    "latest": "最新の記事",
+    "gridView": "グリッド表示",
+    "listView": "リスト表示",
+    "searchResults": "検索結果",
+    "search": "記事を検索",
+    "clear": "クリア",
+    "categories": "カテゴリー",
+    "results": "{{total}} 件の記事",
+    "noResults": "記事が見つかりませんでした。",
+    "pagination": "記事一覧のページ",
+    "previous": "前のページ",
+    "next": "次のページ",
+    "home": "ホーム",
+    "contents": "目次",
+    "share": "この記事を共有"
+  }
+}

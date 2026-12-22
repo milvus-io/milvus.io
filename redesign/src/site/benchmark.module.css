@@ -1,0 +1,151 @@
+.benchmark {
+  margin-top: 32px;
+  padding-block: clamp(21px, 2.1vw, 35px);
+  background: var(--mv-surface);
+  border-block: 1px solid var(--mv-border);
+}
+.benchmark .layout { width: var(--content); }
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 18px;
+}
+.controls, .results, .notes { grid-column: 1 / -1; }
+.controls, .datasets, .throughput, .report, .report span, .signup {
+  display: flex;
+  align-items: center;
+}
+.benchmark a { color: var(--mv-blue); font-weight: 550; }
+.benchmark a:hover, .toggle:hover { text-decoration: underline; }
+.report { gap: 12px; font-size: 15px; }
+.report span { gap: 4px; }
+.report time { font-size: 13px; font-weight: 430; color: var(--mv-body); }
+.report:lang(ar) svg, .signup:lang(ar) svg { transform: scaleX(-1); }
+.controls {
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  margin-block: 16px 4px;
+  color: var(--mv-body);
+  font-size: 14px;
+}
+.datasets { border-radius: 9px; padding: 4px; gap: 3px; background: var(--mv-track); }
+.datasets button {
+  padding: 7px 15px;
+  font-weight: 530;
+  border-radius: 6px;
+  color: inherit;
+}
+.datasets button:hover { color: var(--mv-ink); }
+.datasets button[aria-pressed=true] {
+  color: var(--mv-blue-hover);
+  background: var(--mv-panel);
+  box-shadow: 0 1px 4px #17345118;
+}
+.status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.results {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.results tr { border-bottom: 1px solid var(--mv-border); }
+.results :is(td, th) { padding: 0; text-align: end; vertical-align: middle; }
+.results tbody tr { height: 44px; }
+.results th:first-child, .results .config { text-align: start; white-space: nowrap; }
+.results th:first-child { padding-inline-end: 20px; width: 18%; }
+.results .config { width: 21%; color: var(--mv-body); font-size: 13px; }
+.config span:last-child { display: none; }
+.results thead th { padding-block: 8px; font-size: 13px; font-weight: 510; color: var(--mv-body); }
+.results thead th:nth-last-child(-n+2) { width: 13%; }
+.results tbody th { font-weight: 580; }
+.results .signup { width: fit-content; min-height: 40px; font-size: 13px; gap: 2px; }
+.signup bdi { color: var(--mv-ink); font-size: 16px; font-weight: 580; margin-inline-end: 6px; }
+.throughput { justify-content: flex-end; font-weight: 580; }
+.throughput span { flex: 1; margin-inline: 12px; border-radius: 2px; background: var(--mv-track); }
+.throughput i { display: block; height: 8px; background: #98acbf; border-radius: inherit; }
+.throughput bdi { min-width: 7ch; }
+.results tbody tr:first-child i { background: var(--mv-brand); }
+.results tbody tr:nth-child(2) i { background: var(--mv-blue); }
+.toggle, .notes dl { display: none; }
+.notes p { margin-top: 12px; color: var(--mv-body); font-size: 13px; }
+@media (prefers-reduced-motion: no-preference) {
+  .throughput i { transition: width .22s ease-out; }
+}
+@media (max-width: 1110px) {
+  .config span:first-child { display: none; }
+  .config span:last-child { display: inline; }
+  .results .config { width: 18%; }
+  .results, .signup bdi { font-size: 14px; }
+  .results th:first-child { padding-inline-end: 12px; }
+  .results .signup { font-size: 12px; }
+  .throughput span { margin-inline: 8px; }
+}
+@media (max-width: 900px) {
+  .results tbody tr { height: 40px; }
+  .benchmark .layout h2 { font-size: clamp(26px, 3.5vw, 30px); }
+  .report { font-size: 14px; gap: 6px; }
+  .report time { font-size: 12px; }
+  .results thead th:nth-last-child(-n+2) { width: 14%; }
+}
+@media (max-width: 680px) {
+  .benchmark { margin-top: 18px; padding-block: 19px 9px; }
+  .layout { column-gap: 8px; }
+  .benchmark .layout h2 { grid-column: 1 / -1; font-size: 28px; }
+  .controls { margin-block: 13px 4px; font-size: 13px; }
+  .datasets button { padding-inline: 10px; }
+  .results { font-size: clamp(12px, 3.6vw, 14px); }
+  .results .config, .signup span { display: none; }
+  .results th:first-child { width: 34%; padding-inline-end: 4px; }
+  .results thead th { font-size: 12px; padding-block: 7px; }
+  .results thead th:nth-last-child(-n+2) { width: 21%; }
+  .results .signup { font-size: inherit; }
+  .signup bdi { color: inherit; font-size: inherit; margin: 0; }
+  .throughput span { display: none; }
+  .throughput bdi { min-width: 0; }
+  .report {
+    grid-area: 4 / 2;
+    justify-self: end;
+    font-size: 13px;
+    min-height: 42px;
+  }
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: 4px;
+    min-height: 42px;
+    font-size: 13px;
+    text-align: start;
+    color: var(--mv-body);
+  }
+  .toggle svg { flex: none; }
+  .toggle[aria-expanded=true] svg { transform: rotate(180deg); }
+  .notes[data-expanded=false] { display: none; }
+  .notes dl { display: block; font-size: 13px; margin: 0; }
+  .notes dl > div { display: flex; justify-content: space-between; gap: 12px; padding-block: 6px; }
+  .notes dt { font-weight: 550; white-space: nowrap; }
+  .notes dd { margin: 0; color: var(--mv-body); text-align: end; }
+  .notes p { margin: 8px 0; line-height: 1.5; }
+}
+@media (min-width: 540px) and (max-width: 680px) {
+  .layout { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .benchmark .layout h2 { grid-column: 1 / 3; font-size: 25px; }
+  .controls { display: contents; }
+  .datasets { grid-area: 1 / 3; justify-self: end; }
+  .controls > span { grid-area: 3 / 2; font-size: 12px; color: var(--mv-body); }
+  .results { grid-row: 2; margin-top: 2px; }
+  .report { grid-area: 3 / 3; }
+  .toggle { grid-area: 3 / 1; }
+  .results .signup span { display: inline; font-size: 12px; margin-inline-start: 4px; }
+}
+@media (max-width: 410px) {
+  .report { flex-direction: column-reverse; align-items: end; justify-content: center; gap: 0; padding-top: 6px; }
+}
+@media (max-width: 374px) {
+  .results thead th:last-child span { display: none; }
+  .results thead th:last-child { width: 22%; }
+}

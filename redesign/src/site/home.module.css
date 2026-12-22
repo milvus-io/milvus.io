@@ -47,7 +47,7 @@
 .noticeControls button:hover { background: var(--mv-blue-soft); color: var(--mv-blue-hover); }
 .noticeControls:dir(rtl) svg, .notices:dir(rtl) a:not([target]) svg { transform: scaleX(-1); }
 .home h1 { font-size: min(10.6cqi, clamp(58px, 4.85vw, 76px)); hyphens: auto; font-weight: 570; line-height: 1.045; letter-spacing: -.052em; }
-.home h1 .accent { color: var(--mv-accent); }
+.home h1 .accent { color: var(--mv-accent); font-weight: 650; }
 @supports (background-clip: text) {
   /* Shine: a blue gradient with a soft halo; a band of light sweeps across it.
      The first and last thirds are the same resting gradient, so the loop restarts on an identical frame. */

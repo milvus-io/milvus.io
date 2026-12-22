@@ -113,7 +113,7 @@ test('Localized home pages describe distributed search, customer deployments and
       assert.equal(headline, '开源分布式向量数据库');
       assert.doesNotMatch(cloud, /100 美元/);
       assert.deepEqual(links.slice(3, 5).map(link => link[2]), ['免费试用云服务', '在 K8s 或 Docker 上部署 Milvus']);
-      assert.match(description, /语义搜索的向量数据库/);
+      assert.match(description, /AI 搜索的向量数据库/);
     }
     const schemas = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>(.+?)<\/script>/gs)]
       .map(match => JSON.parse(match[1]));

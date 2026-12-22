@@ -87,7 +87,7 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     ],
   },
   zh: {
-    summary: "Milvus 是面向 RAG、AI 智能体和语义搜索的向量数据库，为关键业务提供十亿级规模的全方位检索。",
+    summary: "Milvus 是面向 RAG、Agent 和 AI 搜索的向量数据库。基于湖原生架构，集向量搜索、全文搜索和条件过滤于一体，为关键业务提供十亿级规模的全方位检索。",
     announcements: ["上一条公告", "下一条公告"],
     cloudOffer: "免费试用全托管 Milvus",
     release: "湖原生检索现已推出",
@@ -133,7 +133,7 @@ export const homeCopy: Record<LanguageEnum, HomeCopy> = {
     ],
   },
   'zh-hant': {
-    summary: "Milvus 是面向 RAG、AI 智慧體和語意搜尋的向量資料庫，為關鍵業務提供十億級規模的全方位檢索。",
+    summary: "Milvus 是面向 RAG、Agent 和 AI 搜尋的向量資料庫。基於湖原生架構，集向量搜尋、全文搜尋和條件過濾於一體，為關鍵業務提供十億級規模的全方位檢索。",
     announcements: ["上一則公告", "下一則公告"],
     cloudOffer: "免費試用全託管 Milvus",
     release: "湖原生檢索現已推出",

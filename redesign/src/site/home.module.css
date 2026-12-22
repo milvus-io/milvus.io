@@ -79,6 +79,7 @@
 .home:lang(ru) h1 { font-size: min(9cqi, 62px); }
 .home:is(:lang(es),:lang(pt)) h1 { font-size: min(8.3cqi, 65px); }
 .intro > p { margin-top: 25px; max-width: 755px; font-size: clamp(18px, 1.38vw, 20px); letter-spacing: -.012em; line-height: 1.55; text-wrap: balance; }
+.home:lang(zh) .intro > p a { white-space: nowrap; }
 .actions { width: fit-content; max-width: 100%; gap: 10px 24px; margin-top: 32px; flex-wrap: wrap; }
 .actions > a { justify-content: center; max-width: 100%; text-align: center; min-height: 48px; border-radius: 7px; font-size: 15px; font-weight: 540; transition: background .2s, border-color .2s; }
 @media (prefers-reduced-motion: no-preference) {
@@ -123,7 +124,6 @@
   .notices svg { display: none; }
   .noticeControls::before { display: none; }
   .noticeControls button { width: 36px; height: 40px; }
-  .home:lang(zh) .intro > p a { white-space: nowrap; }
   .intro > p { max-width: 530px; margin-top: 20px; }
   .home:lang(en) h1 { font-size: min(11.6cqi, 58px); }
 }

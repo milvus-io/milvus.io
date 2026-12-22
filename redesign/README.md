@@ -1,6 +1,6 @@
 # Milvus website redesign
 
-This directory is an alternative frontend in the milvus.io checkout. It uses Next.js Pages Router so the existing Markdown loaders, interactive demos, REST examples and versioned API references can run unchanged alongside new page templates.
+This directory contains the frontend deployed to preview and production. It uses Next.js Pages Router so the existing Markdown loaders, interactive demos, REST examples and versioned API references can run unchanged alongside new page templates.
 
 ## Run from the repository root
 
@@ -17,7 +17,7 @@ The launcher composes the shared sources and the files in `redesign/src` in a pr
 
 ## Deploy
 
-Merging into `preview` builds this frontend with `Preview.Dockerfile` and the generated Nginx routes. The production image still uses the original frontend.
+Both deployments run `node redesign/site.mjs build` and use the generated Nginx routes. Pushes to `preview` use `Preview.Dockerfile` with preview docs and services. Pushes to `master` use `Builder.Dockerfile` with production docs and services. The production workflow removes enterprise sizing pages before the build.
 
 ```sh
 node redesign/site.mjs build

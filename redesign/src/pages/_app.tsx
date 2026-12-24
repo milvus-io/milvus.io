@@ -20,6 +20,7 @@ import '../styles/sections.css';
 import '../styles/theme.css';
 import { themeScript } from '../site/ThemeMenu';
 import { SiteHeader, SiteFooter } from '../site/Navigation';
+import SecurityNotice from '../site/SecurityNotice';
 import { splitRoute } from '../i18n/routes';
 import { getTextDirection } from '@/types/localization';
 
@@ -96,6 +97,7 @@ function MyApp({ Component, pageProps }) {
           </Head>
           {translationsReady && <>
             <a href="#page-content" className={skipLink.skip}>{skipLabels[locale]}</a>
+            <SecurityNotice />
             <SiteHeader>{section === 'home' && chat}</SiteHeader>
             <div id="page-content" tabIndex={-1} data-section={section}>
               <Component {...pageProps} />

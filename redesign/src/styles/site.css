@@ -38,6 +38,14 @@ body { color: var(--mv-ink); }
   outline-offset: 3px;
 }
 .mv-limit { width: min(1216px, 87%); margin-inline: auto; }
+.mv-security { background: #a3260f; color: white; font-size: 14px; line-height: 1.5; }
+.mv-security > div { display: flex; justify-content: center; gap: 9px; max-width: 1536px; margin-inline: auto; padding: 9px 5%; }
+.mv-security > div > svg { flex: none; margin-top: 2.5px; }
+.mv-security strong { font-weight: 650; margin-inline-end: 5px; }
+.mv-security a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; white-space: nowrap; }
+.mv-security a svg { display: inline; vertical-align: -2px; margin-inline-start: 3px; }
+.mv-security a:dir(rtl) svg { transform: scaleX(-1); }
+.mv-security a:focus-visible { outline-color: white; }
 .mv-header, .mv-footer { font-size: 14px; line-height: 1.45; color: var(--mv-ink); }
 .mv-header { position: sticky; top: 0; z-index: 150; background: var(--mv-header-bg); border-bottom: 1px solid var(--mv-border); }
 .mv-bar, .mv-nav, .mv-actions, .mv-nav > a, .mv-github, .mv-header button, .mv-legal, .mv-input, .mv-results a, .mv-panel a {

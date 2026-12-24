@@ -168,4 +168,7 @@
     display: block;
     background: rgb(9 28 49 / 34%);
   }
+
+  /* The open menu is fixed below the header, so the notice above it must not push the header down. */
+  :global(html):has(.backdrop) :global(.mv-security) { display: none; }
 }

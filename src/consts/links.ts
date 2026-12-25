@@ -35,6 +35,7 @@ export const CN_CLOUD_SIGNUP_LINK = 'https://cloud.zilliz.com.cn/signup';
 export const CN_CLOUD_SIGNIN_LINK = 'https://cloud.zilliz.com.cn/signin';
 
 export const ZILLIZ_LEARN_LINK = 'https://zilliz.com/learn';
+export const ZILLIZ_VS_MILVUS_LINK = 'https://zilliz.com/zilliz-vs-milvus';
 
 export const MILVUS_PY_MILVUS = 'https://github.com/milvus-io/pymilvus';
 export const MILVUS_LINKEDIN_URL =

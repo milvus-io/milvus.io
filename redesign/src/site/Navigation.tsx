@@ -8,6 +8,7 @@ import CloudTrial from './CloudTrial';
 import SubscribeNewsletter from '@/components/subscribe';
 import { useGlobalLocale } from '@/hooks/use-global-locale';
 import * as links from '@/consts/links';
+import { localizeZillizUrl } from '@/utils/localize-zilliz-links';
 import { availableLocales, localize, names, splitRoute } from '../i18n/routes';
 import { ThemeMenu } from './ThemeMenu';
 import Search from './Search';
@@ -23,7 +24,10 @@ function useNavigation() {
   const { t: common } = useTranslation('common', { lng: locale });
   const groups = [
     { label: t('intro.label'), items: [
-      [t('intro.definition'), go('/intro')], [t('intro.cases'), go('/use-cases')],
+      [t('intro.definition'), go('/intro')],
+      // Third value names the link in Zilliz attribution: milvus_nav_* or milvus_footer_*.
+      [t('intro.vsCloud'), localizeZillizUrl(links.ZILLIZ_VS_MILVUS_LINK, locale), 'zilliz_vs_milvus'],
+      [t('intro.cases'), go('/use-cases')],
       [t('nav.solutions'), go('/solutions')], [t('nav.compare'), go('/compare')],
     ] },
     { label: common('v3trans.main.nav.resources'), items: [
@@ -81,11 +85,12 @@ export function SiteHeader({ children }: { children?: React.ReactNode }) {
     return <div className="mv-dropdown">
       <button aria-expanded={panel === label} onClick={() => toggle(label)}>{label}<ChevronDown size={14} /></button>
       <div className="mv-panel" hidden={panel !== label}>
-        {items.map(([name, href]) => {
+        {items.map(([name, href, track]) => {
           const external = isExternal(href);
           return <a key={href} href={href}
             target={external ? '_blank' : undefined}
-            rel={external ? 'noopener' : undefined}>
+            rel={external ? 'noopener' : undefined}
+            data-entry-button={track ? 'milvus_nav_' + track : undefined}>
             {name}{external && <ArrowUpRight size={14} />}
           </a>;
         })}
@@ -163,11 +168,12 @@ export function SiteFooter() {
         </div>
         {groups.map(group => <div key={group.label}>
           <h2>{group.label}</h2>
-          {group.items.map(([name, href]) => {
+          {group.items.map(([name, href, track]) => {
             const external = isExternal(href);
             return <a key={href} href={href}
               target={external ? '_blank' : undefined}
-              rel={external ? 'noopener' : undefined}>
+              rel={external ? 'noopener' : undefined}
+              data-entry-button={track ? 'milvus_footer_' + track : undefined}>
               {name}{external && <ArrowUpRight size={13} />}
             </a>;
           })}

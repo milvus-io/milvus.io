@@ -2,6 +2,7 @@
   "intro": {
     "label": "なぜMilvusなのか",
     "definition": "Milvusとは",
+    "vsCloud": "Milvus vs Zilliz Cloud",
     "cases": "ユースケース"
   },
   "nav": {

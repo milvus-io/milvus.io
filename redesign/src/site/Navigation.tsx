@@ -8,6 +8,7 @@ import CloudTrial from './CloudTrial';
 import SubscribeNewsletter from '@/components/subscribe';
 import { useGlobalLocale } from '@/hooks/use-global-locale';
 import * as links from '@/consts/links';
+import { localizeZillizUrl } from '@/utils/localize-zilliz-links';
 import { availableLocales, localize, names, splitRoute } from '../i18n/routes';
 import { ThemeMenu } from './ThemeMenu';
 import Search from './Search';
@@ -23,7 +24,9 @@ function useNavigation() {
   const { t: common } = useTranslation('common', { lng: locale });
   const groups = [
     { label: t('intro.label'), items: [
-      [t('intro.definition'), go('/intro')], [t('intro.cases'), go('/use-cases')],
+      [t('intro.definition'), go('/intro')],
+      [t('intro.vsCloud'), localizeZillizUrl(links.ZILLIZ_VS_MILVUS_LINK, locale)],
+      [t('intro.cases'), go('/use-cases')],
       [t('nav.solutions'), go('/solutions')], [t('nav.compare'), go('/compare')],
     ] },
     { label: common('v3trans.main.nav.resources'), items: [

@@ -107,9 +107,9 @@ export function parseZillizEntryUrl(href: string): URL | undefined {
   try {
     const url = new URL(href, 'https://milvus.io');
     if (url.username || url.password || url.port) return;
-    if (url.hostname === 'zilliz.com.cn' && /^\/cloud\/?$/.test(url.pathname)) return url;
+    if (url.hostname === 'zilliz.com.cn' && /^\/(cloud|zilliz-vs-milvus)\/?$/.test(url.pathname)) return url;
     if (['zilliz.com', 'www.zilliz.com'].includes(url.hostname) &&
-        /^\/(cloud|pricing|contact-sales)?\/?$/.test(url.pathname)) return url;
+        /^\/(cloud|pricing|contact-sales|zilliz-vs-milvus)?\/?$/.test(url.pathname)) return url;
   } catch {}
 }
 

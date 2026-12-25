@@ -26,6 +26,7 @@ test('fixed business links localize while Chinese and unverified destinations re
   expect(url('https://zilliz.com/contact-sales?contact_sales_traffic_source=milvusBot', 'zh')).toBe('https://zilliz.com.cn/contact-sales?contact_sales_traffic_source=milvusBot');
   expect(url('https://zilliz.com/share-your-story', 'zh')).toBe('https://zilliz.com.cn/share-your-story');
   expect(url('https://zilliz.com/blog/demystify-milvus-sizing-tool', 'zh')).toBe('https://zilliz.com.cn/blog/demystify-milvus-sizing-tool');
+  expect(url('https://zilliz.com/zilliz-vs-milvus', 'zh')).toBe('https://zilliz.com.cn/zilliz-vs-milvus');
   for (const original of ['https://cloud.zilliz.com.cn/signup?utm_source=milvusio', 'https://zilliz.com.cn/pricing#calculator', 'https://docs.zilliz.com/docs/data-import', 'https://zilliz.com/blog/how-inkeep-and-milvus-built-rag-driven-ai-assisstant-for-smarter-interaction', 'https://zilliz.com/community/unstructured-data-meetup']) {
     expect(url(original, 'zh')).toBe(original);
   }

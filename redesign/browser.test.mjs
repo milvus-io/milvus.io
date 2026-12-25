@@ -294,7 +294,7 @@ test('Milvus site interactions', async t => {
         await expect(link).toHaveAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
         await link.dispatchEvent('contextmenu');
         const url = new URL(await link.getAttribute('href'));
-        assert.equal(url.origin + url.pathname, 'https://' + host + '/cloud');
+        assert.equal(url.origin + url.pathname, 'https://' + host + '/zilliz-vs-milvus');
         const params = url.searchParams;
         assert.equal(params.get('entry_site'), 'milvus.io');
         assert.equal(params.get('entry_page'), path === '/' ? 'homepage' : 'zh');

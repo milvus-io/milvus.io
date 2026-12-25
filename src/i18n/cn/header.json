@@ -2,6 +2,7 @@
   "intro": {
     "label": "为什么选择 Milvus",
     "definition": "什么是 Milvus",
+    "vsCloud": "Milvus 对比 Zilliz Cloud",
     "cases": "使用案例"
   },
   "nav": {

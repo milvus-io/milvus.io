@@ -2,6 +2,7 @@
   "intro": {
     "label": "Why Milvus",
     "definition": "What is Milvus",
+    "vsCloud": "Milvus vs Zilliz Cloud",
     "cases": "Use Cases"
   },
   "nav": {

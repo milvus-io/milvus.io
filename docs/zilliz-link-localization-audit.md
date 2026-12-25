@@ -9,7 +9,7 @@
 | 文件 | 具体修改 |
 | --- | --- |
 | `src/utils/localize-zilliz-links.ts` | 共用纯 URL 转换函数，仅简中和精确白名单转换，保留 URL 参数与锚点。 |
-| `src/utils/zilliz-chinese-destinations.json` | 下表 9 条已确认固定导航目的地。 |
+| `src/utils/zilliz-chinese-destinations.json` | 下表 10 条已确认固定导航目的地。 |
 | `src/components/localizedLinks/index.tsx` | 普通 anchor 与 Next Link 包装，读取当前全局语言，响应语言切换。 |
 | `src/components/customButton/index.tsx` | 所有复用按钮的外链按白名单转换，包括首页中央 CTA、试用区、部署区、教程 Demo CTA、博客广告等。 |
 | `src/components/header/index.tsx` | 桌面与移动菜单右侧 Cloud 注册入口。 |
@@ -46,6 +46,7 @@
 | `zilliz.com/pricing` | `zilliz.com.cn/pricing` |
 | `zilliz.com/share-your-story` | `zilliz.com.cn/share-your-story` |
 | `zilliz.com/blog/demystify-milvus-sizing-tool` | `zilliz.com.cn/blog/demystify-milvus-sizing-tool` |
+| `zilliz.com/zilliz-vs-milvus` | `zilliz.com.cn/zilliz-vs-milvus` |
 
 ## 保留和排除
 

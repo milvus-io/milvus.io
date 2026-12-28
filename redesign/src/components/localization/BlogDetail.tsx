@@ -21,12 +21,10 @@ import { getBlogPath } from '@/utils/localization';
 import { resolveRawMarkdownUrl } from '@/utils/rawMarkdownUrl';
 import {
   BlogCard,
-  BlogCover,
   BlogDate,
   blogArticlePath,
   blogFilterPath,
   getBlogCategories,
-  isDefaultBlogCover,
   type BlogPreview,
 } from './BlogPresentation';
 import styles from '@/styles/redesignBlog.module.css';
@@ -96,7 +94,6 @@ export function BlogDetail({
   const articleBody = useRef<HTMLDivElement>(null);
   const progress = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState('');
-  const hasCover = !isDefaultBlogCover(cover);
   const categories = getBlogCategories(tags);
   const blogPath = getBlogPath(locale);
   const blogLabel = t('header:blog');
@@ -109,7 +106,7 @@ export function BlogDetail({
 
   const html = useMemo(() => {
     const cleaned = newHtml.replace(/<custom-h1\b[^>]*>[\s\S]*?<\/custom-h1>/g, '');
-    let prioritize = !hasCover;
+    let prioritize = true;
     return labelContentActions(cleaned, locale).replace(/<img\b[^>]*>/g, tag => {
       const priority = prioritize;
       prioritize = false;
@@ -118,8 +115,8 @@ export function BlogDetail({
         ? '<img fetchpriority="high" loading="eager"'
         : '<img loading="lazy" decoding="async"');
     });
-  }, [newHtml, hasCover, locale]);
-  const firstImage = hasCover ? undefined : html.match(/<img[^>]+src=["']([^"']+)["']/)?.[1];
+  }, [newHtml, locale]);
+  const firstImage = html.match(/<img[^>]+src=["']([^"']+)["']/)?.[1];
   const anchors = useMemo(() => Array.from(new Map(anchorList.map(anchor => [anchor.href, anchor])).values()), [anchorList]);
 
   useEffect(() => {
@@ -259,7 +256,6 @@ export function BlogDetail({
                   <BlogDate date={date} locale={locale} long />
                 </div>
               </header>
-              {hasCover && <div className={styles.articleCover}><BlogCover cover={cover} priority /></div>}
               {anchors.length > 0 && (
                 <details className={styles.mobileToc}>
                   <summary><List size={17} aria-hidden="true" />{t('blog:redesign.contents')}</summary>

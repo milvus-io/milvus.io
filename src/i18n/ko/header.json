@@ -6,6 +6,15 @@
     "cases": "사용 사례"
   },
   "nav": {
+    "userStories": "사용 사례",
+    "documentQA": "문서 질의응답(RAG)",
+    "imageSearch": "이미지 검색",
+    "trainingData": "학습 데이터 선별",
+    "productSearch": "상품 검색 및 재순위화",
+    "nearDuplicates": "유사 중복 탐지",
+    "allDemos": "모든 데모 보기",
+    "vectorPlayground": "벡터 검색 플레이그라운드",
+    "ragCardTitle": "검색 증강 생성(RAG)",
     "solutions": "솔루션",
     "compare": "데이터베이스 비교",
     "learnMilvus": "Milvus 배우기"

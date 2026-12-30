@@ -22,12 +22,19 @@ test('every locale translates the navigation labels', () => {
   for (const locale of locales) {
     const { nav } = header(locale);
     assert.ok(nav, `${locale}: missing nav namespace`);
-    for (const key of ['solutions', 'compare', 'learnMilvus']) {
+    for (const key of Object.keys(english.nav)) {
       assert.equal(typeof nav[key], 'string', `${locale}: nav.${key}`);
       assert.ok(nav[key].trim(), `${locale}: nav.${key} is empty`);
     }
     assert.notEqual(nav.learnMilvus, english.nav.learnMilvus, `${locale}: nav.learnMilvus`);
     assert.notEqual(nav.compare, english.nav.compare, `${locale}: nav.compare`);
+  }
+});
+
+test('the RAG text fragment matches the localized demo card title', () => {
+  for (const locale of ['en', ...locales]) {
+    const demo = JSON.parse(fs.readFileSync(path.join(i18nDir, locale, 'demo.json'), 'utf8'));
+    assert.equal(header(locale).nav.ragCardTitle, demo.demos.askAi.title, locale);
   }
 });
 

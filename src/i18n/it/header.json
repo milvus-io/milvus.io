@@ -6,6 +6,15 @@
     "cases": "Casi d'Uso"
   },
   "nav": {
+    "userStories": "Storie degli utenti",
+    "documentQA": "Domande sui documenti (RAG)",
+    "imageSearch": "Ricerca di immagini",
+    "trainingData": "Selezione dei dati di addestramento",
+    "productSearch": "Ricerca e riordino dei prodotti",
+    "nearDuplicates": "Rilevamento di quasi duplicati",
+    "allDemos": "Vedi tutte le demo",
+    "vectorPlayground": "Prova la ricerca vettoriale",
+    "ragCardTitle": "Generazione Aumentata dal Recupero (RAG)",
     "solutions": "Soluzioni",
     "compare": "Confronta i database",
     "learnMilvus": "Impara Milvus"

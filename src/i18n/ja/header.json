@@ -6,6 +6,15 @@
     "cases": "ユースケース"
   },
   "nav": {
+    "userStories": "導入事例",
+    "documentQA": "ドキュメント Q&A（RAG）",
+    "imageSearch": "画像検索",
+    "trainingData": "学習データの選別",
+    "productSearch": "商品検索と再ランキング",
+    "nearDuplicates": "類似重複の検出",
+    "allDemos": "すべてのデモを見る",
+    "vectorPlayground": "ベクトル検索プレイグラウンド",
+    "ragCardTitle": "検索強化型生成（RAG）",
     "solutions": "ソリューション",
     "compare": "データベースの比較",
     "learnMilvus": "Milvus を学ぶ"

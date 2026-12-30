@@ -613,6 +613,33 @@ test('Milvus site interactions', async t => {
     await expect(page.locator('article .anchor-icon').first()).toHaveAccessibleName('复制章节链接');
   });
 
+  await t.test('Navigation menus expose the same demos and tools on desktop and mobile', async () => {
+    const nav = page.locator('.mv-nav');
+    const panel = nav.locator('.mv-panel:visible');
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await open('/');
+      if (width === 390) await page.locator('.mv-burger').click();
+      await expect(nav.locator(':scope > .mv-dropdown > button, :scope > a')).toHaveText([
+        'Demos', 'User Stories', 'Docs', 'Tools', 'Blog', 'Community',
+      ]);
+      await expect(nav.getByRole('link', { name: 'User Stories' })).toHaveAttribute('href', '/use-cases');
+      await nav.getByRole('button', { name: 'Tools' }).click();
+      await expect(panel.locator('a')).toHaveText([
+        'Attu', 'Sizing Tool', 'Milvus Backup', 'VTS', 'Vector Search Playground',
+      ]);
+      await expect(panel.locator('a').last()).toHaveAttribute('href', '/learn-milvus');
+      await nav.getByRole('button', { name: 'Demos' }).click();
+      await expect(panel.locator('a')).toHaveText([
+        'Document Q&A (RAG)', 'Image Search', 'Training Data Curation',
+        'Product Search & Reranking', 'Near-Duplicate Detection', 'View All Demos',
+      ]);
+      await expect(panel.locator('a').last()).toHaveAttribute('href', '/milvus-demos');
+      await panel.locator('a').first().click();
+      await expect(page.getByText('Retrieval-Augmented Generation (RAG)', { exact: true })).toBeInViewport();
+    }
+  });
+
   await t.test('Keyboard navigation restores focus and announces search selection', async () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await open('/');

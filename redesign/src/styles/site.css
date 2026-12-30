@@ -59,6 +59,18 @@ body { color: var(--mv-ink); }
 .mv-nav > a, .mv-nav > .mv-dropdown > button { white-space: nowrap; }
 .mv-nav > a, .mv-dropdown > button { min-height: 40px; }
 .mv-dropdown { position: relative; }
+.mv-panel .mv-view-all { margin-top: 4px; border-top: 1px solid var(--mv-border); border-radius: 0 0 5px 5px; color: var(--mv-blue); }
+.mv-hub { display: none; color: inherit; }
+@media (width > 1140px) {
+  .mv-nav > .mv-dropdown { display: flex; align-items: center; }
+  .mv-hub { display: flex; align-items: center; min-height: 40px; white-space: nowrap; }
+  .mv-hub:hover, .mv-hub:has(+ button[aria-expanded=true]) { color: var(--mv-blue); }
+  .mv-hub:has(+ button[aria-expanded=true])::after {
+    content: ''; position: absolute; inset-inline: 0; top: 100%; height: 9px;
+  }
+  .mv-hub + button { justify-content: center; width: 28px; margin-inline-end: -7px; }
+  .mv-hub + button span { display: none; }
+}
 .mv-header svg:not(.mv-github svg) { stroke-width: 1.8; flex: none; }
 .mv-panel {
   position: absolute; inset-inline-start: -16px; top: calc(100% + 9px);
@@ -124,7 +136,7 @@ body { color: var(--mv-ink); }
   .mv-actions { gap: 4px; }
   .mv-github { margin-inline: 3px; }
 }
-@media (width > 1140px) and (width <= 1210px) {
+@media (width > 1140px) and (width < 1280px) {
   .mv-bar { gap: 12px; }
   .mv-nav { gap: 11px; font-size: 13px; }
   .mv-github { padding: 7px; }
@@ -145,6 +157,7 @@ body { color: var(--mv-ink); }
     border-block: 1px solid var(--mv-border); box-shadow: 0 16px 32px #07183310;
   }
   .mv-nav .mv-panel { position: static; box-shadow: none; border: 0; background: var(--mv-surface); }
+  .mv-nav .mv-panel a { white-space: normal; overflow-wrap: anywhere; }
   .mv-nav button { width: 100%; justify-content: space-between; }
 }
 @media (max-width: 780px) {

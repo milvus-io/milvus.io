@@ -6,6 +6,15 @@
     "cases": "Варианты использования"
   },
   "nav": {
+    "userStories": "Истории пользователей",
+    "documentQA": "Вопросы по документам (RAG)",
+    "imageSearch": "Поиск изображений",
+    "trainingData": "Отбор данных для обучения",
+    "productSearch": "Поиск и переранжирование товаров",
+    "nearDuplicates": "Поиск почти полных дубликатов",
+    "allDemos": "Все демо",
+    "vectorPlayground": "Тестирование векторного поиска",
+    "ragCardTitle": "Retrieval-Augmented Generation (RAG)",
     "solutions": "Решения",
     "compare": "Сравнение баз данных",
     "learnMilvus": "Изучить Milvus"

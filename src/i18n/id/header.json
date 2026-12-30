@@ -6,6 +6,15 @@
     "cases": "Kasus Penggunaan"
   },
   "nav": {
+    "userStories": "Kisah Pengguna",
+    "documentQA": "Tanya Jawab Dokumen (RAG)",
+    "imageSearch": "Pencarian Gambar",
+    "trainingData": "Kurasi Data Pelatihan",
+    "productSearch": "Pencarian dan Pemeringkatan Ulang Produk",
+    "nearDuplicates": "Deteksi Data Hampir Duplikat",
+    "allDemos": "Lihat Semua Demo",
+    "vectorPlayground": "Coba Pencarian Vektor",
+    "ragCardTitle": "Generasi yang Ditingkatkan dengan Pemulihan (RAG)",
     "solutions": "Solusi",
     "compare": "Bandingkan basis data",
     "learnMilvus": "Pelajari Milvus"

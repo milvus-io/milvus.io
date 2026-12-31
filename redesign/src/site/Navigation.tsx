@@ -8,6 +8,13 @@ import CloudTrial from './CloudTrial';
 import SubscribeNewsletter from '@/components/subscribe';
 import { useGlobalLocale } from '@/hooks/use-global-locale';
 import * as links from '@/consts/links';
+import {
+  DEMO_MULTIMODAL_SEARCH_URL,
+  DEMO_STRUCTARRAY_SEARCH_URL,
+  DEMO_FUNCTION_CHAIN_RERANK_URL,
+  DEMO_MINHASH_NEAR_DUPLICATE_URL,
+} from '@/consts/externalLinks';
+import { localizeZillizUrl } from '@/utils/localize-zilliz-links';
 import { availableLocales, localize, names, splitRoute } from '../i18n/routes';
 import { ThemeMenu } from './ThemeMenu';
 import Search from './Search';
@@ -20,29 +27,12 @@ const isExternal = (href: string) => href.startsWith('http');
 function useNavigation() {
   const { locale, getLocalePath: go } = useGlobalLocale();
   const { t } = useTranslation('header', { lng: locale });
-  const { t: common } = useTranslation('common', { lng: locale });
-  const groups = [
-    { label: t('intro.label'), items: [
-      [t('intro.definition'), go('/intro')], [t('intro.cases'), go('/use-cases')],
-      [t('nav.solutions'), go('/solutions')], [t('nav.compare'), go('/compare')],
-    ] },
-    { label: common('v3trans.main.nav.resources'), items: [
-      [t('docs'), go('/docs')], ['API Reference', '/api-reference/pymilvus/v3.0.x/About.md'],
-      [t('nav.learnMilvus'), go('/learn-milvus')], [t('tutorials.bootcamp'), go('/bootcamp')],
-      [t('tutorials.demo'), go('/milvus-demos')], [t('blog'), go('/blog')],
-    ] },
-    { label: t('tools.label'), items: [
-      [t('tools.sizing'), go('/tools/sizing')], ['Attu', links.GITHUB_ATTU_LINK],
-      ['Milvus CLI', links.GITHUB_MILVUS_CLI_LINK], ['Milvus Backup', links.GITHUB_MILVUS_BACKUP_LINK],
-      ['VTS', links.GITHUB_VTS_LINK], ['Claude Context', links.GITHUB_CLAUDE_CONTEXT_LINK],
-    ] },
-    { label: t('community.label'), items: [
-      [t('community.label'), go('/community')], ['GitHub', links.GITHUB_MILVUS_LINK],
-      ['Discord', links.DISCORD_INVITE_URL], ['Slack', links.getMilvusSlackLink(locale)],
-      ['YouTube', links.MILVUS_VIDEO_LINK], [t('contact'), go('/contact')],
-    ] },
-  ];
-  return { groups, locale, go, t, common };
+  const community = { label: t('community.label'), items: [
+    [t('community.label'), go('/community')], ['GitHub', links.GITHUB_MILVUS_LINK],
+    ['Discord', links.DISCORD_INVITE_URL], ['Slack', links.getMilvusSlackLink(locale)],
+    ['YouTube', links.MILVUS_VIDEO_LINK], [t('contact'), go('/contact')],
+  ] };
+  return { community, locale, go, t };
 }
 
 function Brand() {
@@ -54,7 +44,24 @@ function Brand() {
 
 export function SiteHeader({ children }: { children?: React.ReactNode }) {
   const asPath = useSitePath();
-  const { groups, t, go, locale } = useNavigation();
+  const { community, t, go, locale } = useNavigation();
+  const demoHub = go('/milvus-demos');
+  // Text fragments reserve hyphens for prefix and suffix matching.
+  const ragTitle = encodeURIComponent(t('nav.ragCardTitle')).replace(/-/g, '%2D');
+  const demos = [
+    [t('nav.documentQA'), demoHub + '#:~:text=' + ragTitle],
+    [t('nav.imageSearch'), DEMO_MULTIMODAL_SEARCH_URL],
+    [t('nav.trainingData'), DEMO_STRUCTARRAY_SEARCH_URL],
+    [t('nav.productSearch'), DEMO_FUNCTION_CHAIN_RERANK_URL],
+    [t('nav.nearDuplicates'), DEMO_MINHASH_NEAR_DUPLICATE_URL],
+  ];
+  const tools = [
+    ['Attu', links.GITHUB_ATTU_LINK],
+    [t('tools.sizing'), go('/tools/sizing')],
+    ['Milvus Backup', links.GITHUB_MILVUS_BACKUP_LINK],
+    ['VTS', links.GITHUB_VTS_LINK],
+    [t('nav.vectorPlayground'), go('/learn-milvus')],
+  ];
   const choices = availableLocales(asPath);
   const [panel, setPanel] = useState('');
   const [mobile, setMobile] = useState(false);
@@ -76,11 +83,19 @@ export function SiteHeader({ children }: { children?: React.ReactNode }) {
       document.removeEventListener('focusin', outside);
     };
   }, [asPath]);
-  const menu = (index: number) => {
-    const { label, items } = groups[index];
-    return <div className="mv-dropdown">
-      <button aria-expanded={panel === label} onClick={() => toggle(label)}>{label}<ChevronDown size={14} /></button>
-      <div className="mv-panel" hidden={panel !== label}>
+  const menu = (label: string, items: string[][], hub?: string) => {
+    const open = panel === label;
+    return <div className="mv-dropdown" onPointerLeave={event => {
+      if (hub && open && event.pointerType === 'mouse' && !event.currentTarget.matches(':focus-within')) {
+        setPanel('');
+      }
+    }}>
+      {hub && <a className="mv-hub" href={hub} aria-current={section === 'milvus-demos' ? 'page' : undefined}
+        onPointerEnter={event => { if (event.pointerType === 'mouse') setPanel(label); }}>{label}</a>}
+      <button aria-label={label} aria-expanded={open} onClick={() => toggle(label)}>
+        <span>{label}</span><ChevronDown size={14} />
+      </button>
+      <div className="mv-panel" hidden={!open}>
         {items.map(([name, href]) => {
           const external = isExternal(href);
           return <a key={href} href={href}
@@ -89,6 +104,7 @@ export function SiteHeader({ children }: { children?: React.ReactNode }) {
             {name}{external && <ArrowUpRight size={14} />}
           </a>;
         })}
+        {hub && <a className="mv-view-all" href={hub}>{t('nav.allDemos')}</a>}
       </div>
     </div>;
   };
@@ -106,13 +122,18 @@ export function SiteHeader({ children }: { children?: React.ReactNode }) {
     }}>
     <div className="mv-bar">
       <Brand />
-      <nav className="mv-nav" data-open={mobile} id={navId} ref={nav}>
-        {menu(0)}
+      <nav className="mv-nav" data-open={mobile} id={navId} ref={nav} onClick={event => {
+        if (event.target instanceof Element && event.target.closest('a')) {
+          setPanel('');
+          setMobile(false);
+        }
+      }}>
+        {menu(t('tutorials.demo'), demos, demoHub)}
+        <a href={go('/use-cases')} aria-current={section === 'use-cases' ? 'page' : undefined}>{t('nav.userStories')}</a>
         <a href={go('/docs')} aria-current={section === 'docs' ? 'page' : undefined}>{t('docs')}</a>
+        {menu(t('tools.label'), tools)}
         <a href={go('/blog')} aria-current={section === 'blog' ? 'page' : undefined}>{t('blog')}</a>
-        {menu(1)}
-        {menu(2)}
-        {menu(3)}
+        {menu(community.label, community.items)}
         <CloudTrial lang={locale} placement="menu" />
       </nav>
       <div className="mv-actions" onFocus={event => {
@@ -153,7 +174,27 @@ export function SiteHeader({ children }: { children?: React.ReactNode }) {
 }
 
 export function SiteFooter() {
-  const { groups, common } = useNavigation();
+  const { community, locale, go, t } = useNavigation();
+  const { t: common } = useTranslation('common', { lng: locale });
+  const groups = [
+    { label: t('intro.label'), items: [
+      [t('intro.definition'), go('/intro')],
+      [t('intro.vsCloud'), localizeZillizUrl(links.ZILLIZ_VS_MILVUS_LINK, locale), 'zilliz_vs_milvus'],
+      [t('intro.cases'), go('/use-cases')],
+      [t('nav.solutions'), go('/solutions')], [t('nav.compare'), go('/compare')],
+    ] },
+    { label: common('v3trans.main.nav.resources'), items: [
+      [t('docs'), go('/docs')], ['API Reference', '/api-reference/pymilvus/v3.0.x/About.md'],
+      [t('nav.learnMilvus'), go('/learn-milvus')], [t('tutorials.bootcamp'), go('/bootcamp')],
+      [t('tutorials.demo'), go('/milvus-demos')], [t('blog'), go('/blog')],
+    ] },
+    { label: t('tools.label'), items: [
+      [t('tools.sizing'), go('/tools/sizing')], ['Attu', links.GITHUB_ATTU_LINK],
+      ['Milvus CLI', links.GITHUB_MILVUS_CLI_LINK], ['Milvus Backup', links.GITHUB_MILVUS_BACKUP_LINK],
+      ['VTS', links.GITHUB_VTS_LINK], ['Claude Context', links.GITHUB_CLAUDE_CONTEXT_LINK],
+    ] },
+    community,
+  ];
   return <footer className="mv-footer">
     <div className="mv-limit">
       <div className="mv-columns">
@@ -163,11 +204,12 @@ export function SiteFooter() {
         </div>
         {groups.map(group => <div key={group.label}>
           <h2>{group.label}</h2>
-          {group.items.map(([name, href]) => {
+          {group.items.map(([name, href, track]) => {
             const external = isExternal(href);
             return <a key={href} href={href}
               target={external ? '_blank' : undefined}
-              rel={external ? 'noopener' : undefined}>
+              rel={external ? 'noopener' : undefined}
+              data-entry-button={track ? 'milvus_footer_' + track : undefined}>
               {name}{external && <ArrowUpRight size={13} />}
             </a>;
           })}

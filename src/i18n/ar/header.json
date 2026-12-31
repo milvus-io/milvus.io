@@ -2,9 +2,19 @@
   "intro": {
     "label": "لماذا Milvus؟",
     "definition": "ما هو Milvus؟",
+    "vsCloud": "Milvus مقابل Zilliz Cloud",
     "cases": "حالات الاستخدام"
   },
   "nav": {
+    "userStories": "قصص المستخدمين",
+    "documentQA": "أسئلة وأجوبة حول المستندات (RAG)",
+    "imageSearch": "البحث عن الصور",
+    "trainingData": "انتقاء بيانات التدريب",
+    "productSearch": "البحث عن المنتجات وإعادة ترتيبها",
+    "nearDuplicates": "اكتشاف العناصر شبه المكررة",
+    "allDemos": "عرض كل العروض التوضيحية",
+    "vectorPlayground": "تجربة البحث المتجهي",
+    "ragCardTitle": "التوليد المعزز بالاسترجاع (RAG)",
     "solutions": "الحلول",
     "compare": "مقارنة قواعد البيانات",
     "learnMilvus": "تعلّم Milvus"

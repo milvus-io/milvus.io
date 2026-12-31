@@ -2,9 +2,19 @@
   "intro": {
     "label": "Por que Milvus",
     "definition": "O que é Milvus",
+    "vsCloud": "Milvus vs. Zilliz Cloud",
     "cases": "Casos de Uso"
   },
   "nav": {
+    "userStories": "Casos de uso",
+    "documentQA": "Perguntas sobre documentos (RAG)",
+    "imageSearch": "Busca de imagens",
+    "trainingData": "Curadoria de dados de treinamento",
+    "productSearch": "Busca e reclassificação de produtos",
+    "nearDuplicates": "Detecção de quase duplicatas",
+    "allDemos": "Ver todas as demos",
+    "vectorPlayground": "Testar a busca vetorial",
+    "ragCardTitle": "Recuperação Aumentada por Busca (RAG)",
     "solutions": "Soluções",
     "compare": "Comparar bancos de dados",
     "learnMilvus": "Aprender Milvus"

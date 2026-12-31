@@ -4,7 +4,7 @@ import Layout from '@/components/layout/commonLayout';
 import JsonLd from '@/components/JsonLd';
 import { LocalizedAnchor } from '@/components/localizedLinks';
 import { buildSchema, SITE } from '@/schema';
-import { ABSOLUTE_BASE_URL, CLOUD_SIGNUP_LINK, GITHUB_MILVUS_LINK } from '@/consts';
+import { ABSOLUTE_BASE_URL, CLOUD_SIGNUP_LINK, GITHUB_MILVUS_LINK, ZILLIZ_VS_MILVUS_LINK } from '@/consts';
 import { getHreflang } from '@/types/localization';
 import { BrandLogo, capabilities, customerGrid } from './customers';
 import Announcements from './Announcements';
@@ -109,7 +109,7 @@ export default function Home({ lang, copy, headlines, benchmark, version }: Retu
           <div className={css.actions}>
             <LocalizedAnchor className={css.credit} href={CLOUD_SIGNUP_LINK} target="_blank" rel="noopener"
               data-utm-campaign="milvus_homepage_deploy" data-utm-content="homepage">{copy.credit}</LocalizedAnchor>
-            <LocalizedAnchor className={css.link} href="https://zilliz.com/cloud"
+            <LocalizedAnchor className={css.link} href={ZILLIZ_VS_MILVUS_LINK}
               data-entry-button="milvus_homepage_managed_why" target="_blank" rel="noopener">
               {copy.why}<ArrowRight size={17} />
             </LocalizedAnchor>

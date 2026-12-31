@@ -2,9 +2,19 @@
   "intro": {
     "label": "为什么选择 Milvus",
     "definition": "什么是 Milvus",
+    "vsCloud": "Milvus 对比 Zilliz Cloud",
     "cases": "使用案例"
   },
   "nav": {
+    "userStories": "用户故事",
+    "documentQA": "文档问答（RAG）",
+    "imageSearch": "图像搜索",
+    "trainingData": "训练数据筛选",
+    "productSearch": "商品搜索与重排",
+    "nearDuplicates": "近似重复检测",
+    "allDemos": "查看全部演示",
+    "vectorPlayground": "向量搜索实验室",
+    "ragCardTitle": "检索增强生成（RAG）",
     "solutions": "解决方案",
     "compare": "产品对比",
     "learnMilvus": "学习 Milvus"

@@ -2,61 +2,63 @@ import { ArrowRight, TriangleAlert } from 'lucide-react';
 import { useGlobalLocale } from '@/hooks/use-global-locale';
 import type { LanguageEnum } from '@/types/localization';
 
-const advisory = '/blog/pymilvus-3-0-6-security-advisory.md';
+const dockerAdvisory = '/blog/milvus-docker-images-security-advisory.md';
+const pythonAdvisory = '/blog/pymilvus-3-0-6-security-advisory.md';
 
-// Label, message, link text.
-const notices: Record<LanguageEnum, [string, string, string]> = {
-  en: ['Security advisory',
-    'PyMilvus (Python SDK) 3.0.6 and 3.1.0rc122 contained malicious code. If you installed either version, upgrade to 3.0.7.',
-    'Read the advisory'],
+const notices: Record<LanguageEnum, [label: string, docker: string, python: string]> = {
+  en: ['Security advisories',
+    'Six Docker images tagged latest are under investigation. Check digests',
+    'PyMilvus 3.0.6 and 3.1.0rc122 contained malicious code. Upgrade to 3.0.7'],
   zh: ['安全公告',
-    'PyMilvus（Python SDK）3.0.6 和 3.1.0rc122 版本含有恶意代码。如果您安装过其中任一版本，请升级到 3.0.7。',
-    '查看公告'],
+    '6 个标记为 latest 的 Docker 镜像正在调查中，请核对摘要',
+    'PyMilvus 3.0.6 和 3.1.0rc122 含有恶意代码，请升级至 3.0.7'],
   'zh-hant': ['安全公告',
-    'PyMilvus（Python SDK）3.0.6 和 3.1.0rc122 版本含有惡意程式碼。如果您安裝過其中任一版本，請升級至 3.0.7。',
-    '查看公告'],
+    '6 個標記為 latest 的 Docker 映像檔正在調查中，請核對摘要',
+    'PyMilvus 3.0.6 和 3.1.0rc122 含有惡意程式碼，請升級至 3.0.7'],
   ja: ['セキュリティ情報',
-    'PyMilvus（Python SDK）3.0.6 および 3.1.0rc122 に悪意のあるコードが含まれていました。いずれかをインストールした場合は、3.0.7 にアップグレードしてください。',
-    '詳細を見る'],
+    '調査中の latest タグ付き Docker イメージ 6 件をご確認ください',
+    'PyMilvus 3.0.6 と 3.1.0rc122 に悪意のあるコードが含まれていました。3.0.7 に更新してください'],
   ko: ['보안 공지',
-    'PyMilvus(Python SDK) 3.0.6 및 3.1.0rc122에 악성 코드가 포함되어 있었습니다. 두 버전 중 하나라도 설치했다면 3.0.7로 업그레이드하세요.',
-    '공지 보기'],
+    '조사 중인 latest 태그의 Docker 이미지 6개를 확인하세요',
+    'PyMilvus 3.0.6 및 3.1.0rc122에 악성 코드가 포함되어 있었습니다. 3.0.7로 업그레이드하세요'],
   fr: ['Avis de sécurité',
-    'Les versions 3.0.6 et 3.1.0rc122 de PyMilvus (SDK Python) contenaient du code malveillant. Si vous avez installé l’une d’elles, passez à la version 3.0.7.',
-    'Lire l’avis'],
-  de: ['Sicherheitshinweis',
-    'PyMilvus (Python-SDK) 3.0.6 und 3.1.0rc122 enthielten Schadcode. Wenn Sie eine dieser Versionen installiert haben, aktualisieren Sie auf 3.0.7.',
-    'Hinweis lesen'],
-  es: ['Aviso de seguridad',
-    'Las versiones 3.0.6 y 3.1.0rc122 de PyMilvus (SDK de Python) contenían código malicioso. Si instaló alguna de ellas, actualice a la 3.0.7.',
-    'Leer el aviso'],
-  it: ['Avviso di sicurezza',
-    'Le versioni 3.0.6 e 3.1.0rc122 di PyMilvus (SDK Python) contenevano codice dannoso. Se hai installato una di queste versioni, aggiorna alla 3.0.7.',
-    'Leggi l’avviso'],
-  pt: ['Aviso de segurança',
-    'As versões 3.0.6 e 3.1.0rc122 do PyMilvus (SDK Python) continham código malicioso. Se você instalou alguma delas, atualize para a 3.0.7.',
-    'Ler o aviso'],
-  ru: ['Уведомление о безопасности',
-    'Версии PyMilvus (Python SDK) 3.0.6 и 3.1.0rc122 содержали вредоносный код. Если вы устанавливали одну из них, обновитесь до 3.0.7.',
-    'Подробнее'],
+    'Vérifiez les six images Docker portant le tag latest en cours d’investigation',
+    'PyMilvus 3.0.6 et 3.1.0rc122 contenaient du code malveillant. Passez à la version 3.0.7'],
+  de: ['Sicherheitshinweise',
+    'Sechs Docker-Images mit dem Tag latest werden untersucht. Prüfen Sie die Digests',
+    'PyMilvus 3.0.6 und 3.1.0rc122 enthielten Schadcode. Aktualisieren Sie auf 3.0.7'],
+  es: ['Avisos de seguridad',
+    'Comprueba las seis imágenes de Docker con la etiqueta latest bajo investigación',
+    'PyMilvus 3.0.6 y 3.1.0rc122 contenían código malicioso. Actualiza a la versión 3.0.7'],
+  it: ['Avvisi di sicurezza',
+    'Verifica le sei immagini Docker con il tag latest oggetto di indagine',
+    'PyMilvus 3.0.6 e 3.1.0rc122 contenevano codice dannoso. Aggiorna alla versione 3.0.7'],
+  pt: ['Avisos de segurança',
+    'Confira as seis imagens Docker com a tag latest em investigação',
+    'PyMilvus 3.0.6 e 3.1.0rc122 continham código malicioso. Atualize para a versão 3.0.7'],
+  ru: ['Уведомления о безопасности',
+    'Проверьте шесть образов Docker с тегом latest, по которым идёт расследование',
+    'PyMilvus 3.0.6 и 3.1.0rc122 содержали вредоносный код. Обновите до версии 3.0.7'],
   id: ['Peringatan keamanan',
-    'PyMilvus (Python SDK) 3.0.6 dan 3.1.0rc122 mengandung kode berbahaya. Jika Anda pernah menginstal salah satunya, perbarui ke 3.0.7.',
-    'Baca peringatan'],
-  ar: ['تنبيه أمني',
-    'احتوى الإصداران 3.0.6 و3.1.0rc122 من PyMilvus (حزمة Python SDK) على تعليمات برمجية ضارة. إذا ثبّتَّ أيًّا منهما، فقم بالترقية إلى الإصدار 3.0.7.',
-    'قراءة التنبيه'],
+    'Periksa enam image Docker bertag latest yang sedang diselidiki',
+    'PyMilvus 3.0.6 dan 3.1.0rc122 mengandung kode berbahaya. Perbarui ke versi 3.0.7'],
+  ar: ['تنبيهات أمنية',
+    'تحقق من ست صور Docker تحمل الوسم latest وتخضع للتحقيق',
+    'احتوى الإصداران 3.0.6 و3.1.0rc122 من PyMilvus على تعليمات برمجية ضارة. حدّث إلى الإصدار 3.0.7'],
 };
 
-// data-nosnippet keeps this text out of the search result snippet of every page.
+// data-nosnippet keeps these notices out of search result snippets.
 export default function SecurityNotice() {
   const { locale, getLocalePath } = useGlobalLocale();
-  const [label, message, link] = notices[locale];
+  const [label, docker, python] = notices[locale];
   return <aside className="mv-security" aria-label={label}>
     <div data-nosnippet>
       <TriangleAlert size={16} aria-hidden="true" />
-      <p><strong>{label}</strong> {message}{' '}
-        <a href={getLocalePath(advisory)}>{link}<ArrowRight size={14} aria-hidden="true" /></a>
-      </p>
+      <div className="mv-security-links">
+        <strong>{label}</strong>
+        <a href={getLocalePath(dockerAdvisory)}>{docker}<ArrowRight size={14} aria-hidden="true" /></a>
+        <a href={getLocalePath(pythonAdvisory)}>{python}<ArrowRight size={14} aria-hidden="true" /></a>
+      </div>
     </div>
   </aside>;
 }

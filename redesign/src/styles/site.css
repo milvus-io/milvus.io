@@ -41,8 +41,9 @@ body { color: var(--mv-ink); }
 .mv-security { background: #a3260f; color: white; font-size: 14px; line-height: 1.5; }
 .mv-security > div { display: flex; justify-content: center; gap: 9px; max-width: 1536px; margin-inline: auto; padding: 9px 5%; }
 .mv-security > div > svg { flex: none; margin-top: 2.5px; }
-.mv-security strong { font-weight: 650; margin-inline-end: 5px; }
-.mv-security a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; white-space: nowrap; }
+.mv-security-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; min-width: 0; }
+.mv-security strong { font-weight: 650; }
+.mv-security a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
 .mv-security a svg { display: inline; vertical-align: -2px; margin-inline-start: 3px; }
 .mv-security a:dir(rtl) svg { transform: scaleX(-1); }
 .mv-security a:focus-visible { outline-color: white; }

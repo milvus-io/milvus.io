@@ -39,7 +39,7 @@
     "@radix-ui/react-switch": "^1.4.1",
     "@radix-ui/react-tooltip": "^1.4.1",
     "@zilliz/toolkit": "^0.2.8",
-    "axios": "^1.21.1",
+    "axios": "^1.22.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cropperjs": "^1.6.2",
